@@ -18,7 +18,7 @@ cartList.jsp([견적서 저장] 버튼, est_title) => estimateSavePro.jsp<br>
 	if(est_title == null || est_title.equals("")){
 		est_title = "내 견적서";
 	}
- 
+
 	if(cart.getAllProducts().size() == 0){ // 장바구니가 비어 있으면
 		msg = "장바구니가 비어 있습니다.";
 		url = "cartList.jsp";
@@ -28,7 +28,7 @@ cartList.jsp([견적서 저장] 버튼, est_title) => estimateSavePro.jsp<br>
 
 		if(cnt != -1){
 			msg = "견적서를 저장했습니다.";
-			url = "cartList.jsp"; // 6단계에서 내 견적서 목록(estimateList.jsp)으로 바꾸기
+			url = "estimateList.jsp"; // 저장 후 내 견적서 목록으로
 			cart.removeAllProduct();
 		}else{
 			msg = "견적서 저장에 실패했습니다.";

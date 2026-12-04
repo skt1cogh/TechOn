@@ -3,6 +3,8 @@
 <%@page import="java.util.Vector"%>
 <%@ page language="java" contentType="text/html; charset=UTF-8"
     pageEncoding="UTF-8"%>
+<%@include file="estimate_top.jsp"%>
+
 <jsp:useBean id="cart" class="estimate.CartBean" scope="session"/>
 <%
 	Vector<CartItem> clist = cart.getAllProducts();
@@ -11,45 +13,6 @@
 	int partsTotal = 0;   // 부품 합계
 	int optionTotal = 0;  // 조립 옵션 합계
 %>
-<!DOCTYPE html>
-<html>
-<head>
-<meta charset="UTF-8">
-<title>장바구니 - TechOn</title>
-<link rel="stylesheet" href="<%=request.getContextPath() %>/style.css">
-<style>
-	.page-title { font-size: 26px; font-weight: 800; }
-	.page-desc { color: var(--text-muted); margin-bottom: 24px; }
-
-	.cart-table { width: 100%; border-collapse: collapse; }
-	.cart-table th { padding: 12px 10px; font-size: 14px; border-bottom: 2px solid var(--text-dark); }
-	.cart-table td { padding: 14px 10px; text-align: center; border-bottom: 1px solid var(--border-light); }
-	.cart-table .name { text-align: left; font-weight: 600; }
-	.cart-table .money { text-align: right; }
-
-	.badge { padding: 2px 10px; border-radius: 20px; font-size: 12px; font-weight: 700;
-		background-color: #e9f6fe; color: var(--primary-blue); }
-	.badge-option { padding: 2px 10px; border-radius: 20px; font-size: 12px; font-weight: 700;
-		background-color: #f1f3f5; color: #495057; }
-
-	.qty-input { width: 50px; padding: 4px; text-align: center;
-		border: 1px solid var(--border-light); border-radius: 6px; }
-	.btn-outline { padding: 5px 12px; background: white; border: 1px solid var(--border-light);
-		border-radius: 6px; font-size: 13px; font-weight: 600; cursor: pointer; }
-	.btn-outline:hover { border-color: var(--primary-blue); color: var(--primary-blue); }
-	.link-delete { color: var(--text-muted); font-size: 13px; }
-
-	.total-box { width: 360px; margin: 24px 0 0 auto; }
-	.total-box td { padding: 6px 0; }
-	.total-price { font-size: 24px; font-weight: 800; color: var(--primary-blue); }
-
-	.save-box { margin-top: 24px; text-align: right; }
-	.save-box input[type=text] { width: 280px; padding: 9px 12px;
-		border: 1px solid var(--border-light); border-radius: 6px; }
-
-	.test-links { margin-top: 30px; font-size: 14px; }
-	.test-links a { color: var(--primary-blue); }
-</style>
 <script type="text/javascript">
 	// 전체 비우기 (Minimall prod_list.jsp의 checkDel과 같은 방법)
 	function checkDelAll(){
@@ -69,26 +32,7 @@
 		return confirm('견적서를 저장할까요? 저장하면 장바구니는 비워집니다.');
 	}
 </script>
-</head>
-<body>
 
-<%-- 임시 헤더: 파트 1의 header.jsp가 완성되면 이 부분을 include로 바꾸기 --%>
-<div class="header-light">
-	<a href="<%=request.getContextPath() %>/" class="logo-wrap">
-		<span class="logo-icon"><span class="logo-icon-t">T</span></span>
-		<span><span class="logo-text-tech">Tech</span><span class="logo-text-on">On</span></span>
-	</a>
-	<div class="nav-menu">
-		<a href="#">견적</a>
-		<a href="#">수리</a>
-		<a href="#">대여</a>
-		<a href="#">커뮤니티</a>
-		<a href="cartList.jsp" class="active">장바구니(<%=clist.size() %>)</a>
-	</div>
-	<a href="#" class="btn-login">로그인</a>
-</div>
-
-<div class="container">
 	<h2 class="page-title">장바구니</h2>
 	<p class="page-desc">담은 부품과 조립 옵션을 확인하고 견적서로 저장하세요.</p>
 
@@ -124,7 +68,7 @@
 				<%
 					}else{
 				%>
-						<span class="badge"><%=item.getCategory_code() %></span>
+						<span class="badge"><%=item.getCategory_code().toUpperCase() %></span>
 				<%
 					}
 				%>
@@ -153,7 +97,7 @@
 			}
 		}//for
 	}//else
-%> 
+%>
 		</table>
 	</div>
 
@@ -179,7 +123,7 @@
 	</div>
 
 	<!-- 견적서 저장 -->
-	<div class="save-box">
+	<div class="btn-area">
 		<input type="button" value="전체 비우기" class="btn-outline" onclick="checkDelAll()">
 		<form name="saveForm" method="post" action="estimateSavePro.jsp"
 			style="display:inline" onsubmit="return saveCheck()">
@@ -197,10 +141,10 @@
 		<a href="cartAdd.jsp?prod_num=1&qty=1">CPU</a> |
 		<a href="cartAdd.jsp?prod_num=2&qty=2">메모리 2개</a> |
 		<a href="cartAdd.jsp?prod_num=3&qty=1">그래픽카드</a> |
+		<a href="cartAdd.jsp?prod_num=9&qty=1">메인보드</a> |
+		<a href="cartAdd.jsp?prod_num=10&qty=1">파워</a> |
 		<a href="cartAdd.jsp?prod_num=4&qty=1">일반 조립비</a> |
 		<a href="cartAdd.jsp?prod_num=5&qty=1">OS 설치비</a>
 	</div>
-</div>
 
-</body>
-</html>
+<%@include file="estimate_bottom.jsp"%>
