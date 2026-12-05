@@ -23,12 +23,6 @@
 	border-bottom: 2px solid transparent;
 }
 
-/* 현재 페이지 메뉴 밑줄 및 강조 색상 */
-.header a.active {
-	color: #3b82f6;
-	border-bottom: 2px solid #3b82f6;
-}
-
 .btn-login {
 	display: inline-block; /* a 태그에 여백(padding)이 정상 적용되게 함 */
 	padding: 6px 22px; /* 위아래 6px, 좌우 22px 여백으로 가로가 긴 비율 맞춤 */
@@ -116,46 +110,36 @@ html, body {
 				<a href="<%=request.getContextPath()%>/community/community_main.jsp"
 					class="<%= uri.contains("/community/") ? "active" : "" %>">커뮤니티</a>
 				<div class="sub-menu">
-					<a href="hot.jsp">HOT 게시판</a> 
-					<a href="free.jsp">자유 게시판</a> 
-					<a href="#">견적 게시판</a> 
-					<a href="#">조립 게시판</a> 
-					<a href="#">대여 게시판</a>
-					<a href="#">정보 게시판</a> 
-					<a href="#">질문 게시판</a>
+					<a href="boardList.jsp?category=hot">HOT 게시판</a>
+					<a href="boardList.jsp?category=free">자유 게시판</a>
+					<a href="boardList.jsp?category=estimate">견적 게시판</a>
+					<a href="boardList.jsp?category=assembly">조립 게시판</a>
+					<a href="boardList.jsp?category=rental">대여 게시판</a>
+					<a href="boardList.jsp?category=info">정보 게시판</a>
+					<a href="boardList.jsp?category=question">질문 게시판</a>
 				</div>
 			</div>
-			
+
 			<div class="menu-item">
 				<a href="<%=request.getContextPath()%>/community/community_main.jsp"
-					class="<%= uri.contains("/community/") ? "active" : "" %>">공식 컨텐츠</a>
-				<div class="sub-menu"> 
-					<a href="#">리뷰</a> 
-					<a href="#">벤치마크</a> 
+					class="<%= uri.contains("/community/") ? "active" : "" %>">공식
+					컨텐츠</a>
+				<div class="sub-menu">
+					<a href="#">리뷰</a> <a href="#">벤치마크</a>
 				</div>
 			</div>
-			
+
 			<div class="menu-item">
 				<a href="<%=request.getContextPath()%>/community/community_main.jsp"
 					class="<%= uri.contains("/community/") ? "active" : "" %>">공지&문의</a>
-				<div class="sub-menu"> 
-					<a href="#">공지사항</a> 
-					<a href="#">문의사항</a> 
-					<a href="#">요구 게시판</a>
-				</div>
-			</div>
-			
-			<div class="menu-item">
-				<a href="<%=request.getContextPath()%>/community/community_main.jsp"
-					class="<%= uri.contains("/community/") ? "active" : "" %>">뉴스&유튜브</a>
 				<div class="sub-menu">
-					<a href="#">IT뉴스 보러가기</a> 
-					<a href="#">IT유튜브 보러가기</a> 
+					<a href="#">공지사항</a> <a href="#">문의사항</a> <a href="#">요구 게시판</a>
 				</div>
 			</div>
+
 			<div class="menu-item">
 				<a href="<%=request.getContextPath()%>/main.jsp"
-   					class="<%= uri.endsWith("/main.jsp") ? "active" : "" %>">견적.수리.대여</a>
+					class="<%= uri.endsWith("/main.jsp") ? "active" : "" %>">견적.수리.대여</a>
 				<div class="sub-menu">
 					<a href="<%=request.getContextPath()%>/product/product_main.jsp"
 						class="<%= (uri.contains("/product/") || uri.contains("/estimate/")) ? "active" : "" %>">견적</a>
@@ -165,23 +149,28 @@ html, body {
 						class="<%= uri.contains("/rental/") ? "active" : "" %>">대여</a>
 				</div>
 			</div>
-			
+
 			<div class="menu-item">
 				<a href="<%=request.getContextPath()%>/main.jsp"
-   					class="<%= uri.endsWith("/main.jsp") ? "active" : "" %>">이벤트</a>
+					class="<%= uri.endsWith("/main.jsp") ? "active" : "" %>">이벤트</a>
 				<div class="sub-menu">
-					<a href="#">할인 상품</a> 
-					<a href="#">특가 상품</a> 
-			</div>
+					<a href="#">할인 상품</a> <a href="#">특가 상품</a>
+				</div>
+		</td>
+		<td width="20%" align="right"
+			style="padding-right: 20px; white-space: nowrap;">
+			<% if(session.getAttribute("mem_id") == null){ %> <a
+			href="<%=request.getContextPath()%>/member/login.jsp"
+			class="btn-login">로그인</a> <a
+			href="<%=request.getContextPath()%>/member/register.jsp"
+			class="btn-log">회원가입</a> <% }else{ %> <span style="color: white;">
+				<%=session.getAttribute("mem_nickname")%>님
+		</span> <a href="<%=request.getContextPath()%>/member/myPage.jsp"
+			class="btn-login">마이페이지</a> <a
+			href="<%=request.getContextPath()%>/member/logout.jsp"
+			class="btn-log">로그아웃</a> <% } %>
 
 		</td>
-		<td width="20%" align="right" style="padding-right: 20px;"><a
-			href="<%=request.getContextPath()%>/member/login.jsp"
-			class="btn-login">로그인</a>
-		 <a
-			href="<%=request.getContextPath()%>/member/login.jsp"
-			class="btn-log">회원가입</a></td>
-	</tr>
 </table>
 
 

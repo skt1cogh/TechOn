@@ -13,7 +13,17 @@ public class CommunityBean {
     private int view_count;
     private int like_count;
     private Date reg_date;
+    private String image;
 
+    
+    
+    public String getImage() {
+        return image;
+    }
+
+    public void setImage(String image) {
+        this.image = image;
+    }
     public int getBoard_num() {
         return board_num;
     }
