@@ -14,13 +14,15 @@
    	
    	ArrayList<ProductBean> list = pdao.selectAllProduct();
    	
+   	String requestFd = request.getContextPath();
+   	
    	
    	
    	
    	%>
    	
    	
-   	<table>
+   	<table border="1" width="1000" align="center">
    		<tr>
    			<td>상품번호</td>
    			<td>카테고리코드</td>
@@ -34,7 +36,14 @@
    		
    		<tr>
    		<%for(int i=0; i<list.size(); i++){%>
-   			<td><%=list.get(i).getSpec_detail() %></td>	
+   			<td><%=list.get(i).getProd_num() %></td>	
+   			<td><%=list.get(i).getCategory_code() %></td>	
+   			<td><%=list.get(i).getProd_name() %></td>	
+   			<td><%=list.get(i).getCompany() %></td>	
+   			<td><%=list.get(i).getPrice() %></td>	
+   			<td><%=list.get(i).getStock() %></td>	
+   			<td><%=list.get(i).getSpec_detail() %></td>
+   			<td><img src="<%=requestFd%>/images/<%=list.get(i).getProd_img()%>" width="200" height="200"></td>	
    		<%}%>
    			
    		</tr>
