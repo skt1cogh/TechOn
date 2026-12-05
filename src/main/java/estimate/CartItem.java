@@ -6,12 +6,13 @@ public class CartItem {
 
 	// PRODUCT 테이블에서 가져오는 값
 	private int prod_num;          // 상품 번호
-	private String category_code;  // 카테고리 (CPU, RAM, OPTION ...)
+	private String category_code;  // 카테고리 (cpu, ram, OPTION ...)
 	private String prod_name;      // 상품명
 	private String company;        // 제조사
 	private int price;             // 단가
 	private int stock;             // 재고
 	private String prod_img;       // 이미지 파일명
+	private String spec_detail;    // 상세 스펙 (예: 소켓:AM5#메모리규격:DDR5)
 
 	// 장바구니에서 쓰는 값
 	private int qty;               // 담은 수량
@@ -58,6 +59,12 @@ public class CartItem {
 	}
 	public void setProd_img(String prod_img) {
 		this.prod_img = prod_img;
+	}
+	public String getSpec_detail() {
+		return spec_detail;
+	}
+	public void setSpec_detail(String spec_detail) {
+		this.spec_detail = spec_detail;
 	}
 	public int getQty() {
 		return qty;
