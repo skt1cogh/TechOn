@@ -1,0 +1,236 @@
+@charset "UTF-8";
+/* ==========================================================
+   등록 폼 공통 CSS  (form 안의 table에 자동 적용)
+   사용법: <head>나 페이지 맨 위에
+   <link rel="stylesheet" href="css/form.css">
+   색: 헤더와 같은 다크 #1d2024 + 포인트 #00c6ff → #0072ff
+   ========================================================== */
+@import url("https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap");
+
+:root{
+  --ink:#1d2024;        /* 글자 · 다크 */
+  --mute:#6b7280;       /* 보조 글자 */
+  --line:#e5e7eb;       /* 선 */
+  --soft:#f6f8fa;       /* 라벨 칸 배경 */
+  --bg:#f3f5f7;         /* 페이지 배경 */
+  --point:#0a84ff;      /* 포인트 단색 */
+  --grad:linear-gradient(90deg,#00c6ff,#0072ff);
+  --radius:12px;
+}
+
+body{
+  margin:0;
+  background:var(--bg);
+  color:var(--ink);
+  font:15px/1.6 "Noto Sans KR",system-ui,sans-serif;
+}
+
+/* ---------- 표 전체 (border="1" 속성도 덮어씀) ---------- */
+form table{
+  width:min(820px,calc(100% - 32px));
+  margin:48px auto;
+  border:0;
+  border-collapse:separate;
+  border-spacing:0;
+  background:#fff;
+  border-radius:var(--radius);
+  box-shadow:0 1px 2px rgb(0 0 0/.04),0 8px 24px rgb(0 0 0/.06);
+  overflow:hidden;
+}
+
+/* 제목 <caption> : 표 위 어두운 띠 */
+form table caption{
+  caption-side:top;
+  text-align:left;
+  padding:20px 28px;
+  background:var(--ink);
+  color:#fff;
+  font-size:20px;
+  font-weight:700;
+  letter-spacing:-.01em;
+  border-radius:var(--radius) var(--radius) 0 0;
+  position:relative;
+}
+form table caption::after{          /* 아래 포인트 선 */
+  content:"";
+  position:absolute;left:0;right:0;bottom:0;height:3px;
+  background:var(--grad);
+}
+
+/* ---------- 칸 ---------- */
+form table td,
+form table th{
+  border:0;
+  border-bottom:1px solid var(--line);
+  padding:14px 20px;
+  vertical-align:middle;
+  text-align:left;
+}
+form table tr:last-child td{border-bottom:0}
+
+/* 왼쪽 라벨 칸 (첫 번째 td, colspan 줄은 제외) */
+form table td:first-child:not([colspan]),
+form table th{
+  width:170px;
+  background:var(--soft);
+  color:#374151;
+  font-weight:700;
+  font-size:14px;
+  white-space:nowrap;
+}
+
+/* 버튼 줄 (colspan="2") */
+form table td[colspan]{
+  text-align:center;
+  background:#fff;
+  padding:18px 20px;
+}
+
+/* ---------- 입력칸 ---------- */
+form input[type=text],
+form input[type=number],
+form input[type=password],
+form input[type=email],
+form input[type=tel],
+form input[type=date],
+form input[type=file],
+form select,
+form textarea{
+  width:100%;
+  max-width:420px;
+  box-sizing:border-box;
+  font:inherit;
+  color:var(--ink);
+  background:#fff;
+  border:1px solid #d1d5db;
+  border-radius:8px;
+  padding:10px 12px;
+  min-height:42px;
+  transition:border-color .15s,box-shadow .15s;
+}
+form textarea{max-width:none;min-height:110px;resize:vertical}
+form input::placeholder,
+form textarea::placeholder{color:#9ca3af}
+form input:focus,
+form select:focus,
+form textarea:focus{
+  outline:0;
+  border-color:var(--point);
+  box-shadow:0 0 0 3px rgb(10 132 255/.18);
+}
+
+/* ---------- 라디오 · 체크박스 ---------- */
+form input[type=radio],
+form input[type=checkbox]{
+  accent-color:var(--point);
+  width:16px;height:16px;
+  margin:0 4px 0 0;
+  vertical-align:-3px;
+  cursor:pointer;
+}
+
+/* <label>로 감싸면 알약(칩) 모양으로 바뀜
+   예) <label><input type="radio" name="middle" value="cpu">cpu</label> */
+form label:has(> input[type=radio]),
+form label:has(> input[type=checkbox]){
+  display:inline-flex;
+  align-items:center;
+  gap:2px;
+  margin:4px 6px 4px 0;
+  padding:7px 14px;
+  border:1px solid #d1d5db;
+  border-radius:999px;
+  background:#fff;
+  font-size:14px;
+  cursor:pointer;
+  transition:border-color .15s,background .15s,color .15s;
+}
+form label:has(> input[type=radio]):hover,
+form label:has(> input[type=checkbox]):hover{border-color:var(--point)}
+form label:has(> input:checked){
+  border-color:var(--point);
+  background:rgb(10 132 255/.08);
+  color:#0060d1;
+  font-weight:700;
+}
+
+/* ---------- 선택지가 많은 라디오 묶음: <div class="opts"> 로 감싸기 ---------- */
+form .opts{
+  display:grid;
+  grid-template-columns:repeat(auto-fill,minmax(140px,1fr));
+  gap:6px;
+  max-height:240px;          /* 너무 길면 칸 안에서 스크롤 */
+  overflow-y:auto;
+  padding:2px;
+}
+form .opts label{
+  margin:0 !important;
+  white-space:nowrap;        /* "인텔_H810"이 중간에서 안 끊기게 */
+  overflow:hidden;
+  text-overflow:ellipsis;
+  border-radius:8px !important;
+}
+form .opts.wide{grid-template-columns:repeat(auto-fill,minmax(110px,1fr))}
+
+/* ---------- 버튼 ---------- */
+form input[type=button],
+form input[type=submit],
+form input[type=reset],
+form button{
+  font:inherit;
+  font-size:14px;
+  font-weight:700;
+  min-height:42px;
+  padding:0 20px;
+  margin:0 4px;
+  border-radius:8px;
+  border:1px solid #d1d5db;
+  background:#fff;
+  color:var(--ink);
+  cursor:pointer;
+  transition:border-color .15s,background .15s,transform .1s;
+}
+form input[type=button]:hover,
+form input[type=reset]:hover,
+form button:hover{border-color:var(--ink)}
+form input[type=button]:active,
+form input[type=submit]:active,
+form button:active{transform:translateY(1px)}
+
+/* 주 버튼 : submit 은 자동으로 그라데이션 */
+form input[type=submit],
+form .btn-main{
+  border:0;
+  color:#fff;
+  background:var(--grad);
+  padding:0 32px;
+  min-height:46px;
+  font-size:15px;
+  box-shadow:0 4px 12px rgb(0 114 255/.25);
+}
+form input[type=submit]:hover,
+form .btn-main:hover{filter:brightness(1.06)}
+
+/* ---------- 보조 클래스 (필요할 때만) ---------- */
+.req::after{content:" *";color:#e5484d}          /* 필수 표시: <td class="req">제품명</td> */
+.hint{display:block;margin-top:6px;font-size:13px;color:var(--mute);font-weight:400}
+.spec-view{                                        /* 누적된 스펙 보여줄 칸 */
+  display:flex;flex-wrap:wrap;gap:6px;
+  min-height:24px;color:var(--mute);font-size:14px;
+}
+.spec-view span{
+  padding:4px 10px;border-radius:6px;
+  background:var(--soft);border:1px solid var(--line);color:var(--ink);
+}
+
+/* ---------- 휴대폰 ---------- */
+@media (max-width:600px){
+  form table{margin:20px auto}
+  form table caption{padding:16px 18px;font-size:18px}
+  form table tr{display:block;border-bottom:1px solid var(--line)}
+  form table td{display:block;border:0;padding:10px 16px}
+  form table td:first-child:not([colspan]){
+    width:auto;background:none;padding-bottom:0;font-size:13px;color:var(--mute)
+  }
+  form input[type=text],form input[type=number],form select{max-width:none}
+}
