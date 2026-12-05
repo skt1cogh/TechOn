@@ -1,31 +1,11 @@
 <%@ page language="java" contentType="text/html; charset=UTF-8"
     pageEncoding="UTF-8"%>
-<%@ page import="product.SpecConfig" %>
 
- <%--    <%@ include file="/common/header.jsp" %> --%>
+    <%@ include file="/common/header.jsp" %>
     
     <div style="min-height: 600px;"> 
-    
-    
-    
-    <%
-    	
-    
-    
-    
-    
-    %>
-    
-    <table border="1">
-    	<tr>
-    		<td></td>
-    	</tr>
-    
-    </table>
-    
-    
-    
+    <!-- 임 시 공 간 설 정 -->
     
     </div>
     
-<%--     <%@ include file="/common/footer.jsp" %> --%>
+    <%@ include file="/common/footer.jsp" %>
