@@ -1,5 +1,52 @@
 <%@ page language="java" contentType="text/html; charset=UTF-8"
     pageEncoding="UTF-8"%>
+<%@page import="rental.RentalBean"%>
+<%@page import="rental.RentalDao"%>
+<%@page import="java.util.ArrayList"%>
+<%@page import="java.text.DecimalFormat"%>
+
+<%
+    request.setCharacterEncoding("UTF-8");
+
+    String remote = request.getRemoteAddr();
+
+    if(!"127.0.0.1".equals(remote)
+        && !"0:0:0:0:0:0:0:1".equals(remote)
+        && !"::1".equals(remote)){
+
+        response.setStatus(403);
+        out.print("접근할 수 없습니다.");
+        return;
+    }
+
+    String mem_id = "rental_test";
+
+    RentalDao rdao = null;
+    RentalBean member = null;
+
+    ArrayList<RentalBean> products = null;
+
+    try{
+
+        rdao = RentalDao.getInstance();
+        member = rdao.getMember(mem_id);
+
+        if(member == null || !"USER".equals(member.getRole())){
+
+            out.print("회원정보를 확인하세요.");
+            return;
+        }
+
+        products = rdao.getRentalProductList();
+
+    }catch(Exception e){
+
+        out.print("대여 서비스를 이용할 수 없습니다.");
+        return;
+    }
+
+    DecimalFormat df = new DecimalFormat("###,###");
+%>
 
 <!DOCTYPE html>
 <html lang="ko">
@@ -27,7 +74,7 @@ function priceText(price){
 
     for(var i = 0; i < str.length; i++){
 
-        if(i != 0 && (str.length - i) % 3 == 0){
+        if(i != 0 && (str.length-i) % 3 == 0){
             result = result + ",";
         }
 
@@ -40,33 +87,52 @@ function priceText(price){
 
 function calculateCost(){
 
-    var price = new Array(15000, 10000, 4000);
+    var prices = new Array();
 
-    var model = document.rentalForm.model_index.value;
+    <%
+        for(int i = 0; i < products.size(); i++){
+
+            RentalBean rb = products.get(i);
+    %>
+
+        prices[<%=rb.getRental_prod_num()%>] =
+            <%=rb.getDay_price()%>;
+
+    <%
+        }
+    %>
+
+    var productNum =
+        document.rentalForm.rental_prod_num.value;
+
     var start = document.rentalForm.start_date.value;
     var end = document.rentalForm.end_date.value;
 
     clearCost();
 
-    if(model == ""){
+    if(productNum == ""){
+
         alert("대여할 모델을 선택하세요.");
-        document.rentalForm.model_index.focus();
+        document.rentalForm.rental_prod_num.focus();
         return false;
     }
 
     if(start == ""){
+
         alert("대여 시작일을 선택하세요.");
         document.rentalForm.start_date.focus();
         return false;
     }
 
     if(end == ""){
+
         alert("대여 종료일을 선택하세요.");
         document.rentalForm.end_date.focus();
         return false;
     }
 
     if(start.length != 10 || end.length != 10){
+
         alert("대여 기간을 확인하세요.");
         return false;
     }
@@ -74,23 +140,34 @@ function calculateCost(){
     var startDate = new Date(start);
     var endDate = new Date(end);
 
-    if(isNaN(endDate - startDate)){
+    if(isNaN(endDate-startDate)){
+
         alert("대여 기간을 확인하세요.");
         return false;
     }
 
     if(endDate < startDate){
+
         alert("종료일은 시작일보다 빠를 수 없습니다.");
         document.rentalForm.end_date.focus();
         return false;
     }
 
-    var days = (endDate - startDate) / (1000 * 60 * 60 * 24) + 1;
+    var days =
+        (endDate-startDate) / (1000*60*60*24) + 1;
 
-    var dailyPrice = price[parseInt(model)];
+    var dailyPrice = prices[parseInt(productNum)];
+
+    if(isNaN(dailyPrice) || dailyPrice <= 0){
+
+        alert("대여 상품을 확인하세요.");
+        return false;
+    }
+
     var totalPrice = dailyPrice * days;
 
     if(totalPrice > 2147483647){
+
         alert("대여 기간이 너무 깁니다.");
         return false;
     }
@@ -109,30 +186,6 @@ function calculateCost(){
 }
 
 function rentalCheck(){
-
-    if(document.rentalForm.rental_name.value.trim() == ""){
-        alert("이름을 입력하세요.");
-        document.rentalForm.rental_name.focus();
-        return false;
-    }
-
-    if(document.rentalForm.phone.value.trim() == ""){
-        alert("연락처를 입력하세요.");
-        document.rentalForm.phone.focus();
-        return false;
-    }
-
-    if(document.rentalForm.email.value.trim() == ""){
-        alert("이메일을 입력하세요.");
-        document.rentalForm.email.focus();
-        return false;
-    }
-
-    if(document.rentalForm.address.value.trim() == ""){
-        alert("주소를 입력하세요.");
-        document.rentalForm.address.focus();
-        return false;
-    }
 
     if(calculateCost() == false){
         return false;
@@ -155,9 +208,7 @@ function rentalCheck(){
     <div class="sub-tab">
 
         <a href="rental_main.jsp" class="on">대여 신청</a>
-
         <a href="list.jsp">내 대여 내역</a>
-
         <span>대여 관리</span>
 
     </div>
@@ -182,7 +233,7 @@ function rentalCheck(){
                         <h2>신청자 정보</h2>
 
                         <p class="section-desc">
-                            신청자의 정보를 입력해 주세요.
+                            신청자의 회원정보를 확인해 주세요.
                         </p>
 
                         <table class="form-table">
@@ -193,16 +244,16 @@ function rentalCheck(){
 
                                 <td>
                                     <input type="text"
-                                        name="rental_name"
-                                        placeholder="이름 입력">
+                                        value="<%=rdao.changeHtml(member.getName())%>"
+                                        readonly>
                                 </td>
 
                                 <th>연락처</th>
 
                                 <td>
                                     <input type="text"
-                                        name="phone"
-                                        placeholder="010-0000-0000">
+                                        value="<%=rdao.changeHtml(member.getPhone())%>"
+                                        readonly>
                                 </td>
 
                             </tr>
@@ -213,9 +264,9 @@ function rentalCheck(){
 
                                 <td colspan="3">
                                     <input type="text"
-                                        name="email"
                                         class="wide"
-                                        placeholder="이메일 입력">
+                                        value="<%=rdao.changeHtml(member.getEmail())%>"
+                                        readonly>
                                 </td>
 
                             </tr>
@@ -226,9 +277,9 @@ function rentalCheck(){
 
                                 <td colspan="3">
                                     <input type="text"
-                                        name="address"
                                         class="wide"
-                                        placeholder="주소 입력">
+                                        value="<%=rdao.changeHtml(member.getAddress())%>"
+                                        readonly>
                                 </td>
 
                             </tr>
@@ -249,24 +300,31 @@ function rentalCheck(){
 
                                 <td colspan="3">
 
-                                    <select name="model_index"
+                                    <select name="rental_prod_num"
                                         onchange="clearCost()">
 
                                         <option value="">
                                             대여할 모델을 선택하세요
                                         </option>
 
-                                        <option value="0">
-                                            노트북 · 1일 15,000원
-                                        </option>
+                                        <%
+                                            for(int i = 0;
+                                                i < products.size(); i++){
 
-                                        <option value="1">
-                                            데스크톱 · 1일 10,000원
-                                        </option>
+                                                RentalBean rb = products.get(i);
+                                        %>
 
-                                        <option value="2">
-                                            모니터 · 1일 4,000원
-                                        </option>
+                                            <option value="<%=rb.getRental_prod_num()%>">
+
+                                                <%=rdao.changeHtml(rb.getModel_name())%>
+                                                · 1일
+                                                <%=df.format(rb.getDay_price())%>원
+
+                                            </option>
+
+                                        <%
+                                            }
+                                        %>
 
                                     </select>
 
@@ -301,30 +359,24 @@ function rentalCheck(){
                                 <td colspan="3">
 
                                     <label class="choice">
-
                                         <input type="radio"
                                             name="rental_method"
                                             value="방문" checked>
                                         방문
-
                                     </label>
 
                                     <label class="choice">
-
                                         <input type="radio"
                                             name="rental_method"
                                             value="출장">
                                         출장
-
                                     </label>
 
                                     <label class="choice">
-
                                         <input type="radio"
                                             name="rental_method"
                                             value="배송">
                                         배송
-
                                     </label>
 
                                 </td>
