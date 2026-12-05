@@ -10,14 +10,16 @@
 	<jsp:setProperty property="*" name="bean"/>
 	
 	<%
+	String name = request.getParameter("name");
+	String email = request.getParameter("email");
 	MemberDao mdao = MemberDao.getInstance();
 	MemberBean mb = mdao.memberIdFind(bean); 
 	String msg, url;
-	if(cnt > 0){
-		msg = "당신의 아이디는 " + "입니다";
-		url = "login.jsp";
+	if(mb.getName().equals(name) && mb.getEmail().equals(email)){
+		msg = "당신의 아이디는 " +mb.getId()+ "입니다";
+		url = "login.jsp"; 
 	}else{
-		msg = "아이디 찾기 실패 하셨습니다.";
+		msg = "해당 정보에 부합하는 회원이 없습니다.";
 		url = "findIdPw.jsp";
 	}
 	%>

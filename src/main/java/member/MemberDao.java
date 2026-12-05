@@ -139,6 +139,9 @@ public class MemberDao {
 			e.printStackTrace();
 		}finally {
 				try {
+					if(rs != null) {
+						rs.close();
+					}
 					if(pstmt != null) {
 					pstmt.close();
 					}
@@ -152,13 +155,106 @@ public class MemberDao {
 	
 	public MemberBean memberIdFind(MemberBean bean) {
 		MemberBean mb = new MemberBean();
-		
+		String sql = "select * from members where name = ? and email = ?";
+		try {
+			pstmt = conn.prepareStatement(sql);
+			pstmt.setString(1, bean.getName());
+			pstmt.setString(2, bean.getEmail());
+			
+			rs = pstmt.executeQuery();
+			
+			if(rs.next()) {
+				mb.setId(rs.getString("id"));
+				mb.setName(rs.getString("name"));
+				mb.setEmail(rs.getString("email"));
+			}
+		} catch (SQLException e) {
+			e.printStackTrace();
+		}finally {
+				try {
+					if(rs != null) {
+						rs.close();
+					}
+					if(pstmt != null) {
+					pstmt.close();
+					}
+				} catch (SQLException e) {
+					e.printStackTrace();
+				}
+			}
 		return mb;
 	}
 	
 	public MemberBean memberPwFind(MemberBean bean) {
 		MemberBean mb = new MemberBean();
-		
+		String sql = "select * from members where id = ? and email = ? and name = ?";
+		try {
+			pstmt = conn.prepareStatement(sql);
+			pstmt.setString(1, bean.getId());
+			pstmt.setString(2, bean.getEmail());
+			pstmt.setString(3, bean.getName());
+			
+			rs = pstmt.executeQuery();
+			
+			if(rs.next()) {
+				mb.setId(rs.getString("id"));
+				mb.setName(rs.getString("name"));
+				mb.setEmail(rs.getString("email"));
+				mb.setPasswd(rs.getString("passwd"));
+			}
+		} catch (SQLException e) {
+			e.printStackTrace();
+		}finally {
+				try {
+					if(rs != null) {
+						rs.close();
+					}
+					if(pstmt != null) {
+					pstmt.close();
+					}
+				} catch (SQLException e) {
+					e.printStackTrace();
+				}
+			}
+		return mb;
+	}
+	
+	public MemberBean memberLogin(MemberBean bean) {
+		MemberBean mb = new MemberBean();
+		String sql = "select * from members where id = ? and passwd = ?";
+		try {
+			pstmt = conn.prepareStatement(sql);
+			pstmt.setString(1, bean.getId());
+			pstmt.setString(2, bean.getPasswd());
+			
+			rs = pstmt.executeQuery();
+			
+			if(rs.next()) {
+				mb.setMem_num(rs.getInt("mem_num"));
+				mb.setId(rs.getString("id"));
+				mb.setPasswd(rs.getString("passwd"));
+				mb.setNickname(rs.getString("Nickname"));
+				mb.setName(rs.getString("name"));
+				mb.setPhone(rs.getString("phone"));
+				mb.setEmail(rs.getString("email"));
+				mb.setAddress(rs.getString("address"));
+				mb.setRole(rs.getString("address"));
+				mb.setJoin_date(String.valueOf(rs.getDate("join_date")));
+			}
+		} catch (SQLException e) {
+			e.printStackTrace();
+		}finally {
+				try {
+					if(rs != null) {
+						rs.close();
+					}
+					if(pstmt != null) {
+					pstmt.close();
+					}
+				} catch (SQLException e) {
+					e.printStackTrace();
+				}
+			}
 		return mb;
 	}
 }

@@ -1,9 +1,7 @@
 <%@ page language="java" contentType="text/html; charset=UTF-8"
     pageEncoding="UTF-8"%>
-<!DOCTYPE html>
-<html lang="ko">
-<head>
-<meta charset="UTF-8">
+
+
 <title>TechOn - 로그인</title>
 <style>
 * {
@@ -178,8 +176,18 @@ body {
     background-color: #f9fafb;
 }
 </style>
-</head>
-<body>
+<%
+String savedId = "";
+    Cookie[] cookies = request.getCookies();
+    if (cookies != null) {
+        for (Cookie c : cookies) {
+            if ("savedId".equals(c.getName())) {
+                savedId = c.getValue();
+                break;
+            }
+        }
+    }
+%>
 
 <div class="login-wrapper">
     <div class="logo-area">
@@ -192,7 +200,7 @@ body {
 
     <form action="<%=request.getContextPath()%>/member/loginPro.jsp" method="post">
         <div class="input-group">
-            <input type="text" name="id" class="login-input" placeholder="아이디" required>
+            <input type="text" name="id" class="login-input" placeholder="아이디" value="<%=savedId%>" required>
         </div>
 
         <div class="input-group">
@@ -207,7 +215,7 @@ body {
 
         <div class="option-row">
             <label class="remember-label">
-                <input type="checkbox" name="id_remember">
+                <input type="checkbox" name="id_remember" <%= !savedId.isEmpty() ? "checked" : "" %>>
                 <span>아이디 저장</span>
             </label>
             <a href="<%=request.getContextPath()%>/member/findIdPw.jsp" class="find-link">아이디/비밀번호 찾기 &gt;</a>
@@ -220,7 +228,7 @@ body {
         <span >회원가입하면 더 많은 혜택을 받으실 수 있어요!</span> 
     </div>
 
-    <button type="button" class="btn-signup"
+    <button type="button" class="btn-signup" 
             onclick="location.href='<%=request.getContextPath()%>/member/register.jsp'">
         회원가입
     </button>
@@ -233,5 +241,3 @@ function togglePassword() {
 }
 </script>
 
-</body>
-</html>
