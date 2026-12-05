@@ -216,7 +216,7 @@ function rentalCheck(){
     <h1>대여 신청</h1>
 
     <p class="page-desc">
-        회원정보를 확인하고 필요한 모델과 기간을 선택하세요.
+        신청자 정보를 확인하고 필요한 모델과 기간을 선택하세요.
     </p>
 
     <form name="rentalForm" method="post" action="list.jsp"
@@ -233,7 +233,7 @@ function rentalCheck(){
                         <h2>신청자 정보</h2>
 
                         <p class="section-desc">
-                            신청자의 회원정보를 확인해 주세요.
+                            별도로 입력하지 않으면 기존 회원정보로 신청됩니다.
                         </p>
 
                         <table class="form-table">
@@ -244,16 +244,18 @@ function rentalCheck(){
 
                                 <td>
                                     <input type="text"
-                                        value="<%=rdao.changeHtml(member.getName())%>"
-                                        readonly>
+                                        name="rental_name"
+                                        maxlength="30"
+                                        placeholder="<%=rdao.changeHtml(member.getName())%>">
                                 </td>
 
                                 <th>연락처</th>
 
                                 <td>
                                     <input type="text"
-                                        value="<%=rdao.changeHtml(member.getPhone())%>"
-                                        readonly>
+                                        name="rental_phone"
+                                        maxlength="20"
+                                        placeholder="<%=rdao.changeHtml(member.getPhone())%>">
                                 </td>
 
                             </tr>
@@ -264,9 +266,10 @@ function rentalCheck(){
 
                                 <td colspan="3">
                                     <input type="text"
+                                        name="rental_email"
                                         class="wide"
-                                        value="<%=rdao.changeHtml(member.getEmail())%>"
-                                        readonly>
+                                        maxlength="50"
+                                        placeholder="<%=rdao.changeHtml(member.getEmail())%>">
                                 </td>
 
                             </tr>
@@ -277,9 +280,10 @@ function rentalCheck(){
 
                                 <td colspan="3">
                                     <input type="text"
+                                        name="rental_address"
                                         class="wide"
-                                        value="<%=rdao.changeHtml(member.getAddress())%>"
-                                        readonly>
+                                        maxlength="200"
+                                        placeholder="<%=rdao.changeHtml(member.getAddress())%>">
                                 </td>
 
                             </tr>

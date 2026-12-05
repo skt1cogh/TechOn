@@ -22,7 +22,6 @@ public class RentalDao {
         }
 
         return rdao;
-
     }
 
     private RentalDao() throws Exception {
@@ -33,7 +32,6 @@ public class RentalDao {
             (Context)initContext.lookup("java:comp/env");
 
         ds = (DataSource)envContext.lookup("jdbc/OracleDB");
-
     }
 
     public RentalBean getMember(String mem_id)
@@ -45,7 +43,7 @@ public class RentalDao {
 
         RentalBean rb = null;
 
-        String sql = "select * from members where id=?";
+        String sql = "select * from techon_members where id=?";
 
         try{
 
@@ -67,17 +65,14 @@ public class RentalDao {
                 rb.setEmail(rs.getString("email"));
                 rb.setAddress(rs.getString("address"));
                 rb.setRole(rs.getString("role"));
-
             }
 
         }finally{
 
             close(conn, pstmt, rs);
-
         }
 
         return rb;
-
     }
 
     public ArrayList<RentalBean> getRentalProductList()
@@ -107,17 +102,14 @@ public class RentalDao {
                 RentalBean rb = makeRentalProductBean(rs);
 
                 lists.add(rb);
-
             }
 
         }finally{
 
             close(conn, pstmt, rs);
-
         }
 
         return lists;
-
     }
 
     public RentalBean getRentalProduct(int rental_prod_num)
@@ -146,17 +138,14 @@ public class RentalDao {
             if(rs.next()){
 
                 rb = makeRentalProductBean(rs);
-
             }
 
         }finally{
 
             close(conn, pstmt, rs);
-
         }
 
         return rb;
-
     }
 
     public RentalBean makeRentalProductBean(ResultSet rs)
@@ -170,7 +159,6 @@ public class RentalDao {
         rb.setDay_price(rs.getInt("day_price"));
 
         return rb;
-
     }
 
     public int getRentalDays(String start_date, String end_date)
@@ -214,19 +202,15 @@ public class RentalDao {
                     && end_date.equals(rs.getString("end_text"))){
 
                     days = rs.getInt("days");
-
                 }
-
             }
 
         }finally{
 
             close(conn, pstmt, rs);
-
         }
 
         return days;
-
     }
 
     public int insertRental(RentalBean rb)
@@ -239,10 +223,13 @@ public class RentalDao {
 
         String sql = "insert into rental("
                    + "rental_num, mem_num, rental_prod_num, "
-                   + "rental_note, rental_cost, rental_method, "
-                   + "rental_status, start_date, end_date, reg_date) "
+                   + "rental_name, rental_phone, rental_email, "
+                   + "rental_address, rental_note, rental_cost, "
+                   + "rental_method, rental_status, "
+                   + "start_date, end_date, reg_date) "
                    + "values(seq_rental.nextval, ?, ?, ?, ?, ?, "
-                   + "'신청완료', to_date(?, 'YYYY-MM-DD'), "
+                   + "?, ?, ?, ?, '신청완료', "
+                   + "to_date(?, 'YYYY-MM-DD'), "
                    + "to_date(?, 'YYYY-MM-DD'), sysdate)";
 
         try{
@@ -252,22 +239,24 @@ public class RentalDao {
 
             pstmt.setInt(1, rb.getMem_num());
             pstmt.setInt(2, rb.getRental_prod_num());
-            pstmt.setString(3, rb.getRental_note());
-            pstmt.setInt(4, rb.getRental_cost());
-            pstmt.setString(5, rb.getRental_method());
-            pstmt.setString(6, rb.getStart_date());
-            pstmt.setString(7, rb.getEnd_date());
+            pstmt.setString(3, rb.getName());
+            pstmt.setString(4, rb.getPhone());
+            pstmt.setString(5, rb.getEmail());
+            pstmt.setString(6, rb.getAddress());
+            pstmt.setString(7, rb.getRental_note());
+            pstmt.setInt(8, rb.getRental_cost());
+            pstmt.setString(9, rb.getRental_method());
+            pstmt.setString(10, rb.getStart_date());
+            pstmt.setString(11, rb.getEnd_date());
 
             cnt = pstmt.executeUpdate();
 
         }finally{
 
             close(conn, pstmt, null);
-
         }
 
         return cnt;
-
     }
 
     public ArrayList<RentalBean> getRentalList(int mem_num)
@@ -306,6 +295,11 @@ public class RentalDao {
                 rb.setMem_num(rs.getInt("mem_num"));
                 rb.setRental_prod_num(rs.getInt("rental_prod_num"));
 
+                rb.setName(rs.getString("rental_name"));
+                rb.setPhone(rs.getString("rental_phone"));
+                rb.setEmail(rs.getString("rental_email"));
+                rb.setAddress(rs.getString("rental_address"));
+
                 rb.setModel_name(rs.getString("model_name"));
                 rb.setCategory_code(rs.getString("category_code"));
 
@@ -319,17 +313,14 @@ public class RentalDao {
                 rb.setReg_date(rs.getString("reg_text"));
 
                 lists.add(rb);
-
             }
 
         }finally{
 
             close(conn, pstmt, rs);
-
         }
 
         return lists;
-
     }
 
     public String changeHtml(String str){
@@ -345,11 +336,11 @@ public class RentalDao {
         str = str.replace("'", "&#39;");
 
         return str;
-
     }
 
     private void close(Connection conn,
-        PreparedStatement pstmt, ResultSet rs){
+        PreparedStatement pstmt, ResultSet rs)
+        throws SQLException {
 
         try{
 
@@ -357,36 +348,20 @@ public class RentalDao {
                 rs.close();
             }
 
-        }catch(SQLException e){
+        }finally{
 
-            e.printStackTrace();
+            try{
 
-        }
+                if(pstmt != null){
+                    pstmt.close();
+                }
 
-        try{
+            }finally{
 
-            if(pstmt != null){
-                pstmt.close();
+                if(conn != null){
+                    conn.close();
+                }
             }
-
-        }catch(SQLException e){
-
-            e.printStackTrace();
-
         }
-
-        try{
-
-            if(conn != null){
-                conn.close();
-            }
-
-        }catch(SQLException e){
-
-            e.printStackTrace();
-
-        }
-
     }
-
 }

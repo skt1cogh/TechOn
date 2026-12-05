@@ -45,6 +45,18 @@
 
     if("POST".equals(request.getMethod())){
 
+        String rental_name =
+            request.getParameter("rental_name");
+
+        String rental_phone =
+            request.getParameter("rental_phone");
+
+        String rental_email =
+            request.getParameter("rental_email");
+
+        String rental_address =
+            request.getParameter("rental_address");
+
         String start_date =
             request.getParameter("start_date");
 
@@ -56,6 +68,49 @@
 
         String rental_note =
             request.getParameter("rental_note");
+
+        if(rental_name == null || rental_name.trim().equals("")){
+
+            rental_name = member.getName();
+        }
+
+        if(rental_phone == null || rental_phone.trim().equals("")){
+
+            rental_phone = member.getPhone();
+        }
+
+        if(rental_email == null || rental_email.trim().equals("")){
+
+            rental_email = member.getEmail();
+        }
+
+        if(rental_address == null || rental_address.trim().equals("")){
+
+            rental_address = member.getAddress();
+        }
+
+        if(rental_name == null || rental_name.trim().equals("")
+            || rental_phone == null || rental_phone.trim().equals("")
+            || rental_email == null || rental_email.trim().equals("")
+            || rental_address == null || rental_address.trim().equals("")){
+
+            out.print("신청자 정보를 입력하세요.");
+            return;
+        }
+
+        rental_name = rental_name.trim();
+        rental_phone = rental_phone.trim();
+        rental_email = rental_email.trim();
+        rental_address = rental_address.trim();
+
+        if(rental_name.length() > 30
+            || rental_phone.length() > 20
+            || rental_email.length() > 50
+            || rental_address.length() > 200){
+
+            out.print("신청자 정보의 입력 길이를 확인하세요.");
+            return;
+        }
 
         if(rental_note == null){
             rental_note = "";
@@ -113,6 +168,12 @@
 
             rb.setMem_num(mem_num);
             rb.setRental_prod_num(rental_prod_num);
+
+            rb.setName(rental_name);
+            rb.setPhone(rental_phone);
+            rb.setEmail(rental_email);
+            rb.setAddress(rental_address);
+
             rb.setRental_note(rental_note);
             rb.setRental_cost(rental_cost);
             rb.setRental_method(rental_method);
