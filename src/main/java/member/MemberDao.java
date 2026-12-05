@@ -3,6 +3,7 @@ package member;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
+import java.sql.SQLException;
 
 import javax.naming.Context;
 import javax.naming.InitialContext;
@@ -40,8 +41,124 @@ public class MemberDao {
 	public int memberInsert(MemberBean mb) {
 		int cnt = -1;
 		
+		String sql = "insert into members(mem_num , id , passwd, nickname, name, phone ,email, address) values(seq_members.nextval,?,?,?,?,?,?,?)";
+		try {
+			pstmt = conn.prepareStatement(sql);
+			pstmt.setString(1, mb.getId());
+			pstmt.setString(2, mb.getPasswd());
+			pstmt.setString(3, mb.getNickname());
+			pstmt.setString(4, mb.getName());
+			pstmt.setString(5, mb.getPhone());
+			pstmt.setString(6, mb.getEmail());
+			pstmt.setString(7, mb.getAddress());
+			
+			cnt = pstmt.executeUpdate();
+			
+		} catch (SQLException e) {
+			e.printStackTrace();
+		}finally {
+				try {
+					if(pstmt != null) {
+					pstmt.close();
+					}
+				} catch (SQLException e) {
+					e.printStackTrace();
+				}
+			}
 		
 		return cnt;
 	}
 	
+	public boolean selectMember(String check) {
+		boolean flag = false;
+		String sql = "select * from members where id = ?";
+		try {
+			pstmt = conn.prepareStatement(sql);
+			pstmt.setString(1, check);
+			
+			rs = pstmt.executeQuery();
+			
+			if(rs.next()) {
+				flag = true;
+			}
+		} catch (SQLException e) {
+			e.printStackTrace();
+		}finally {
+				try {
+					if(pstmt != null) {
+					pstmt.close();
+					}
+				} catch (SQLException e) {
+					e.printStackTrace();
+				}
+			}
+		
+		return flag;
+	}
+	
+	public boolean selectMemberNickname(String check) {
+		boolean flag = false;
+		String sql = "select * from members where nickname = ?";
+		try {
+			pstmt = conn.prepareStatement(sql);
+			pstmt.setString(1, check);
+			
+			rs = pstmt.executeQuery();
+			
+			if(rs.next()) {
+				flag = true;
+			}
+		} catch (SQLException e) {
+			e.printStackTrace();
+		}finally {
+				try {
+					if(pstmt != null) {
+					pstmt.close();
+					}
+				} catch (SQLException e) {
+					e.printStackTrace();
+				}
+			}
+		
+		return flag;
+	}
+	
+	public boolean selectMemberEmail(String check) {
+		boolean flag = false;
+		String sql = "select * from members where email = ?";
+		try {
+			pstmt = conn.prepareStatement(sql);
+			pstmt.setString(1, check);
+			
+			rs = pstmt.executeQuery();
+			
+			if(rs.next()) {
+				flag = true;
+			}
+		} catch (SQLException e) {
+			e.printStackTrace();
+		}finally {
+				try {
+					if(pstmt != null) {
+					pstmt.close();
+					}
+				} catch (SQLException e) {
+					e.printStackTrace();
+				}
+			}
+		
+		return flag;
+	}
+	
+	public MemberBean memberIdFind(MemberBean bean) {
+		MemberBean mb = new MemberBean();
+		
+		return mb;
+	}
+	
+	public MemberBean memberPwFind(MemberBean bean) {
+		MemberBean mb = new MemberBean();
+		
+		return mb;
+	}
 }

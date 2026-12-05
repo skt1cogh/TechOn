@@ -139,15 +139,16 @@ body {
 }
 
 /* 양옆 가로선이 있는 회원가입 안내 문구 */
+
 .signup-divider {
     display: flex;
     align-items: center;
     text-align: center;
     color: #8c8c8c;
-    font-size: 12px;
+    font-size: 12px; 
     margin: 34px 0 14px;
 }
-
+.signup-divider::before,
 .signup-divider::after {
     content: "";
     flex: 1;
@@ -155,7 +156,8 @@ body {
 }
 
 .signup-divider span {
-    padding: 0 12px;
+    padding: 0 12px;  
+    text-align: center;
 }
 
 /* 하단 흰색 테두리 회원가입 버튼 */
@@ -214,8 +216,8 @@ body {
         <input name="login" type="submit" value="로그인" class="btn-submit">
     </form>
 
-    <div class="signup-divider">
-        <span>회원가입하면 더 많은 혜택을 받으실 수 있어요!</span>
+    <div class="signup-divider" >
+        <span >회원가입하면 더 많은 혜택을 받으실 수 있어요!</span> 
     </div>
 
     <button type="button" class="btn-signup"

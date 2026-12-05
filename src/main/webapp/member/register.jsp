@@ -74,7 +74,7 @@ nickname{
     transition: border-color 0.2s;
 }
 
-.name-input::placeholder {
+.name-input::placeholder { 
     color: #9ca3af;
 }
 
@@ -207,11 +207,145 @@ nickname{
     background-color: #f9fafb;
 }
 </style>
+<script type="text/javascript" src="<%=request.getContextPath()%>/js/jquery.js"></script>
 <script>
 function togglePassword() {
     const pw = document.getElementById("passwd");
-    pw.type = (pw.type === "password") ? "text" : "password";
+    const pw2 = document.getElementById("passwd2");
+    pw.type = (pw.type === "password") ? "text" : "password"; 
+    pw2.type = (pw2.type === "password") ? "text" : "password";
 }
+
+$(function() {
+    var use = "";
+    var email = "";
+    var nickname = ""; // ninkname -> nickname으로 수정
+
+    // 1. 아이디 실시간 중복 체크
+    $('input[name=id]').keyup(function() {
+        var inputId = $.trim($(this).val());
+
+        if (inputId === "") {
+            $(this).css('border-color', '#d1d5db');
+            use = "";
+            return;
+        }
+
+        $.ajax({
+            url: "register_id_check.jsp",
+            data: {
+                check_id: inputId
+            },
+            success: function(data) {
+                if ($.trim(data) == "YES") {
+                    $('input[name=id]').css('border-color', 'red');
+                    use = "impossible";
+                } else if ($.trim(data) == "NO") {
+                    $('input[name=id]').css('border-color', '#0b66e4');
+                    use = "possible";
+                }
+            }
+        });
+    });
+
+    // 2. 별명 실시간 중복 체크
+    $('input[name=nickname]').keyup(function() {
+        var inputnickname = $.trim($(this).val());
+
+        if (inputnickname === "") {
+            $(this).css('border-color', '#d1d5db');
+            nickname = "";
+            return;
+        }
+
+        $.ajax({
+            url: "register_nickname_check.jsp",
+            data: {
+                check_nickname: inputnickname
+            },
+            success: function(data) {
+                if ($.trim(data) == "YES") {
+                    $('input[name=nickname]').css('border-color', 'red');
+                    nickname = "impossible";
+                } else if ($.trim(data) == "NO") {
+                    $('input[name=nickname]').css('border-color', '#0b66e4');
+                    nickname = "possible";
+                }
+            }
+        });
+    });
+
+    // 3. 이메일 실시간 중복 체크
+    $('input[name=email]').keyup(function() {
+        var inputemail = $.trim($(this).val());
+
+        if (inputemail === "") {
+            $(this).css('border-color', '#d1d5db');
+            email = ""; // inputemail = "" -> email = ""으로 수정
+            return;
+        }
+
+        $.ajax({
+            url: "register_email_check.jsp",
+            data: {
+                check_email: inputemail
+            },
+            success: function(data) {
+                if ($.trim(data) == "YES") {
+                    $('input[name=email]').css('border-color', 'red');
+                    email = "impossible";
+                } else if ($.trim(data) == "NO") {
+                    $('input[name=email]').css('border-color', '#0b66e4');
+                    email = "possible";
+                }
+            }
+        });
+    });
+
+    // 4. 회원가입 전송 시 최종 유효성 검사
+    $('form').submit(function() {
+        if (use == "impossible") {
+            alert("이미 사용 중인 아이디입니다. 다른 아이디를 입력해주세요."); 
+            $('input[name=id]').focus();
+            return false;
+        }
+        if (use == "") {
+            alert("아이디를 정확히 입력해주세요.");
+            $('input[name=id]').focus();
+            return false;
+        }
+        
+        if (nickname == "impossible") {
+            alert("이미 사용 중인 별명입니다. 다른 별명을 입력해주세요."); 
+            $('input[name=nickname]').focus();
+            return false;
+        }
+        if (nickname == "") { // ninkname -> nickname으로 수정
+            alert("사용하실 별명을 정확히 입력해주세요.");
+            $('input[name=nickname]').focus();
+            return false;
+        }
+        
+        if (email == "impossible") {
+            alert("이미 사용 중인 이메일입니다. 다른 이메일을 입력해주세요."); 
+            $('input[name=email]').focus();
+            return false;
+        }
+        if (email == "") {
+            alert("이메일을 정확히 입력해주세요.");
+            $('input[name=email]').focus();
+            return false;
+        }
+
+        var pw = $('input[name=passwd]').val(); 
+        var repw = $('input[name=passwd2]').val();
+        if (pw != repw) {
+            alert("비밀번호가 일치하지 않습니다.");
+            $('input[name=passwd2]').focus();
+            return false;
+        }
+    });
+});
 </script>
 </head>
 <body>
@@ -257,13 +391,16 @@ function togglePassword() {
             <input type="text" name="phone" class="login-input" placeholder="전화 번호 (010-1234-5678)" required>
         </div> 
         <div class="input-group">
-            <input type="text" name="email" class="login-input" placeholder="도로명 주소" required>
+            <input type="text" name="email" class="login-input" placeholder="이메일 (TechOn@naver.com)" required>
         </div>
         <div class="input-group">
-            <input type="text" name="id" class="login-input" placeholder="상세주소" required>
+            <input type="text" name="address" class="login-input" placeholder="도로명 주소" required>
+        </div>
+        <div class="input-group">
+            <input type="text" name="addressDeep" class="login-input" placeholder="상세주소" required>
         </div>  
 		
-        <input name="login" type="submit" value="회원가입" class="btn-submit"> 
+        <input name="login" type="submit" value="회원가입" class="btn-submit">
     </form>
 </div>
 

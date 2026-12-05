@@ -10,5 +10,17 @@
 	<%
 	MemberDao mdao = MemberDao.getInstance();
 	int cnt = mdao.memberInsert(bean); 
-	
+	String msg, url;
+	if(cnt > 0){
+		msg = "회원가입 성공 하셨습니다.";
+		url = "login.jsp";
+	}else{
+		msg = "회원가입 실패 하셨습니다.";
+		url = "register.jsp";
+	}
 	%>
+	
+	<script type="text/javascript">
+	alert("<%=msg%>");
+	location.href="<%=url%>";
+	</script>
