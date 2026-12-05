@@ -77,6 +77,8 @@ public class ProductDao {
 		return cnt;
 	} // insertProduct 상품 등록폼에서 삽입
 	
+
+	
 	
 	
 }

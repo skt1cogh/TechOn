@@ -1,6 +1,6 @@
 <%@ page language="java" contentType="text/html; charset=UTF-8" pageEncoding="UTF-8"%>
 <%@ page import="product.SpecConfig" %>
-<link rel="stylesheet" href="css/form.css"> 
+<link rel="stylesheet" href="<%=request.getContextPath()%>/css/form.css">
 <%
 	request.setCharacterEncoding("UTF-8");
   String[] m = SpecConfig.getMiddle("PC부품");    // {"cpu", "mainboard", ...}
