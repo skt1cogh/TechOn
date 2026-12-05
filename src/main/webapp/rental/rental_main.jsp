@@ -1,5 +1,5 @@
 <%@ page language="java" contentType="text/html; charset=UTF-8"
-    pageEncoding="UTF-8"%>
+	pageEncoding="UTF-8"%>
 <%@page import="rental.RentalBean"%>
 <%@page import="rental.RentalDao"%>
 <%@page import="java.util.ArrayList"%>
@@ -55,7 +55,7 @@
 <title>TechOn - 대여 신청</title>
 
 <link rel="stylesheet" type="text/css"
-    href="<%=request.getContextPath()%>/rental/rental.css">
+	href="<%=request.getContextPath()%>/rental/rental.css">
 
 <script type="text/javascript">
 
@@ -201,314 +201,239 @@ function rentalCheck(){
 
 <body>
 
-<%@ include file="/common/header.jsp" %>
+	<%@ include file="/common/header.jsp"%>
 
-<div class="rental-container">
+	<div class="rental-container">
 
-    <div class="sub-tab">
+		<div class="sub-tab">
 
-        <a href="rental_main.jsp" class="on">대여 신청</a>
-        <a href="list.jsp">내 대여 내역</a>
-        <span>대여 관리</span>
+			<a href="rental_main.jsp" class="on">대여 신청</a> <a href="list.jsp">내
+				대여 내역</a>
 
-    </div>
+		</div>
 
-    <h1>대여 신청</h1>
+		<h1>대여 신청</h1>
 
-    <p class="page-desc">
-        신청자 정보를 확인하고 필요한 모델과 기간을 선택하세요.
-    </p>
+		<p class="page-desc">신청자 정보를 확인하고 필요한 모델과 기간을 선택하세요.</p>
 
-    <form name="rentalForm" method="post" action="list.jsp"
-        onsubmit="return rentalCheck()">
+		<form name="rentalForm" method="post" action="list.jsp"
+			onsubmit="return rentalCheck()">
 
-        <table class="layout-table" cellspacing="0">
+			<table class="layout-table" cellspacing="0">
 
-            <tr>
+				<tr>
 
-                <td class="main-column">
+					<td class="main-column">
 
-                    <div class="rental-card">
+						<div class="rental-card">
 
-                        <h2>신청자 정보</h2>
+							<h2>신청자 정보</h2>
 
-                        <p class="section-desc">
-                            별도로 입력하지 않으면 기존 회원정보로 신청됩니다.
-                        </p>
+							<p class="section-desc">별도로 입력하지 않으면 기존 회원정보로 신청됩니다.</p>
 
-                        <table class="form-table">
+							<table class="form-table">
 
-                            <tr>
+								<tr>
 
-                                <th>이름</th>
+									<th>이름</th>
 
-                                <td>
-                                    <input type="text"
-                                        name="rental_name"
-                                        maxlength="30"
-                                        placeholder="<%=rdao.changeHtml(member.getName())%>">
-                                </td>
+									<td><input type="text" name="rental_name" maxlength="30"
+										placeholder="<%=rdao.changeHtml(member.getName())%>">
+									</td>
 
-                                <th>연락처</th>
+									<th>연락처</th>
 
-                                <td>
-                                    <input type="text"
-                                        name="rental_phone"
-                                        maxlength="20"
-                                        placeholder="<%=rdao.changeHtml(member.getPhone())%>">
-                                </td>
+									<td><input type="text" name="rental_phone" maxlength="20"
+										placeholder="<%=rdao.changeHtml(member.getPhone())%>">
+									</td>
 
-                            </tr>
+								</tr>
 
-                            <tr>
+								<tr>
 
-                                <th>이메일</th>
+									<th>이메일</th>
 
-                                <td colspan="3">
-                                    <input type="text"
-                                        name="rental_email"
-                                        class="wide"
-                                        maxlength="50"
-                                        placeholder="<%=rdao.changeHtml(member.getEmail())%>">
-                                </td>
+									<td colspan="3"><input type="text" name="rental_email"
+										class="wide" maxlength="50"
+										placeholder="<%=rdao.changeHtml(member.getEmail())%>">
+									</td>
 
-                            </tr>
+								</tr>
 
-                            <tr>
+								<tr>
 
-                                <th>주소</th>
+									<th>주소</th>
 
-                                <td colspan="3">
-                                    <input type="text"
-                                        name="rental_address"
-                                        class="wide"
-                                        maxlength="200"
-                                        placeholder="<%=rdao.changeHtml(member.getAddress())%>">
-                                </td>
+									<td colspan="3"><input type="text" name="rental_address"
+										class="wide" maxlength="200"
+										placeholder="<%=rdao.changeHtml(member.getAddress())%>">
+									</td>
 
-                            </tr>
+								</tr>
 
-                        </table>
+							</table>
 
-                    </div>
+						</div>
 
-                    <div class="rental-card">
+						<div class="rental-card">
 
-                        <h2>대여 정보</h2>
+							<h2>대여 정보</h2>
 
-                        <table class="form-table">
+							<table class="form-table">
 
-                            <tr>
+								<tr>
 
-                                <th>모델</th>
+									<th>모델</th>
 
-                                <td colspan="3">
+									<td colspan="3"><select name="rental_prod_num"
+										onchange="clearCost()">
 
-                                    <select name="rental_prod_num"
-                                        onchange="clearCost()">
+											<option value="">대여할 모델을 선택하세요</option>
 
-                                        <option value="">
-                                            대여할 모델을 선택하세요
-                                        </option>
-
-                                        <%
+											<%
                                             for(int i = 0;
                                                 i < products.size(); i++){
 
                                                 RentalBean rb = products.get(i);
                                         %>
 
-                                            <option value="<%=rb.getRental_prod_num()%>">
+											<option value="<%=rb.getRental_prod_num()%>">
 
-                                                <%=rdao.changeHtml(rb.getModel_name())%>
-                                                · 1일
-                                                <%=df.format(rb.getDay_price())%>원
+												<%=rdao.changeHtml(rb.getModel_name())%> · 1일
+												<%=df.format(rb.getDay_price())%>원
 
-                                            </option>
+											</option>
 
-                                        <%
+											<%
                                             }
                                         %>
 
-                                    </select>
+									</select></td>
 
-                                </td>
+								</tr>
 
-                            </tr>
+								<tr>
 
-                            <tr>
+									<th>시작일</th>
 
-                                <th>시작일</th>
+									<td><input type="date" name="start_date"
+										onchange="clearCost()"></td>
 
-                                <td>
-                                    <input type="date"
-                                        name="start_date"
-                                        onchange="clearCost()">
-                                </td>
+									<th>종료일</th>
 
-                                <th>종료일</th>
+									<td><input type="date" name="end_date"
+										onchange="clearCost()"></td>
 
-                                <td>
-                                    <input type="date"
-                                        name="end_date"
-                                        onchange="clearCost()">
-                                </td>
+								</tr>
 
-                            </tr>
+								<tr>
 
-                            <tr>
+									<th>대여 방법</th>
 
-                                <th>대여 방법</th>
+									<td colspan="3"><label class="choice"> <input
+											type="radio" name="rental_method" value="방문" checked>
+											방문
+									</label> <label class="choice"> <input type="radio"
+											name="rental_method" value="출장"> 출장
+									</label> <label class="choice"> <input type="radio"
+											name="rental_method" value="배송"> 배송
+									</label></td>
 
-                                <td colspan="3">
+								</tr>
 
-                                    <label class="choice">
-                                        <input type="radio"
-                                            name="rental_method"
-                                            value="방문" checked>
-                                        방문
-                                    </label>
+								<tr>
 
-                                    <label class="choice">
-                                        <input type="radio"
-                                            name="rental_method"
-                                            value="출장">
-                                        출장
-                                    </label>
+									<th>요청사항</th>
 
-                                    <label class="choice">
-                                        <input type="radio"
-                                            name="rental_method"
-                                            value="배송">
-                                        배송
-                                    </label>
+									<td colspan="3"><textarea name="rental_note" rows="4"
+											maxlength="160" placeholder="필요한 요청사항을 적어 주세요. (선택)"></textarea>
 
-                                </td>
+									</td>
 
-                            </tr>
+								</tr>
 
-                            <tr>
+							</table>
 
-                                <th>요청사항</th>
+							<div class="button-row">
 
-                                <td colspan="3">
+								<input type="button" class="rental-btn" value="비용 계산"
+									onclick="calculateCost()"> &nbsp; <input type="submit"
+									class="rental-btn" value="대여 신청하기">
 
-                                    <textarea name="rental_note"
-                                        rows="4"
-                                        maxlength="160"
-                                        placeholder="필요한 요청사항을 적어 주세요. (선택)"></textarea>
+							</div>
 
-                                </td>
+						</div>
 
-                            </tr>
+					</td>
 
-                        </table>
+					<td class="side-column">
 
-                        <div class="button-row">
+						<div class="rental-card">
 
-                            <input type="button"
-                                class="rental-btn"
-                                value="비용 계산"
-                                onclick="calculateCost()">
+							<h2>예상 대여 비용</h2>
 
-                            &nbsp;
+							<table class="price-table">
 
-                            <input type="submit"
-                                class="rental-btn"
-                                value="대여 신청하기">
+								<tr>
 
-                        </div>
+									<td>일일 대여료</td>
 
-                    </div>
+									<td><input type="text" name="daily_price" value="0원"
+										readonly></td>
 
-                </td>
+								</tr>
 
-                <td class="side-column">
+								<tr>
 
-                    <div class="rental-card">
+									<td>대여 기간</td>
 
-                        <h2>예상 대여 비용</h2>
+									<td><input type="text" name="rental_days" value="0일"
+										readonly></td>
 
-                        <table class="price-table">
+								</tr>
 
-                            <tr>
+								<tr class="total-row">
 
-                                <td>일일 대여료</td>
+									<td><b>총 대여 비용</b></td>
 
-                                <td>
-                                    <input type="text"
-                                        name="daily_price"
-                                        value="0원" readonly>
-                                </td>
+									<td><input type="text" name="total_price"
+										class="total-price" value="0원" readonly></td>
 
-                            </tr>
+								</tr>
 
-                            <tr>
+							</table>
 
-                                <td>대여 기간</td>
+						</div>
 
-                                <td>
-                                    <input type="text"
-                                        name="rental_days"
-                                        value="0일" readonly>
-                                </td>
+						<div class="rental-card">
 
-                            </tr>
+							<h2>대여 안내</h2>
 
-                            <tr class="total-row">
+							<p class="step">01 &nbsp; 정보 입력</p>
 
-                                <td>
-                                    <b>총 대여 비용</b>
-                                </td>
+							<p class="step">02 &nbsp; 비용 확인 및 신청</p>
 
-                                <td>
-                                    <input type="text"
-                                        name="total_price"
-                                        class="total-price"
-                                        value="0원" readonly>
-                                </td>
+							<p class="step">03 &nbsp; 관리자 승인 및 수령</p>
 
-                            </tr>
+							<hr>
 
-                        </table>
+							<p>신청 후 내 대여 내역에서 상태를 확인할 수 있습니다.</p>
 
-                    </div>
+							<p class="muted">일일 대여료와 대여 기간을 기준으로 총 대여 비용을 계산합니다.</p>
 
-                    <div class="rental-card">
+						</div>
 
-                        <h2>대여 안내</h2>
+					</td>
 
-                        <p class="step">01 &nbsp; 정보 입력</p>
+				</tr>
 
-                        <p class="step">02 &nbsp; 비용 확인 및 신청</p>
+			</table>
 
-                        <p class="step">03 &nbsp; 관리자 승인 및 수령</p>
+		</form>
 
-                        <hr>
+	</div>
 
-                        <p>
-                            신청 후 내 대여 내역에서
-                            상태를 확인할 수 있습니다.
-                        </p>
-
-                        <p class="muted">
-                            일일 대여료와 대여 기간을 기준으로
-                            총 대여 비용을 계산합니다.
-                        </p>
-
-                    </div>
-
-                </td>
-
-            </tr>
-
-        </table>
-
-    </form>
-
-</div>
-
-<%@ include file="/common/footer.jsp" %>
+	<%@ include file="/common/footer.jsp"%>
 
 </body>
 </html>
