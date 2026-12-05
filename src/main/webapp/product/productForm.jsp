@@ -124,20 +124,12 @@
 		<td><input type="text" name="price"></td>
 	</tr>
 	
-	<tr>
-		<td>일일 대여가격</td>
-		<td><input type="text" name="rent_price"></td>
-	</tr>
 	
 	<tr>
 		<td>재고수량</td>
 		<td><input type="text" name="stock"></td>
 	</tr>
 	
-	<tr>
-		<td>성능,추천점수</td>
-		<td><input type="text" name="perf_grade"></td>
-	</tr>
 
 	<tr>
 		<td>스펙 중분류</td>
