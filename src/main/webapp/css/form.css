@@ -223,6 +223,10 @@ form .btn-main:hover{filter:brightness(1.06)}
   background:var(--soft);border:1px solid var(--line);color:var(--ink);
 }
 
+.spec-view span{cursor:pointer}
+.spec-view span::after{content:" ×";color:#9ca3af;font-weight:700}
+.spec-view span:hover{border-color:#e5484d;color:#e5484d}
+
 /* ---------- 휴대폰 ---------- */
 @media (max-width:600px){
   form table{margin:20px auto}
@@ -234,3 +238,4 @@ form .btn-main:hover{filter:brightness(1.06)}
   }
   form input[type=text],form input[type=number],form select{max-width:none}
 }
+

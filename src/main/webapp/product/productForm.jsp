@@ -93,14 +93,66 @@
 			for(var i=0; i<arr.length; i++){
 				box.append($("<span>").text(arr[i]));         // 하나씩 칩 모양으로
 			}
-		}
+		} // 넣은 스펙 보여주는 부분
 		
 		
+		$(document).on("click", "#spec_show span", function(){
+			var item = $(this).text();                                  
+			spec_detail = spec_detail.split("|").filter(function(s){ return s != item; }).join("|");
+			$("#spec_detail").val(spec_detail);
+			showSpec();
+		}); // 누른 스펙 지우기
 		
 		
 
 		
 	});
+	
+	function clickSubmit(){
+		
+		if($.trim($("input[name=prod_name]").val()) == ""){
+			alert("제품/모델명을 입력하세요");
+			$("input[name=prod_name]").focus();
+			return false;
+		}
+
+		if($.trim($("input[name=company]").val()) == ""){
+			alert("제조사를 입력하세요");
+			$("input[name=company]").focus();
+			return false;
+		}
+		
+		if($.trim($("input[name=price]").val()) == ""){
+			alert("가격을 입력하세요");
+			$("input[name=price]").focus();
+			return false;
+		}
+		if(isNaN($.trim($("input[name=price]").val()))){
+			alert("가격은 숫자로 입력하세요");
+			$("input[name=price]").select();
+			return false;
+		}
+		
+		if($.trim($("input[name=stock]").val()) == ""){
+			alert("재고수량을 입력하세요");
+			$("input[name=stock]").focus();
+			return false;
+		}
+		if(isNaN($.trim($("input[name=stock]").val()))){
+			alert("재고수량은 숫자로 입력하세요");
+			$("input[name=stock]").select();
+			return false;
+		}
+		
+		if(!$("input[name=middle]:checked").val()){
+			alert("중분류는 꼭 선택하세요");
+			return false;
+		}
+		
+
+			
+	}; // 유효성 검사
+	
 
 	
 </script>
@@ -172,7 +224,7 @@
 		<td><input type="file" name="prod_img"></td>
 	</tr>
 	<tr>
-		<td colspan="2" align="center"><input type="submit" value="상품등록"></td>      
+		<td colspan="2" align="center"><input type="submit" value="상품등록" onClick="return clickSubmit()"></td>      
 	</tr>
 	
 
