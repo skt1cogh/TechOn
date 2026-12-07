@@ -9,7 +9,21 @@ public class ProductBean {
 	private int stock;
 	private String spec_detail;
 	private String prod_img;
+	private String prod_stat;
+	private String prod_date;
 	
+	public String getProd_stat() {
+		return prod_stat;
+	}
+	public void setProd_stat(String prod_stat) {
+		this.prod_stat = prod_stat;
+	}
+	public String getProd_date() {
+		return prod_date;
+	}
+	public void setProd_date(String prod_date) {
+		this.prod_date = prod_date;
+	}
 	public int getProd_num() {
 		return prod_num;
 	}

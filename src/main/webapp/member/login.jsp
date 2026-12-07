@@ -191,12 +191,12 @@ String savedId = "";
 
 <div class="login-wrapper">
     <div class="logo-area">
-        <a href="<%=request.getContextPath()%>/common/product_main.jsp">
+        <a href="<%=request.getContextPath()%>/product/product_main.jsp"> 
             <img src="<%=request.getContextPath()%>/images/techon_dark.png" alt="TechOn">
-        </a>
+        </a> 
     </div>
 
-    <div class="login-tab">로그인</div>
+    <div class="login-tab">로그인</div> 
 
     <form action="<%=request.getContextPath()%>/member/loginPro.jsp" method="post">
         <div class="input-group">

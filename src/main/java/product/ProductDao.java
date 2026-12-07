@@ -100,6 +100,8 @@ public class ProductDao {
 				pb.setStock(rs.getInt("stock")); 
 				pb.setSpec_detail(rs.getString("spec_detail")); 
 				pb.setProd_img(rs.getString("prod_img")); 
+				pb.setProd_stat(rs.getString("prod_stat")); 
+				pb.setProd_date(String.valueOf(rs.getString("prod_date"))); 
 
 				plist.add(pb);
 
@@ -150,4 +152,164 @@ public class ProductDao {
 		}
 		return count;
 	}
+	
+	public int countProduct(String category, String[] statuses, String searchType, String keyword) {
+		int count = 0;
+		ArrayList<String> params = new ArrayList<String>();
+		String sql = "select count(*) from product where 1=1 ";
+
+		if(category != null && !category.equals("")) {
+			sql += "and category_code = ? ";
+			params.add(category);
+		}
+
+		if(statuses != null && statuses.length > 0) {
+			sql += "and prod_stat in (";
+			for(int i = 0; i < statuses.length; i++) {
+				sql += (i == 0) ? "?" : ", ?";
+				params.add(statuses[i]);
+			}
+			sql += ") ";
+		}
+
+		if(keyword != null && !keyword.equals("")) {
+			if("pname".equals(searchType)) {
+				sql += "and lower(prod_name) like lower(?) ";
+				params.add("%" + keyword + "%");
+			} else if("pcode".equals(searchType)) {
+				sql += "and to_char(prod_num) like ? ";
+				params.add("%" + keyword + "%");
+			} else if("brand".equals(searchType)) {
+				sql += "and lower(company) like lower(?) ";
+				params.add("%" + keyword + "%");
+			} else {
+				sql += "and (lower(prod_name) like lower(?) or lower(company) like lower(?) or to_char(prod_num) like ?) ";
+				params.add("%" + keyword + "%");
+				params.add("%" + keyword + "%");
+				params.add("%" + keyword + "%");
+			}
+		}
+
+		try {
+			pstmt = conn.prepareStatement(sql);
+
+			for(int i = 0; i < params.size(); i++) {
+				pstmt.setString(i + 1, params.get(i));
+			}
+
+			rs = pstmt.executeQuery();
+
+			if(rs.next()) {
+				count = rs.getInt(1);
+			}
+
+		} catch (SQLException e) {
+			e.printStackTrace();
+		} finally {
+			try {
+				if(rs != null)
+					rs.close();
+				if(pstmt != null)
+					pstmt.close();
+			} catch (SQLException e) {
+				e.printStackTrace();
+			}
+		}
+
+		return count;
+	} // countProduct (조건 검색용 오버로딩)
+
+	public ArrayList<ProductBean> selectProductPaging(int startRow, int endRow, String category, String[] statuses, String searchType, String keyword) {
+
+		ArrayList<ProductBean> plist = new ArrayList<ProductBean>();
+		ArrayList<String> params = new ArrayList<String>();
+
+		String innerSql = "select prod_num, category_code, prod_name, company, price, stock, "
+				+ "spec_detail, prod_img, prod_stat, to_char(prod_date, 'YYYY.MM.DD') as prod_date "
+				+ "from product where 1=1 ";
+
+		if(category != null && !category.equals("")) {
+			innerSql += "and category_code = ? ";
+			params.add(category);
+		}
+
+		if(statuses != null && statuses.length > 0) {
+			innerSql += "and prod_stat in (";
+			for(int i = 0; i < statuses.length; i++) {
+				innerSql += (i == 0) ? "?" : ", ?";
+				params.add(statuses[i]);
+			}
+			innerSql += ") ";
+		}
+
+		if(keyword != null && !keyword.equals("")) {
+			if("pname".equals(searchType)) {
+				innerSql += "and lower(prod_name) like lower(?) ";
+				params.add("%" + keyword + "%");
+			} else if("pcode".equals(searchType)) {
+				innerSql += "and to_char(prod_num) like ? ";
+				params.add("%" + keyword + "%");
+			} else if("brand".equals(searchType)) {
+				innerSql += "and lower(company) like lower(?) ";
+				params.add("%" + keyword + "%");
+			} else {
+				innerSql += "and (lower(prod_name) like lower(?) or lower(company) like lower(?) or to_char(prod_num) like ?) ";
+				params.add("%" + keyword + "%");
+				params.add("%" + keyword + "%");
+				params.add("%" + keyword + "%");
+			}
+		}
+
+		innerSql += "order by prod_num desc";
+
+		String sql = "select * from ( "
+				+ "select rownum as rnum, a.* from (" + innerSql + ") a "
+				+ "where rownum <= ? "
+				+ ") where rnum >= ?";
+
+		try {
+			pstmt = conn.prepareStatement(sql);
+
+			int idx = 1;
+			for(int i = 0; i < params.size(); i++) {
+				pstmt.setString(idx++, params.get(i));
+			}
+			pstmt.setInt(idx++, endRow);
+			pstmt.setInt(idx, startRow);
+
+			rs = pstmt.executeQuery();
+
+			while(rs.next()) {
+				ProductBean pb = new ProductBean();
+
+				pb.setProd_num(rs.getInt("prod_num"));
+				pb.setCategory_code(rs.getString("category_code"));
+				pb.setProd_name(rs.getString("prod_name"));
+				pb.setCompany(rs.getString("company"));
+				pb.setPrice(rs.getInt("price"));
+				pb.setStock(rs.getInt("stock"));
+				pb.setSpec_detail(rs.getString("spec_detail"));
+				pb.setProd_img(rs.getString("prod_img"));
+				pb.setProd_stat(rs.getString("prod_stat"));
+				pb.setProd_date(rs.getString("prod_date"));
+
+				plist.add(pb);
+			}
+
+		} catch (SQLException e) {
+			e.printStackTrace();
+		} finally {
+			try {
+				if(rs != null)
+					rs.close();
+				if(pstmt != null)
+					pstmt.close();
+			} catch (SQLException e) {
+				e.printStackTrace();
+			}
+		}
+
+		return plist;
+	}
+	
 }

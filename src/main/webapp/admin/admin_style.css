@@ -543,3 +543,52 @@ a {
 .table-more:hover {
     background-color: #f9fafb;
 }
+
+/* 숨김 상태 배지 & 하단 페이지 번호 스타일 */
+.status-gray {
+    color: #6b7280;
+    border-color: #9ca3af;
+}
+
+.pagination {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 6px;
+    padding: 18px 0;
+    background-color: #ffffff;
+    border-top: 1px solid #f1f3f7;
+}
+
+.page-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 32px;
+    height: 32px;
+    padding: 0 8px;
+    border: 1px solid #e5e8f0;
+    border-radius: 4px;
+    font-size: 13px;
+    color: #4b5563;
+    background-color: #ffffff;
+    transition: all 0.15s;
+}
+
+.page-link:hover {
+    border-color: #1668ff;
+    color: #1668ff;
+}
+
+.page-link.active {
+    background-color: #1668ff;
+    border-color: #1668ff;
+    color: #ffffff;
+    font-weight: 700;
+}
+
+.empty-row {
+    padding: 48px 0 !important;
+    color: #9ca3af !important;
+    font-size: 14px;
+}

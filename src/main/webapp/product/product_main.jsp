@@ -55,7 +55,7 @@
 				<button value="ram" class="cate_btn">메모리</button>
 				<button value="ssd" class="cate_btn">SSD</button>
 				<button value="hdd" class="cate_btn">HDD</button>
-				<button value="vga" class="cate_btn">그래픽카드</button>
+				<button value="gpu" class="cate_btn">그래픽카드</button>
 				<button value="power" class="cate_btn">파워</button>
 				<button value="monitor" class="cate_btn">모니터</button>
 				<button value="keyboard" class="cate_btn">키보드</button> 

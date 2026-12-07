@@ -3,7 +3,7 @@
 <%@page import="java.util.Vector"%>
 <%@ page language="java" contentType="text/html; charset=UTF-8"
     pageEncoding="UTF-8"%>
-<%@include file="estimate_top.jsp"%>
+<%@include file="mypage_top.jsp"%>
 
 <jsp:useBean id="cart" class="estimate.CartBean" scope="session"/>
 <%
@@ -135,16 +135,9 @@
 	}//if
 %>
 
-	<!-- ===== 테스트용 링크: 상품 페이지(파트 2)가 생기면 지우기 ===== -->
-	<div class="test-links">
-		<b>[테스트용] 담아 보기</b> :
-		<a href="cartAdd.jsp?prod_num=1&qty=1">CPU</a> |
-		<a href="cartAdd.jsp?prod_num=2&qty=2">메모리 2개</a> |
-		<a href="cartAdd.jsp?prod_num=3&qty=1">그래픽카드</a> |
-		<a href="cartAdd.jsp?prod_num=9&qty=1">메인보드</a> |
-		<a href="cartAdd.jsp?prod_num=10&qty=1">파워</a> |
-		<a href="cartAdd.jsp?prod_num=4&qty=1">일반 조립비</a> |
-		<a href="cartAdd.jsp?prod_num=5&qty=1">OS 설치비</a>
+	<!-- 상품 더 담으러 가기 (온라인 견적 화면) -->
+	<div class="btn-area" style="text-align:left">
+		<a href="estimateMain.jsp" class="btn-outline">← 상품 더 담으러 가기</a>
 	</div>
 
-<%@include file="estimate_bottom.jsp"%>
+<%@include file="mypage_bottom.jsp"%>

@@ -11,13 +11,19 @@
         <a href="<%=request.getContextPath()%>/admin/admin_main.jsp" class="header-logo">
             <img src="<%=request.getContextPath()%>/images/techon_dark.png" alt="TechOn">
         </a>
-        <nav class="top-nav">
-            <!-- 대분류 탭 링크 연결 -->
-            <a href="#" class="active">상품</a>
-            <a href="#">수리/렌탈</a>
-            <a href="#">커뮤니티</a>
-            <a href="#">회원관리</a>
-        </nav>
+        <%
+    String currentUri = request.getRequestURI();
+%>
+<nav class="top-nav">
+    <a href="<%=request.getContextPath()%>/admin/admin_main.jsp"
+       class="<%= (currentUri.contains("admin_main") || currentUri.contains("product")) ? "active" : "" %>">상품</a>
+    <a href="<%=request.getContextPath()%>/admin/rental_repair.jsp"
+       class="<%= (currentUri.contains("rental") || currentUri.contains("repair")) ? "active" : "" %>">수리/렌탈</a>
+    <a href="<%=request.getContextPath()%>/admin/community.jsp"
+       class="<%= currentUri.contains("community") ? "active" : "" %>">커뮤니티</a>
+    <a href="<%=request.getContextPath()%>/admin/member_list.jsp"
+       class="<%= currentUri.contains("member") ? "active" : "" %>">회원관리</a>
+</nav>
     </div>
 
     <div class="header-right">
