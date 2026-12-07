@@ -130,10 +130,12 @@
    			<td>재고수량</td>
    			<td>세부스펙</td>
    			<td>이미지</td>
+   			<td>장바구니</td>
    		</tr>
    		
-   		<tr>
+   		
    		<%for(int i=0; i<list.size(); i++){%>
+   			<tr>
    			<td><%=list.get(i).getProd_num() %></td>	
    			<td><%=list.get(i).getCategory_code() %></td>	
    			<td><%=list.get(i).getProd_name() %></td>	
@@ -141,10 +143,12 @@
    			<td><%=list.get(i).getPrice() %></td>	
    			<td><%=list.get(i).getStock() %></td>	
    			<td><%=list.get(i).getSpec_detail() %></td>
-   			<td><img src="<%=requestFd%>/images/<%=list.get(i).getProd_img()%>" width="200" height="200"></td>	
+   			<td><img src="<%=requestFd%>/images/<%=list.get(i).getProd_img()%>" width="200" height="200"></td>
+   			<td><button >장바구니 담기</button></td>	
+   			</tr>
    		<%}%>
    			
-   		</tr>
+   		
    	</table>
    	
     

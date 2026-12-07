@@ -287,3 +287,63 @@
 @media (prefers-reduced-motion:reduce){
   .em-sub,.cat-sub,.em-prod,.em-cat-list > li > a::after,.cat-list > li > a::after{transition:none}
 }
+
+/* ---------- 카테고리 버튼을 <button>으로 쓸 때 (a 와 같은 모양) ---------- */
+.em-sub-grid button{
+  font:inherit;font-size:14px;font-weight:700;color:inherit;
+  padding:10px 12px;border:1px solid var(--line);border-radius:10px;
+  background:#fff;cursor:pointer;
+  transition:border-color .15s,color .15s,background .15s;
+}
+.em-sub-grid button:hover{border-color:var(--point);color:var(--point-dk);background:#eff6ff}
+.em-sub-grid button.on{border-color:var(--point);background:var(--point);color:#fff}
+
+/* ---------- 세부조건 표 (mainFilterPro.jsp 결과) ----------
+   <table class="spec-tbl">
+     <caption>cpu 세부조건</caption>
+     <tr>
+       <td>소켓</td>                                  ← 첫 칸 = 소분류 이름
+       <td><label class="em-fchk">
+             <input type="checkbox" data-spec="소켓" value="TR4">
+             <span>TR4</span>                          ← 알약 모양은 span (.em-fchk)
+           </label></td>
+       ...
+     </tr>
+   </table>
+   -------------------------------------------------------------- */
+.spec-tbl{display:block;width:100%;border-collapse:collapse}
+.spec-tbl tbody{display:block}
+
+/* 제목 "cpu 세부조건" */
+.spec-tbl caption{
+  display:block;text-align:left;
+  font-size:20px;font-weight:900;margin-bottom:8px;
+}
+
+/* 한 줄 = 왼쪽 이름 + 오른쪽 알약들 (넘치면 자동 줄바꿈) */
+.spec-tbl tr{
+  position:relative;
+  display:flex;flex-wrap:wrap;gap:6px;
+  padding:12px 0 12px 122px;           /* 왼쪽 122px = 이름 자리 */
+  border-top:1px solid var(--line, #e5e7eb);
+}
+.spec-tbl tr:first-of-type{border-top:0}
+.spec-tbl tr:has(> td:only-child:empty){display:none}   /* 빈 줄 숨기기 */
+
+/* 칸 자체는 투명 (알약 모양은 안의 span 이 담당) */
+.spec-tbl td{display:block;padding:0;border:0;background:none}
+.spec-tbl td:empty{display:none}
+
+/* 첫 번째 칸 = 소분류 이름 (왼쪽에 고정) */
+.spec-tbl td:first-child{
+  position:absolute;left:0;top:18px;
+  width:110px;
+  font-size:14px;font-weight:700;
+}
+
+/* 세부조건 결과 칸 너비 (카테고리 칸과 맞춤) */
+#mainFilter{
+  max-width:1000px;     /* ← 너비 조절은 이 숫자 (.cat-box 와 같게) */
+  margin:0 auto 24px;   /* 가운데 정렬 + 아래 여백 */
+  box-sizing:border-box;
+}

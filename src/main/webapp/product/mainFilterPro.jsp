@@ -8,11 +8,20 @@
 	String[] spec = SpecConfig.getSpec(middle);
 %>
 
-<table>
+<table class = "spec-tbl">
 	<caption><%=middle%>세부조건</caption>
-	<%for(int i=0; i<spec.length; i++){%>
+	<%for(int i=0; i<spec.length; i++){
+		String[] value = SpecConfig.getValue(middle, spec[i]);%>
 		<tr>
 			<td><%=spec[i] %></td>
+			<% for(int j=0; j<value.length; j++){ %>
+		<td>
+		<label class="em-fchk">
+			<input type="checkbox" name="<%=spec[i]%>" value="<%=value[j]%>">
+			<span><%=value[j]%></span>
+		</label>
+		</td>
+<% } %>
 		</tr>
 	<%}
 	%>
@@ -24,8 +33,3 @@
 </table>
 
 
-<%for(int i=0; i<spec.length; i++){
-	for(int j=0; j<spec[i].length(); j++){
-		SpecConfig.getValue(middle, spec[i]);
-	}
-}%>

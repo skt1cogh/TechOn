@@ -42,12 +42,20 @@
 	
 	int cnt = pdao.insertProduct(pb);
 	
+	String msg, url;
+	
 	if(cnt>0){
-		System.out.println("삽입성공");
+		msg = "삽입성공";
+		url = "product_main.jsp";
 	}else{
-		System.out.println("삽입실패");
+		msg = "삽입실패";
+		url = "productForm.jsp";
 	}
 	
 	
 	
 %>
+<script type="text/javascript">
+	alert("<%=msg%>");
+	location.href="<%=url%>";
+</script>
