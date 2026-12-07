@@ -364,7 +364,7 @@ function rentalCheck(){
 
 						</div>
 
-					</td>
+					</td> 
 
 					<td class="side-column">
 
