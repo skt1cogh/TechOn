@@ -20,12 +20,6 @@
 	.page-title { font-size: 26px; font-weight: 800; }
 	.page-desc { color: var(--text-muted); margin-bottom: 24px; }
 
-	/* 장바구니 / 내 견적서 탭 */
-	.sub-tab { margin-bottom: 24px; border-bottom: 1px solid var(--border-light); }
-	.sub-tab a { display: inline-block; padding: 10px 18px; font-weight: 700; color: #6c757d;
-		border-bottom: 2px solid transparent; margin-bottom: -1px; }
-	.sub-tab a.on { color: #3b82f6; border-bottom: 2px solid #3b82f6; }
-
 	.cart-table { width: 100%; border-collapse: collapse; }
 	.cart-table th { padding: 12px 10px; font-size: 14px; border-bottom: 2px solid var(--text-dark); }
 	.cart-table td { padding: 14px 10px; text-align: center; border-bottom: 1px solid var(--border-light); }
@@ -60,17 +54,7 @@
 </head>
 <body>
 
-<!-- 팀 공통 헤더 (견적 메뉴에 밑줄이 자동으로 들어감) -->
+<!-- 팀 공통 헤더 -->
 <%@include file="/common/header.jsp"%>
 
 <div class="container">
-
-	<!-- 견적 짜기 / 장바구니 / 내 견적서 탭 (지금 보고 있는 페이지에 파란 밑줄) -->
-	<div class="sub-tab">
-		<a href="<%=request.getContextPath() %>/estimate/estimateMain.jsp"
-		   class="<%= request.getRequestURI().contains("estimateMain") ? "on" : "" %>">견적 짜기</a>
-		<a href="<%=request.getContextPath() %>/estimate/cartList.jsp"
-		   class="<%= request.getRequestURI().contains("cart") ? "on" : "" %>">장바구니</a>
-		<a href="<%=request.getContextPath() %>/estimate/estimateList.jsp"
-		   class="<%= request.getRequestURI().contains("estimateList") || request.getRequestURI().contains("estimateDetail") ? "on" : "" %>">내 견적서</a>
-	</div>
