@@ -7,7 +7,7 @@
 <%--
 	TODO: 파트 1 로그인이 완성되면 관리자만 들어올 수 있게 아래 코드를 이 자리에 넣기
 	(Minimall main.jsp에서 admin이면 관리자 화면으로 보내던 것과 같은 생각)
-
+        
 	member.MemberBean loginMember = (member.MemberBean)session.getAttribute("loginMember");
 	if(loginMember == null || !loginMember.getRole().equals("ADMIN")){
 		→ alert('관리자만 볼 수 있습니다.') 띄우고 메인으로 보내고 return;

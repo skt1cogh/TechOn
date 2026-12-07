@@ -6,7 +6,7 @@
 <%@page import="estimate.EstimateDao"%>
 <%@ page language="java" contentType="text/html; charset=UTF-8"
     pageEncoding="UTF-8"%>
-<%@include file="estimate_top.jsp"%>
+<%@include file="mypage_top.jsp"%>
 <%
 	int est_num = Integer.parseInt(request.getParameter("est_num"));
 
@@ -110,4 +110,4 @@
 		<input type="button" value="삭제" class="btn-outline" onclick="checkDel('<%=eb.getEst_num() %>')">
 	</div>
 
-<%@include file="estimate_bottom.jsp"%>
+<%@include file="mypage_bottom.jsp"%>
