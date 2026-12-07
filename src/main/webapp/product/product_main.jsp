@@ -51,7 +51,15 @@ $(document).ready(function(){
 		});
 
 
-	}); // 선택 상품보기(필터기능)            
+	}); // 선택 상품보기(필터기능)  
+	
+	$("#filterReset").click(function(){
+		
+		$(".value_checkbox").prop("checked", false);
+		
+		$("#filterResult").empty();
+		
+	}); // 필터 초기화
 
 }); // document ready
 </script>
@@ -132,6 +140,7 @@ $(document).ready(function(){
 	<div id="mainFilterBody"></div>
 	<div style="text-align:right; margin-top:14px">
 		<button type="button" class="em-btn" id="filterSearch">필터 검색</button>
+		<button type="button" class="em-btn ghost" id="filterReset">초기화</button>
 	</div>
 </div>
 
