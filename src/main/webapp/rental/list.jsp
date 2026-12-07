@@ -1,356 +1,121 @@
-<%@ page language="java" contentType="text/html; charset=UTF-8"
-    pageEncoding="UTF-8"%>
-<%@page import="rental.RentalBean"%>
-<%@page import="rental.RentalDao"%>
-<%@page import="java.util.ArrayList"%>
-<%@page import="java.text.DecimalFormat"%>
-
+<%@ page language="java" contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" %>
+<%@ page import="rental.RentalBean,rental.RentalDao,java.util.ArrayList,java.text.DecimalFormat" %>
 <%
-    request.setCharacterEncoding("UTF-8");
-
-    String remote = request.getRemoteAddr();
-
-    if(!"127.0.0.1".equals(remote)
-        && !"0:0:0:0:0:0:0:1".equals(remote)
-        && !"::1".equals(remote)){
-
+request.setCharacterEncoding("UTF-8");
+response.setHeader("Cache-Control", "no-store");
+response.setHeader("X-Frame-Options", "DENY");
+String ctx = request.getContextPath();
+RentalBean currentMember = null;
+RentalDao rdao = null;
+try{
+    rdao = RentalDao.getInstance();
+    Object sessionNumber=session.getAttribute("mem_num");
+    Object sessionId=session.getAttribute("mem_id");
+    if(sessionNumber instanceof Integer && sessionId instanceof String){
+        currentMember=rdao.getMember((String)sessionId);
+        if(currentMember!=null && currentMember.getMem_num()!=((Integer)sessionNumber).intValue()){
+            currentMember=null;
+        }
+    }
+    if(currentMember==null || !"USER".equals(currentMember.getRole())){
         response.setStatus(403);
-        out.print("접근할 수 없습니다.");
+        out.print("회원정보를 확인해 주세요.");
         return;
     }
-
-    String mem_id = "rental_test";
-
-    RentalDao rdao = null;
-    RentalBean member = null;
-
-    try{
-
-        rdao = RentalDao.getInstance();
-        member = rdao.getMember(mem_id);
-
-        if(member == null || !"USER".equals(member.getRole())){
-
-            out.print("회원정보를 확인하세요.");
-            return;
-        }
-
-    }catch(Exception e){
-
-        out.print("회원정보를 불러오지 못했습니다.");
-        return;
-    }
-
-    int mem_num = member.getMem_num();
-
-    if("POST".equals(request.getMethod())){
-
-        String rental_name =
-            request.getParameter("rental_name");
-
-        String rental_phone =
-            request.getParameter("rental_phone");
-
-        String rental_email =
-            request.getParameter("rental_email");
-
-        String rental_address =
-            request.getParameter("rental_address");
-
-        String start_date =
-            request.getParameter("start_date");
-
-        String end_date =
-            request.getParameter("end_date");
-
-        String rental_method =
-            request.getParameter("rental_method");
-
-        String rental_note =
-            request.getParameter("rental_note");
-
-        if(rental_name == null || rental_name.trim().equals("")){
-
-            rental_name = member.getName();
-        }
-
-        if(rental_phone == null || rental_phone.trim().equals("")){
-
-            rental_phone = member.getPhone();
-        }
-
-        if(rental_email == null || rental_email.trim().equals("")){
-
-            rental_email = member.getEmail();
-        }
-
-        if(rental_address == null || rental_address.trim().equals("")){
-
-            rental_address = member.getAddress();
-        }
-
-        if(rental_name == null || rental_name.trim().equals("")
-            || rental_phone == null || rental_phone.trim().equals("")
-            || rental_email == null || rental_email.trim().equals("")
-            || rental_address == null || rental_address.trim().equals("")){
-
-            out.print("신청자 정보를 입력하세요.");
-            return;
-        }
-
-        rental_name = rental_name.trim();
-        rental_phone = rental_phone.trim();
-        rental_email = rental_email.trim();
-        rental_address = rental_address.trim();
-
-        if(rental_name.length() > 30
-            || rental_phone.length() > 20
-            || rental_email.length() > 50
-            || rental_address.length() > 200){
-
-            out.print("신청자 정보의 입력 길이를 확인하세요.");
-            return;
-        }
-
-        if(rental_note == null){
-            rental_note = "";
-        }
-
-        if(rental_note.length() > 160){
-
-            out.print("요청사항은 최대 160자까지 입력할 수 있습니다.");
-            return;
-        }
-
-        if(!"방문".equals(rental_method)
-            && !"출장".equals(rental_method)
-            && !"배송".equals(rental_method)){
-
-            out.print("대여 방법을 확인하세요.");
-            return;
-        }
-
-        try{
-
-            int rental_prod_num =
-                Integer.parseInt(
-                    request.getParameter("rental_prod_num"));
-
-            RentalBean product =
-                rdao.getRentalProduct(rental_prod_num);
-
-            if(product == null || product.getDay_price() <= 0){
-
-                out.print("대여 상품을 확인하세요.");
-                return;
-            }
-
-            int days =
-                rdao.getRentalDays(start_date, end_date);
-
-            if(days < 1){
-
-                out.print("대여 기간을 확인하세요.");
-                return;
-            }
-
-            int day_price = product.getDay_price();
-
-            if(days > 2147483647 / day_price){
-
-                out.print("대여 기간이 너무 깁니다.");
-                return;
-            }
-
-            int rental_cost = day_price * days;
-
-            RentalBean rb = new RentalBean();
-
-            rb.setMem_num(mem_num);
-            rb.setRental_prod_num(rental_prod_num);
-
-            rb.setName(rental_name);
-            rb.setPhone(rental_phone);
-            rb.setEmail(rental_email);
-            rb.setAddress(rental_address);
-
-            rb.setRental_note(rental_note);
-            rb.setRental_cost(rental_cost);
-            rb.setRental_method(rental_method);
-            rb.setStart_date(start_date);
-            rb.setEnd_date(end_date);
-
-            int cnt = rdao.insertRental(rb);
-
-            if(cnt == 1){
-
-                response.sendRedirect("list.jsp");
-                return;
-
-            }else{
-
-                out.print("대여 신청에 실패했습니다.");
-                return;
-            }
-
-        }catch(Exception e){
-
-            out.print("대여 신청에 실패했습니다.");
-            return;
-        }
-
-    }
-
-    ArrayList<RentalBean> lists = null;
-
-    try{
-
-        lists = rdao.getRentalList(mem_num);
-
-    }catch(Exception e){
-
-        out.print("대여 내역을 불러오지 못했습니다.");
-        return;
-    }
-
-    DecimalFormat df = new DecimalFormat("###,###");
+}catch(Exception e){
+    response.setStatus(503);
+    out.print("대여 서비스를 이용할 수 없습니다.");
+    return;
+}
+String csrfToken = (String)session.getAttribute("rentalCsrfToken");
+if(csrfToken==null){
+    csrfToken = java.util.UUID.randomUUID().toString();
+    session.setAttribute("rentalCsrfToken",csrfToken);
+}
+if("POST".equals(request.getMethod()) && !csrfToken.equals(request.getParameter("csrf"))){
+    response.setStatus(403);
+    out.print("화면을 다시 열어 주세요.");
+    return;
+}
+DecimalFormat df = new DecimalFormat("#,##0");
 %>
-
+<%
+if("POST".equals(request.getMethod())){
+    String action=request.getParameter("action");
+    String resultMessage="요청을 처리하지 못했습니다. 입력 내용을 확인해 주세요.";
+    String nextPage=ctx + "/rental/list.jsp";
+    try{
+        if("apply".equals(action)){
+            nextPage=ctx + "/rental/rental_main.jsp";
+            RentalBean rb=new RentalBean();
+            rb.setMem_num(currentMember.getMem_num());
+            rb.setRental_prod_num(Integer.parseInt(request.getParameter("rental_prod_num")));
+            rb.setStart_date(request.getParameter("start_date"));
+            rb.setEnd_date(request.getParameter("end_date"));
+            rb.setRental_method(request.getParameter("rental_method"));
+            rb.setRental_note(request.getParameter("rental_note"));
+            int expected=Integer.parseInt(request.getParameter("expected_cost"));
+            int cnt=rdao.insertRental(rb,currentMember.getMem_id(),expected);
+            if(cnt==1){ resultMessage="대여 신청이 완료되었습니다."; nextPage=ctx + "/rental/list.jsp"; }
+            else if(cnt==-2){ resultMessage="상품 요금이 변경되었습니다. 금액을 다시 확인하고 신청해 주세요."; }
+        }else if("cancel".equals(action)){
+            int number=Integer.parseInt(request.getParameter("rental_num"));
+            int cnt=rdao.cancelRental(number,currentMember.getMem_num(),currentMember.getMem_id());
+            if(cnt==1){ resultMessage="대여 신청이 취소되었습니다."; }
+            else{ resultMessage="신청완료 상태인 본인 내역만 취소할 수 있습니다."; }
+        }
+    }catch(Exception e){
+        resultMessage="요청을 처리하지 못했습니다. 입력 내용을 확인하고 다시 이용해 주세요.";
+    }
+    session.setAttribute("rentalMessage",resultMessage);
+    response.sendRedirect(nextPage);
+    return;
+}
+String pageMessage=(String)session.getAttribute("rentalMessage");
+session.removeAttribute("rentalMessage");
+ArrayList<RentalBean> lists=new ArrayList<RentalBean>();
+try{ lists=rdao.getRentalList(currentMember.getMem_num(),currentMember.getMem_id()); }
+catch(Exception e){ response.setStatus(503);pageMessage="대여 내역을 불러오지 못했습니다. 잠시 후 다시 이용해 주세요."; }
+%>
 <!DOCTYPE html>
 <html lang="ko">
 <head>
-<meta charset="UTF-8">
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>TechOn - 내 대여 내역</title>
-
-<link rel="stylesheet" type="text/css"
-    href="<%=request.getContextPath()%>/rental/rental.css">
-
+<link rel="stylesheet" href="<%=ctx%>/rental/rental.css?v=20261207-2">
 </head>
-
-<body>
-
+<body class="rental-page">
 <%@ include file="/common/header.jsp" %>
-
 <div class="rental-container">
-
-    <div class="sub-tab">
-
-        <a href="rental_main.jsp">대여 신청</a>
-        <a href="list.jsp" class="on">내 대여 내역</a>
-        <span>대여 관리</span>
-
-    </div>
-
-    <h1>내 대여 내역</h1>
-
-    <p class="page-desc">
-        신청한 대여의 진행 상태를 확인하세요.
-    </p>
-
+    <div class="sub-tab"><a href="<%=ctx%>/rental/rental_main.jsp">대여 신청</a><a href="<%=ctx%>/rental/list.jsp" class="on">내 대여 내역</a></div>
+    <h1>내 대여 내역</h1><p class="page-desc">신청한 대여의 진행 상태를 확인하세요.</p>
+    <% if(pageMessage!=null){ %><p class="form-message" role="status"><%=rdao.changeHtml(pageMessage)%></p><% } %>
     <div class="rental-card">
-
-        <p class="list-count">
-            총 <b><%=lists.size()%></b>건
-        </p>
-
+        <p class="list-count">총 <b><%=lists.size()%></b>건</p>
         <table class="rental-list-table">
-
+            <tr><th>번호</th><th>모델명</th><th>대여 기간</th><th>방법</th><th>총비용</th><th>상태</th><th>신청 취소</th></tr>
+            <% if(lists.size()==0){ %><tr><td colspan="7" class="empty-row">신청한 대여 내역이 없습니다.</td></tr><% } %>
+            <% for(int i=0;i<lists.size();i++){ RentalBean rb=lists.get(i); String state="waiting";
+                if("대여중".equals(rb.getRental_status())){state="renting";}
+                else if(!"신청완료".equals(rb.getRental_status())){state="completed";} %>
             <tr>
-
-                <th>번호</th>
-                <th>모델명</th>
-                <th>대여 기간</th>
-                <th>방법</th>
-                <th>총비용</th>
-                <th>상태</th>
-
+                <td><%=rb.getRental_num()%></td><td><%=rdao.changeHtml(rb.getModel_name())%></td>
+                <td><%=rdao.changeHtml(rb.getStart_date())%><br>~ <%=rdao.changeHtml(rb.getEnd_date())%></td>
+                <td><%=rdao.changeHtml(rb.getRental_method())%></td><td><%=df.format(rb.getRental_cost())%>원</td>
+                <td><span class="rental-status <%=state%>"><%=rdao.changeHtml(rb.getRental_status())%></span></td>
+                <td><% if("신청완료".equals(rb.getRental_status())){ %>
+                    <form action="<%=ctx%>/rental/list.jsp" method="post" onsubmit="return confirm('대여 신청을 취소하시겠습니까?')">
+                        <input type="hidden" name="csrf" value="<%=rdao.changeHtml(csrfToken)%>">
+                        <input type="hidden" name="action" value="cancel"><input type="hidden" name="rental_num" value="<%=rb.getRental_num()%>">
+                        <input type="submit" value="취소" class="btn-small">
+                    </form>
+                <% }else{ %>—<% } %></td>
             </tr>
-
-            <% if(lists.size() == 0){ %>
-
-                <tr>
-
-                    <td colspan="6">
-                        신청한 대여 내역이 없습니다.
-                    </td>
-
-                </tr>
-
-            <% }else{
-
-                for(int i = 0; i < lists.size(); i++){
-
-                    RentalBean rb = lists.get(i);
-
-                    String statusClass = "waiting";
-
-                    if("대여중".equals(rb.getRental_status())){
-
-                        statusClass = "renting";
-
-                    }else if("반납완료".equals(rb.getRental_status())
-                        || "취소".equals(rb.getRental_status())){
-
-                        statusClass = "completed";
-                    }
-            %>
-
-                <tr>
-
-                    <td>
-                        <%=rb.getRental_num()%>
-                    </td>
-
-                    <td>
-                        <%=rdao.changeHtml(rb.getModel_name())%>
-                    </td>
-
-                    <td>
-                        <%=rb.getStart_date()%><br>
-                        ~ <%=rb.getEnd_date()%>
-                    </td>
-
-                    <td>
-                        <%=rdao.changeHtml(rb.getRental_method())%>
-                    </td>
-
-                    <td>
-                        <%=df.format(rb.getRental_cost())%>원
-                    </td>
-
-                    <td>
-
-                        <span class="rental-status <%=statusClass%>">
-
-                            <%=rdao.changeHtml(rb.getRental_status())%>
-
-                        </span>
-
-                    </td>
-
-                </tr>
-
-            <%
-                }
-            }
-            %>
-
+            <% } %>
         </table>
-
     </div>
-
-    <div class="button-row">
-
-        <input type="button"
-            class="rental-btn"
-            value="대여 신청하기"
-            onclick="location.href='rental_main.jsp'">
-
-    </div>
-
+    <div class="button-row"><a class="rental-btn" href="<%=ctx%>/rental/rental_main.jsp">대여 신청하기</a></div>
 </div>
-
 <%@ include file="/common/footer.jsp" %>
-
 </body>
 </html>
