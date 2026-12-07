@@ -70,7 +70,7 @@
 				<div class="service-num">01</div>
 				<div class="service-name">견적</div>
 				<p class="service-desc">부품을 골라 장바구니에 담고<br>조립 옵션까지 넣어 견적서를 만들어요</p>
-				<a href="<%=request.getContextPath() %>/product/product_main.jsp" class="btn-primary service-btn">견적 짜러 가기 →</a>
+				<a href="<%=request.getContextPath() %>/estimate/estimateMain.jsp" class="btn-primary service-btn">견적 짜러 가기 →</a>
 			</div>
 		</div>
 

@@ -64,8 +64,8 @@ html, body {
 		</td>
 		
 		<td width="60%" align="center" class="header">  
-			<a href="<%=request.getContextPath()%>/product/product_main.jsp"
-			   class="<%= (uri.contains("/product/") || uri.contains("/estimate/")) ? "active" : "" %>">견적</a>
+			<a href="<%=request.getContextPath()%>/estimate/estimateMain.jsp"
+			   class="<%= (uri.contains("/esimate/") || uri.contains("/estimate/")) ? "active" : "" %>">견적</a>
 			<a href="<%=request.getContextPath()%>/repair/repair_main.jsp"
 			   class="<%= uri.contains("/repair/") ? "active" : "" %>">수리</a>
 			<a href="<%=request.getContextPath()%>/rental/rental_main.jsp"

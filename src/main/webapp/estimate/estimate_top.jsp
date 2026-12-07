@@ -65,8 +65,10 @@
 
 <div class="container">
 
-	<!-- 장바구니 / 내 견적서 탭 (지금 보고 있는 페이지에 파란 밑줄) -->
+	<!-- 견적 짜기 / 장바구니 / 내 견적서 탭 (지금 보고 있는 페이지에 파란 밑줄) -->
 	<div class="sub-tab">
+		<a href="<%=request.getContextPath() %>/estimate/estimateMain.jsp"
+		   class="<%= request.getRequestURI().contains("estimateMain") ? "on" : "" %>">견적 짜기</a>
 		<a href="<%=request.getContextPath() %>/estimate/cartList.jsp"
 		   class="<%= request.getRequestURI().contains("cart") ? "on" : "" %>">장바구니</a>
 		<a href="<%=request.getContextPath() %>/estimate/estimateList.jsp"
