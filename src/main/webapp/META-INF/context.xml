@@ -7,7 +7,7 @@
 		password="sqlpw"
 		driverClassName="oracle.jdbc.driver.OracleDriver"
 		factory="org.apache.tomcat.dbcp.dbcp2.BasicDataSourceFactory"
-		url="jdbc:oracle:thin:@173.12.5.92:1521:xe"  
+		url="jdbc:oracle:thin:@173.12.5.92:1521:xe"
 		maxActive="500"
 		maxIdle="100" />
 </Context>
