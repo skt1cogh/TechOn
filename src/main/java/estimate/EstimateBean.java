@@ -5,11 +5,11 @@ import java.sql.Timestamp;
 // 견적서 (ESTIMATE 테이블)
 public class EstimateBean {
 
-	private int est_num;          // 견적서 번호
-	private int mem_num;          // 회원 번호
-	private String est_title;     // 견적서 제목
-	private int total_price;      // 총 금액
-	private Timestamp reg_date;   // 저장일
+	private int est_num;
+	private int mem_num;
+	private String est_title;
+	private int total_price;
+	private Timestamp reg_date;
 
 	public int getEst_num() {
 		return est_num;

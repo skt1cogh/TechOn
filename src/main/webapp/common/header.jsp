@@ -3,13 +3,16 @@
 <%
     String uri = request.getRequestURI();
 
+    // [추가] 장바구니 개수
     estimate.CartBean headerCart = (estimate.CartBean)session.getAttribute("cart");
     int headerCartCount = 0;
     if(headerCart != null){
         headerCartCount = headerCart.getAllProducts().size();
     }
 
-    boolean isMypage = uri.contains("cartList") || uri.contains("estimateList") || uri.contains("estimateDetail");
+    // [추가] 마이페이지 화면인지
+    boolean isMypage = uri.contains("cartList") || uri.contains("estimateList") || uri.contains("estimateDetail")
+                    || uri.contains("orderForm") || uri.contains("orderList") || uri.contains("orderDetail");
 %>
 <style>
 .header_table {
@@ -49,13 +52,15 @@
     transition: 0.2s;               /* 마우스 올릴 때 부드럽게 변함 */
 }
 
+/* 마우스를 올렸을 때(hover) 효과 */
 .btn-login:hover {
     background-color: #343a40;
     border-color: #adb5bd;
 }
 
+/* [추가] 마이페이지(가방) 아이콘 */
 .btn-bag {
-    position: relative;             
+    position: relative;
     display: inline-block;
     vertical-align: middle;
     margin-right: 16px;
@@ -95,8 +100,9 @@ html, body {
 		</td>
 
 		<td width="60%" align="center" class="header">
-			<a href="<%=request.getContextPath()%>/estimate/estimateMain.jsp"
-			   class="<%= (uri.contains("/product/") || uri.contains("estimateMain")) ? "active" : "" %>">견적</a>
+			<%-- [수정] 마이페이지(/estimate/)에서는 견적 밑줄 안 생기게 --%>
+			<a href="<%=request.getContextPath()%>/product/product_main.jsp"
+			   class="<%= uri.contains("/product/") ? "active" : "" %>">견적</a>
 			<a href="<%=request.getContextPath()%>/repair/repair_main.jsp"
 			   class="<%= uri.contains("/repair/") ? "active" : "" %>">수리</a>
 			<a href="<%=request.getContextPath()%>/rental/rental_main.jsp"
@@ -106,7 +112,7 @@ html, body {
 		</td>
 
 		<td width="20%" align="right" style="padding-right: 20px;">
-			<%-- [추가] 마이페이지(가방) 아이콘: 누르면 장바구니로 --%>
+			<%-- [추가] 마이페이지(가방) 아이콘 --%>
 			<a href="<%=request.getContextPath()%>/estimate/cartList.jsp"
 			   class="btn-bag <%= isMypage ? "active" : "" %>" title="마이페이지">
 				<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor"
