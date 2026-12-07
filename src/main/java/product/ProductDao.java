@@ -227,7 +227,13 @@ public class ProductDao {
 	}
 	
 	return plist;
-	}
+	} // 상품 필터 검색
+	
+	public void sortProduct(String order) {
+		
+		
+		
+	} // 상품 정렬
 	
 	
 	

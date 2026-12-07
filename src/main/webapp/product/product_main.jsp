@@ -1,9 +1,10 @@
+<%@page import="java.text.DecimalFormat"%>
 <%@page import="product.ProductBean"%>
 <%@page import="java.util.ArrayList"%>
 <%@page import="product.ProductDao"%>
 <%@ page language="java" contentType="text/html; charset=UTF-8"
     pageEncoding="UTF-8"%>
-<link rel="stylesheet" href="<%=request.getContextPath()%>/css/main.css?v=4">
+<link rel="stylesheet" href="<%=request.getContextPath()%>/css/main.css?v=5">
 
 <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
 <script type="text/javascript">
@@ -60,6 +61,19 @@ $(document).ready(function(){
 		$("#filterResult").empty();
 		
 	}); // 필터 초기화
+	
+	$("select[name=sort]").on("change", function(){
+		
+		$.ajax({
+			url : "sortPro.jsp",
+			data : {sort : $(this).val()},
+			success : function(result){
+				
+			},
+
+		});
+		
+	});
 
 }); // document ready
 </script>
@@ -82,7 +96,7 @@ $(document).ready(function(){
 
 		<!-- 대분류 1개 = li 1개 (필요한 만큼 복사) -->
 		<li>
-			<a href="#">CPU</a>          <!-- 왼쪽 검정 칸에 보이는 글자 -->
+			<a href="#">PC부품</a>          <!-- 왼쪽 검정 칸에 보이는 글자 -->
 			<div class="cat-sub">               <!-- 마우스 올리면 오른쪽에 펼쳐지는 판 -->
 					<h3>PC부품<small>10개 분류</small></h3>      <!-- 제목 + 회색 작은 글씨 -->
 
@@ -172,14 +186,23 @@ $(document).ready(function(){
    	
    	String requestFd = request.getContextPath();
    	
-   	
+   	DecimalFormat df = new DecimalFormat("###,###");
    	
    	
    	%>
    	
    	
+   	
    	<table class="prod-tbl">
-   		<caption>전체 상품</caption>
+   		<caption>
+			전체 상품
+			<select name="sort" class="prod-sort">
+				<option value="">정렬</option>
+				<option value="new">최신등록순</option>
+				<option value="expensive">가격높은순</option>
+				<option value="cheap">가격낮은순</option>
+			</select>
+		</caption>
    		<tr>
    			<td>상품번호</td>
    			<td>카테고리코드</td>
@@ -199,7 +222,7 @@ $(document).ready(function(){
    			<td><%=list.get(i).getCategory_code() %></td>	
    			<td><%=list.get(i).getProd_name() %></td>	
    			<td><%=list.get(i).getCompany() %></td>	
-   			<td><%=list.get(i).getPrice() %></td>	
+   			<td><%=df.format(list.get(i).getPrice())%></td>	
    			<td><%=list.get(i).getStock() %></td>	
    			<td><%=list.get(i).getSpec_detail() %></td>
    			<td><img src="<%=requestFd%>/images/<%=list.get(i).getProd_img()%>" width="200" height="200"></td>
