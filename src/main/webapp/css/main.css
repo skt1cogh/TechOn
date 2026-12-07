@@ -529,3 +529,37 @@ aside.em-cart a{text-decoration:none}
 #filterResult input[type="submit"]:hover, #filterResult button:hover{
   background:#2f6bff; transform:translateY(-1px);
 }
+/* ===== 뉴스 박스 ===== */
+/* ===== 뉴스 영역 (티커 + 리스트) ===== */
+.news-wrap{max-width:1000px;margin:0 auto 32px;font:14px/1.5 "Pretendard","Noto Sans KR",sans-serif}
+
+/* --- 위: 티커 --- */
+.news-ticker{display:flex;align-items:center;background:#111;border-radius:12px;overflow:hidden;margin-bottom:12px;color:#fff}
+.ticker-label{flex:none;background:#2f6bff;padding:11px 18px;font-size:13px;font-weight:700;white-space:nowrap;position:relative;z-index:1}
+.ticker-track{flex:1;min-width:0;overflow:hidden}
+#newsTicker{list-style:none;margin:0;padding:0;display:flex;width:max-content;white-space:nowrap;animation:newsTicker 50s linear infinite}
+.news-ticker:hover #newsTicker{animation-play-state:paused}
+@keyframes newsTicker{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+#newsTicker li{padding-right:44px}
+#newsTicker a{display:flex;align-items:center;gap:8px;text-decoration:none;color:#e5e7eb}
+#newsTicker a:hover{color:#fff;text-decoration:underline}
+#newsTicker .news-tag{font-size:12px;color:#93c5fd}
+#newsTicker .news-date{font-size:12px;color:#6b7280}
+#newsTicker .news-empty{padding:11px 18px;color:#9ca3af;font-size:13px}
+
+/* --- 아래: 번호 리스트 --- */
+.news-box{box-sizing:border-box;padding:22px 26px 12px;background:#fff;border:1px solid #e5e7eb;border-radius:16px;color:#111}
+.news-head{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px}
+.news-head h2{margin:0;font-size:18px;font-weight:800}
+.news-head span{font-size:12px;color:#9ca3af}
+#newsList{list-style:none;margin:0;padding:0;counter-reset:news}
+#newsList li{border-bottom:1px solid #f1f2f4;counter-increment:news}
+#newsList li:last-child{border-bottom:0}
+#newsList a{display:flex;align-items:center;gap:12px;padding:11px 0;text-decoration:none;color:#222}
+#newsList a::before{content:counter(news);width:18px;flex:none;color:#2f6bff;font-weight:800;font-size:15px}
+#newsList a:hover .news-title{color:#2f6bff}
+#newsList .news-tag{flex:none;max-width:90px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11px;color:#6b7280;background:#f3f4f6;border-radius:5px;padding:2px 7px}
+#newsList .news-title{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:color .15s}
+#newsList .news-date{flex:none;font-size:12px;color:#9ca3af}
+#newsList .news-empty{padding:16px 0;color:#9ca3af;font-size:13px}
+#newsList .news-empty::before{content:none}

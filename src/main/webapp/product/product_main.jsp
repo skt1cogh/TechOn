@@ -146,7 +146,7 @@ $(document).ready(function(){
 
 <div id="filterResult"></div>
 
-
+<%@ include file="newsBox.jsp" %>
 	
 </div>
 	<!-- 나머지 내용 -->
