@@ -38,7 +38,7 @@ estimateDetail.jsp(est_num) => estimateToCart.jsp<br>
 		}else{
 			cart.addProduct(prod_num, qty);
 			addCount++;
-		} 
+		}
 	}
 
 	String msg = addCount + "개 품목을 장바구니에 담았습니다. (가격은 현재 가격으로 바뀝니다)";

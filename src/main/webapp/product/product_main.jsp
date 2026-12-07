@@ -3,31 +3,67 @@
 <%@page import="product.ProductDao"%>
 <%@ page language="java" contentType="text/html; charset=UTF-8"
     pageEncoding="UTF-8"%>
-<link rel="stylesheet" href="<%=request.getContextPath()%>/css/main.css?v=3">
+<link rel="stylesheet" href="<%=request.getContextPath()%>/css/main.css?v=4">
 
 <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
 <script type="text/javascript">
-	$(document).ready(function(){
-		
-		$(".cate_btn").click(function(){
-			
-			
-			$.ajax({
-				url : "mainFilterPro.jsp",
-				data : {middle : $(this).val()},
-				success : function(result){
-					$("#mainFilter").html(result);
-					$("#mainFilter").show();
-				},
-				
-			});
-		}); // cate_btn 필터기능
-		
-	}); // document ready 
+$(document).ready(function(){
 	
+	var middle = "";
 
+	$(".cate_btn").click(function(){
+		
+		middle = $(this).val();
+
+
+		$.ajax({
+			url : "mainFilterPro.jsp",
+			data : {middle : $(this).val()},
+			success : function(result){
+				$("#mainFilterBody").html(result);
+				$("#mainFilter").show();
+			},
+
+		});
+	}); // cate_btn 필터기능
+
+
+	$("#filterSearch").click(function(){
+
+		var filterList = "";
+
+		$(".value_checkbox:checked").each(function(){
+			if(filterList != ""){
+				filterList += "|";
+			}
+			filterList += $(this).attr("name") + ":" +  $(this).val();
+		});                                         
+
+		$.ajax({
+			url : "filterSearchPro.jsp",
+			data : {spec : filterList,
+					category : middle},
+			success : function(result){
+				$("#filterResult").html(result);
+				$("#filterResult").show();
+			},
+
+		});
+
+
+	}); // 선택 상품보기(필터기능)  
+	
+	$("#filterReset").click(function(){
+		
+		$(".value_checkbox").prop("checked", false);
+		
+		$("#filterResult").empty();
+		
+	}); // 필터 초기화
+
+}); // document ready
 </script>
- 
+
     <%@ include file="/common/header.jsp" %>
     
   	<div class="em-page">                        
@@ -98,10 +134,20 @@
 
 </section>
 
-<div id="mainFilter" class="em-card em-filter"></div>
 
 
+<div id="mainFilter" class="em-card em-filter">
+	<div id="mainFilterBody"></div>
+	<div style="text-align:right; margin-top:14px">
+		<button type="button" class="em-btn" id="filterSearch">필터 검색</button>
+		<button type="button" class="em-btn ghost" id="filterReset">초기화</button>
+	</div>
+</div>
 
+<div id="filterResult"></div>
+
+<%@ include file="newsBox.jsp" %>
+	
 </div>
 	<!-- 나머지 내용 -->
 	<%-- [파트 3] 오른쪽 장바구니 칸 --%>
@@ -123,7 +169,8 @@
    	%>
    	
    	
-   	<table border="1" width="1000" align="center">
+   	<table class="prod-tbl">
+   		<caption>전체 상품</caption>
    		<tr>
    			<td>상품번호</td>
    			<td>카테고리코드</td>
@@ -146,7 +193,13 @@
    			<td><%=list.get(i).getPrice() %></td>	
    			<td><%=list.get(i).getStock() %></td>	
    			<td><%=list.get(i).getSpec_detail() %></td>
-   			<td><img src="<%=requestFd%>/images/<%=list.get(i).getProd_img()%>" width="200" height="200"></td>
+   			<td>
+   			<% if(list.get(i).getProd_img() != null){ %>
+   				<img src="<%=requestFd%>/images/<%=list.get(i).getProd_img()%>" width="200" height="200">
+   			<% }else{ %>
+   				이미지 없음
+   			<% } %>
+   			</td>
    			<td>
    				<form method="post" action="cartAddMain.jsp">
    					<input type="submit" value="장바구니담기">

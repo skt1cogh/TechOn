@@ -21,8 +21,18 @@
 <%
 		return;
 	}
- 
-	int mem_num = 1;
+
+	// 로그인 확인
+	if(session.getAttribute("mem_num") == null){
+%>
+		<script type="text/javascript">
+			alert('로그인이 필요합니다.');
+			location.href = "<%=request.getContextPath()%>/member/login.jsp";
+		</script>
+<%
+		return;
+	}
+	int mem_num = (Integer)session.getAttribute("mem_num");
 
 	OrderDao odao = OrderDao.getInstance();
 	OrderBean member = odao.getMemberInfo(mem_num);

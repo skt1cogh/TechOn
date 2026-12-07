@@ -8,7 +8,17 @@
 <%-- 내 견적서 목록 --%>
 <%@include file="mypage_top.jsp"%>
 <%
-	int mem_num = 1;
+	// 로그인 확인
+	if(session.getAttribute("mem_num") == null){
+%>
+		<script type="text/javascript">
+			alert('로그인이 필요합니다.');
+			location.href = "<%=request.getContextPath()%>/member/login.jsp";
+		</script>
+<%
+		return;
+	}
+	int mem_num = (Integer)session.getAttribute("mem_num");
 
 	EstimateDao edao = EstimateDao.getInstance();
 	ArrayList<EstimateBean> lists = edao.getEstimateList(mem_num);

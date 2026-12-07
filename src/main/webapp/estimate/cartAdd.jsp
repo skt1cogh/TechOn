@@ -28,7 +28,7 @@
 		}
 	}
 
-	if(pb == null){ 
+	if(pb == null){
 %>
 		<script type="text/javascript">
 			alert('없는 상품입니다.');

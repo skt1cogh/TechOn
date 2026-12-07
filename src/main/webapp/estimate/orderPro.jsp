@@ -14,7 +14,17 @@ orderForm.jsp([결제하기], receiver, phone, address) => orderPro.jsp<br>
 
 	String msg, url;
 
-	int mem_num = 1;
+	// 로그인 확인
+	if(session.getAttribute("mem_num") == null){
+%>
+		<script type="text/javascript">
+			alert('로그인이 필요합니다.');
+			location.href = "<%=request.getContextPath()%>/member/login.jsp";
+		</script>
+<%
+		return;
+	}
+	int mem_num = (Integer)session.getAttribute("mem_num");
 
 	ProductDao pdao = ProductDao.getInstance();
 	String lackName = "";
@@ -23,12 +33,12 @@ orderForm.jsp([결제하기], receiver, phone, address) => orderPro.jsp<br>
 		if(pb == null || pb.getStock() < item.getQty()){
 			lackName += item.getProd_name() + " ";
 		}
-	} 
+	}
 
 	if(cart.getAllProducts().size() == 0){
 		msg = "장바구니가 비어 있습니다.";
 		url = "cartList.jsp";
- 
+
 	}else if(!lackName.equals("")){
 		msg = "재고가 부족한 상품이 있습니다: " + lackName;
 		url = "cartList.jsp";

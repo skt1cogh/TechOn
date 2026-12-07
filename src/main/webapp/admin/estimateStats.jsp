@@ -8,6 +8,17 @@
 <%-- 관리자 견적·주문 통계 --%>
 
 <%
+	// 관리자 확인
+	if(session.getAttribute("mem_id") == null || !session.getAttribute("mem_id").equals("admin")){
+%>
+		<script type="text/javascript">
+			alert('관리자만 볼 수 있습니다.');
+			location.href = "<%=request.getContextPath()%>/member/login.jsp";
+		</script>
+<%
+		return;
+	}
+
 	EstimateDao edao = EstimateDao.getInstance();
 	ArrayList<StatBean> topList = edao.getTopProducts();
 	ArrayList<StatBean> cateList = edao.getCategoryAmount();
@@ -196,7 +207,7 @@
 					if(name.equals("OPTION")){
 						name = "조립옵션";
 					}else{
-				 		name = name.toUpperCase();
+						name = name.toUpperCase();
 					}
 			%>
 				"<%=name %>",

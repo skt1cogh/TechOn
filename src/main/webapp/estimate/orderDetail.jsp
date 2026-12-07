@@ -18,7 +18,17 @@
 	DecimalFormat df = new DecimalFormat("###,###");
 	SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd HH:mm");
 
-	int mem_num = 1;
+	// 로그인 확인
+	if(session.getAttribute("mem_num") == null){
+%>
+		<script type="text/javascript">
+			alert('로그인이 필요합니다.');
+			location.href = "<%=request.getContextPath()%>/member/login.jsp";
+		</script>
+<%
+		return;
+	}
+	int mem_num = (Integer)session.getAttribute("mem_num");
 
 	if(ob == null || ob.getMem_num() != mem_num){
 %>
@@ -28,7 +38,7 @@
 		</script>
 <%
 		return;
-	} 
+	}
 %>
 <style>
 	.info-table td { padding: 8px 6px; }

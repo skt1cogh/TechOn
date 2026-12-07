@@ -58,6 +58,15 @@
     border-color: #adb5bd;
 }
 
+/* [추가] 로그인한 회원 별명 */
+.header-user {
+    margin-right: 12px;
+    color: #e5e7eb;
+    font-size: 13px;
+    font-weight: 700;
+    vertical-align: middle;
+}
+
 /* [추가] 마이페이지(가방) 아이콘 */
 .btn-bag {
     position: relative;
@@ -122,7 +131,13 @@ html, body {
 				</svg>
 				<% if(headerCartCount > 0){ %><span class="bag-count"><%=headerCartCount %></span><% } %>
 			</a>
-			<a href="<%=request.getContextPath()%>/member/login.jsp" class="btn-login">로그인</a>
+			<%-- [추가] 로그인 상태면 별명 + 로그아웃 --%>
+			<% if(session.getAttribute("mem_num") == null){ %>
+				<a href="<%=request.getContextPath()%>/member/login.jsp" class="btn-login">로그인</a>
+			<% }else{ %>
+				<span class="header-user"><%=session.getAttribute("mem_nickname") %>님</span>
+				<a href="<%=request.getContextPath()%>/member/logout.jsp" class="btn-login">로그아웃</a>
+			<% } %>
 		</td>
 	</tr>
 	</table>

@@ -8,7 +8,17 @@
 <%-- 주문 내역 --%>
 <%@include file="mypage_top.jsp"%>
 <%
-	int mem_num = 1;
+	// 로그인 확인
+	if(session.getAttribute("mem_num") == null){
+%>
+		<script type="text/javascript">
+			alert('로그인이 필요합니다.');
+			location.href = "<%=request.getContextPath()%>/member/login.jsp";
+		</script>
+<%
+		return;
+	}
+	int mem_num = (Integer)session.getAttribute("mem_num");
 
 	OrderDao odao = OrderDao.getInstance();
 	ArrayList<OrderBean> lists = odao.getOrderList(mem_num);
@@ -27,7 +37,7 @@
 				<th>결제 금액</th>
 				<th>주문일</th>
 				<th>상태</th>
-			</tr> 
+			</tr>
 <%
 	if(lists.size() == 0){
 %>

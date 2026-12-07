@@ -26,7 +26,7 @@ product_main.jsp(prod_num) => cartAddMain.jsp<br>
 	}
 
 	if(pb == null){
-%> 
+%>
 		<script type="text/javascript">
 			alert('없는 상품입니다.');
 			history.back();

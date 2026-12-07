@@ -34,8 +34,8 @@
 		for(CartItem item : asideCart.getAllProducts()){
 	%>
 		<li>
-			<span><%=item.getProd_name() %> x <%=item.getQty() %></span>
-			<b><%=asideDf.format(item.getTotalPrice()) %>원</b>
+			<span><%=item.getProd_name() %> <span class="n">x <%=item.getQty() %></span></span>
+			<span class="p"><%=asideDf.format(item.getTotalPrice()) %>원</span>
 		</li>
 	<%
 		}
