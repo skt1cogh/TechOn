@@ -5,10 +5,10 @@
 <%@page import="estimate.EstimateDao"%>
 <%@ page language="java" contentType="text/html; charset=UTF-8"
     pageEncoding="UTF-8"%>
+<%-- 내 견적서 목록 --%>
 <%@include file="mypage_top.jsp"%>
 <%
-	// TODO: 파트 1 로그인이 완성되면 세션(loginMember)에서 꺼내도록 바꾸기
-	int mem_num = 1; // 테스트용 회원
+	int mem_num = 1;
 
 	EstimateDao edao = EstimateDao.getInstance();
 	ArrayList<EstimateBean> lists = edao.getEstimateList(mem_num);
@@ -17,7 +17,7 @@
 	SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd HH:mm");
 %>
 <script type="text/javascript">
-	// 삭제 확인 (Minimall prod_list.jsp의 checkDel과 같은 방법)
+	// 삭제 확인
 	function checkDel(est_num){
 		var answer = confirm('이 견적서를 삭제할까요?');
 		if(answer){
@@ -62,8 +62,8 @@
 				</td>
 			</tr>
 <%
-		}//for
-	}//else
+		}
+	}
 %>
 		</table>
 	</div>

@@ -1,10 +1,7 @@
 <%@ page language="java" contentType="text/html; charset=UTF-8"
     pageEncoding="UTF-8"%>
-<%--
-	견적 파트 공통 위쪽 (Minimall의 mall_top.jsp 역할)
-	각 페이지 맨 위에서 estimate_top.jsp를 include 해서 사용
-	팀 공통 헤더(common/header.jsp)를 여기서 불러옴
---%>
+<%-- 견적 화면 공통 위쪽 (헤더, 공통 스타일) --%>
+
 <!DOCTYPE html>
 <html>
 <head>
@@ -12,8 +9,7 @@
 <title>TechOn - 견적</title>
 <link rel="stylesheet" href="<%=request.getContextPath() %>/style.css">
 <style>
-	/* 푸터를 항상 화면 맨 아래에 붙이기
-	   내용이 짧아도 가운데(container)가 남는 공간을 채워서 푸터가 아래로 밀려남 */
+
 	body { display: flex; flex-direction: column; min-height: 100vh; }
 	.container { flex: 1; width: 100%; }
 
@@ -36,6 +32,7 @@
 	.btn-outline { display: inline-block; padding: 5px 12px; background: white; border: 1px solid var(--border-light);
 		border-radius: 6px; font-size: 13px; font-weight: 600; cursor: pointer; }
 	.btn-outline:hover { border-color: var(--primary-blue); color: var(--primary-blue); }
+	.btn-outline.big { padding: 9px 18px; font-size: 15px; }
 	.link-delete { color: var(--text-muted); font-size: 13px; }
 	.link-title { color: var(--text-dark); font-weight: 700; }
 	.link-title:hover { color: var(--primary-blue); }
@@ -54,7 +51,6 @@
 </head>
 <body>
 
-<!-- 팀 공통 헤더 -->
 <%@include file="/common/header.jsp"%>
 
 <div class="container">

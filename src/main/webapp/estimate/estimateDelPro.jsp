@@ -1,11 +1,11 @@
 <%@page import="estimate.EstimateDao"%>
 <%@ page language="java" contentType="text/html; charset=UTF-8"
     pageEncoding="UTF-8"%>
+<%-- 견적서 삭제 --%>
 estimateList.jsp, estimateDetail.jsp(est_num) => estimateDelPro.jsp<br>
 
 <%
-	// TODO: 파트 1 로그인이 완성되면 세션(loginMember)에서 꺼내도록 바꾸기
-	int mem_num = 1; // 테스트용 회원
+	int mem_num = 1;
 
 	int est_num = Integer.parseInt(request.getParameter("est_num"));
 
