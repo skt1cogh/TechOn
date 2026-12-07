@@ -3,8 +3,21 @@
 <%@page import="product.ProductDao"%>
 <%@ page language="java" contentType="text/html; charset=UTF-8"
     pageEncoding="UTF-8"%>
+<link rel="stylesheet" href="<%=request.getContextPath()%>/css/main.css">
 
     <%@ include file="/common/header.jsp" %>
+    
+  	<div class="em-page">                        
+
+	<div class="em-search">                  
+		<form action="searchProduct.jsp" method="get">    
+			<input type="search" name="keyword" placeholder="찾는 제품이나 모델명을 입력하세요">
+			<button type="submit" value="검색">검색</button>    
+		</form>
+	</div>
+
+	<!-- 나머지 내용 -->
+</div>
     
     <div style="min-height: 600px;"> 
    
