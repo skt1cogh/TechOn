@@ -83,7 +83,7 @@
 		</div>
 
 		<!-- 대여 -->
-		<div class="service-card">
+		<div class="service-card"> 
 			<img src="<%=request.getContextPath() %>/images/main_rental.jpg" class="service-img" alt="대여">
 			<div class="service-body">
 				<div class="service-num">03</div>
