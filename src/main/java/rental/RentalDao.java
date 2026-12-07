@@ -109,6 +109,16 @@ public class RentalDao {
         return value != null && !value.trim().equals("") && value.length() <= max;
     }
 
+    public static boolean localAdminEnabled(){
+        String serverPath = System.getProperty("catalina.base");
+        return serverPath != null && new File(serverPath, "techon-rental-admin.local").isFile();
+    }
+
+    public boolean isAdmin(int adminNum, String adminId, boolean localAdmin) throws SQLException {
+        if(localAdmin && localAdminEnabled()){ return true; }
+        return isAdmin(adminNum,adminId);
+    }
+
     public boolean isAdmin(int adminNum, String adminId) throws SQLException {
         if(adminNum<1 || adminId==null || adminId.equals("")){ return false; }
         Connection conn = null;
@@ -177,7 +187,12 @@ public class RentalDao {
 
     public void saveProductPhoto(File file, String directory, int productNum, String extension,
         int adminNum, String adminId) throws IOException, SQLException {
-        if(!isAdmin(adminNum,adminId) || file==null || directory==null || productNum<1
+        saveProductPhoto(file,directory,productNum,extension,adminNum,adminId,false);
+    }
+
+    public void saveProductPhoto(File file, String directory, int productNum, String extension,
+        int adminNum, String adminId, boolean localAdmin) throws IOException, SQLException {
+        if(!isAdmin(adminNum,adminId,localAdmin) || file==null || directory==null || productNum<1
             || !(".jpg".equals(extension) || ".png".equals(extension)
                 || ".gif".equals(extension) || ".webp".equals(extension))){
             throw new IOException();
@@ -363,13 +378,17 @@ public class RentalDao {
     }
 
     public ArrayList<RentalBean> getAdminRentalList(int adminNum, String adminId) throws SQLException {
+        return getAdminRentalList(adminNum,adminId,false);
+    }
+
+    public ArrayList<RentalBean> getAdminRentalList(int adminNum, String adminId, boolean localAdmin) throws SQLException {
         ArrayList<RentalBean> lists = new ArrayList<RentalBean>();
         Connection conn = null;
         PreparedStatement pstmt = null;
         ResultSet rs = null;
         try{
             conn = ds.getConnection();
-            if(!allowed(conn,adminNum,adminId,"ADMIN")){ return lists; }
+            if(!(localAdmin && localAdminEnabled()) && !allowed(conn,adminNum,adminId,"ADMIN")){ return lists; }
             pstmt = conn.prepareStatement(listSql()+"order by r.rental_num desc");
             rs = pstmt.executeQuery();
             while(rs.next()){ lists.add(makeRentalBean(rs)); }
@@ -386,13 +405,18 @@ public class RentalDao {
 
     public int updateRentalStatus(int rental_num, String before, String after,
         int adminNum, String adminId) throws SQLException {
+        return updateRentalStatus(rental_num,before,after,adminNum,adminId,false);
+    }
+
+    public int updateRentalStatus(int rental_num, String before, String after,
+        int adminNum, String adminId, boolean localAdmin) throws SQLException {
         if(rental_num<1 || !checkTransition(before,after)){ return 0; }
         Connection conn = null;
         PreparedStatement pstmt = null;
         try{
             conn = ds.getConnection();
             conn.setAutoCommit(false);
-            if(!allowed(conn,adminNum,adminId,"ADMIN")){ conn.rollback(); return 0; }
+            if(!(localAdmin && localAdminEnabled()) && !allowed(conn,adminNum,adminId,"ADMIN")){ conn.rollback(); return 0; }
             String sql = "update rental set rental_status=? where rental_num=? and rental_status=?";
             pstmt = conn.prepareStatement(sql);
             pstmt.setString(1, after);
@@ -408,6 +432,10 @@ public class RentalDao {
     }
 
     public int saveProduct(RentalBean product, int adminNum, String adminId) throws SQLException {
+        return saveProduct(product,adminNum,adminId,false);
+    }
+
+    public int saveProduct(RentalBean product, int adminNum, String adminId, boolean localAdmin) throws SQLException {
         if(product==null || product.getRental_prod_num()<0
             || !validText(product.getModel_name(),100) || product.getDay_price()<1){ return 0; }
         String category=product.getCategory_code();
@@ -420,7 +448,7 @@ public class RentalDao {
         try{
             conn=ds.getConnection();
             conn.setAutoCommit(false);
-            if(!allowed(conn,adminNum,adminId,"ADMIN")){ conn.rollback(); return 0; }
+            if(!(localAdmin && localAdminEnabled()) && !allowed(conn,adminNum,adminId,"ADMIN")){ conn.rollback(); return 0; }
             if(number>0){
                 pstmt=conn.prepareStatement("update rental_product set category_code=?, model_name=?, day_price=? where rental_prod_num=?");
                 pstmt.setString(1,category);

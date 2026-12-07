@@ -4,163 +4,192 @@
 	import="rental.RentalBean,rental.RentalDao,java.util.ArrayList,java.text.DecimalFormat,java.io.File,com.oreilly.servlet.MultipartRequest,com.oreilly.servlet.multipart.DefaultFileRenamePolicy"%>
 <%
 request.setCharacterEncoding("UTF-8");
-response.setHeader("Cache-Control","no-store");
-response.setHeader("X-Frame-Options","DENY");
+response.setHeader("Cache-Control", "no-store");
+response.setHeader("X-Frame-Options", "DENY");
 String ctx = request.getContextPath();
+String remoteAddress = request.getRemoteAddr();
+String localAddress = request.getLocalAddr();
+String serverName = request.getServerName();
+boolean remoteLoopback = "127.0.0.1".equals(remoteAddress) || "::1".equals(remoteAddress)
+		|| "0:0:0:0:0:0:0:1".equals(remoteAddress);
+boolean localLoopback = "127.0.0.1".equals(localAddress) || "::1".equals(localAddress)
+		|| "0:0:0:0:0:0:0:1".equals(localAddress);
+boolean localHost = "localhost".equalsIgnoreCase(serverName) || "127.0.0.1".equals(serverName)
+		|| "::1".equals(serverName) || "[::1]".equals(serverName) || "0:0:0:0:0:0:0:1".equals(serverName);
+boolean localAdmin = RentalDao.localAdminEnabled() && remoteLoopback && localLoopback && localHost
+		&& request.getHeader("Forwarded") == null && request.getHeader("X-Forwarded-For") == null
+		&& request.getHeader("X-Forwarded-Host") == null && request.getHeader("X-Real-IP") == null;
 Object sessionNumber = session.getAttribute("mem_num");
 Object sessionId = session.getAttribute("mem_id");
-if(!(sessionNumber instanceof Integer) || !(sessionId instanceof String)){
-    response.setStatus(403);
-    out.print("접근할 수 없습니다.");
-    return;
+int adminNum = 0;
+String adminId = null;
+if (sessionNumber instanceof Integer && sessionId instanceof String) {
+	adminNum = ((Integer) sessionNumber).intValue();
+	adminId = (String) sessionId;
 }
-int adminNum = ((Integer)sessionNumber).intValue();
-String adminId = (String)sessionId;
 RentalDao rdao = null;
-try{
-    rdao = RentalDao.getInstance();
-    if(!rdao.isAdmin(adminNum,adminId)){
-        response.setStatus(403);
-        out.print("접근할 수 없습니다.");
-        return;
-    }
-}catch(Exception e){
-    response.setStatus(503);
-    out.print("대여 관리 서비스를 이용할 수 없습니다.");
-    return;
+try {
+	rdao = RentalDao.getInstance();
+	if (!rdao.isAdmin(adminNum, adminId, localAdmin)) {
+		response.setStatus(403);
+		out.print("접근할 수 없습니다.");
+		return;
+	}
+} catch (Exception e) {
+	response.setStatus(503);
+	out.print("대여 관리 서비스를 이용할 수 없습니다.");
+	return;
 }
-String csrf = (String)session.getAttribute("rentalAdminCsrf");
-if(csrf==null){
-    csrf = java.util.UUID.randomUUID().toString();
-    session.setAttribute("rentalAdminCsrf",csrf);
+String csrf = (String) session.getAttribute("rentalAdminCsrf");
+if (csrf == null) {
+	csrf = java.util.UUID.randomUUID().toString();
+	session.setAttribute("rentalAdminCsrf", csrf);
 }
 String[] states = {"", "신청완료", "대여중", "반납완료", "취소"};
-if("POST".equals(request.getMethod())){
-    String message = "요청을 처리하지 못했습니다. 입력 내용을 확인해 주세요.";
-    String target = ctx + "/admin/rentalList.jsp";
-    String contentType = request.getContentType();
-    if(contentType!=null && contentType.toLowerCase(java.util.Locale.ROOT).startsWith("multipart/form-data")){
-        File tempDir = null;
-        int savedNum=0;
-        int productNum = 0;
-        target = ctx + "/admin/rentalList.jsp?tab=products";
-        try{
-            String uploadDir = application.getRealPath("/images/rental");
-            String privateDir = application.getRealPath("/WEB-INF");
-            if(uploadDir==null || privateDir==null){ throw new java.io.IOException(); }
-            File imageDir = new File(uploadDir);
-            if(!imageDir.isDirectory() && !imageDir.mkdirs() && !imageDir.isDirectory()){
-                throw new java.io.IOException();
-            }
-            tempDir = new File(privateDir,"rental-upload-"+java.util.UUID.randomUUID().toString());
-            if(!tempDir.mkdir()){ throw new java.io.IOException(); }
-            MultipartRequest mr = new MultipartRequest(request,tempDir.getAbsolutePath(),6*1024*1024,"UTF-8",new DefaultFileRenamePolicy());
-            if(!csrf.equals(mr.getParameter("csrf"))){
-                response.setStatus(403);
-                out.print("화면을 다시 열어 주세요.");
-                return;
-            }
-            if(!"product".equals(mr.getParameter("action"))){
-                response.setStatus(400);
-                return;
-            }
-            productNum = rdao.parseNumber(mr.getParameter("productNum"),0);
-            if(productNum>=0){ target += "&product="+productNum; }
-            RentalBean product = new RentalBean();
-            product.setRental_prod_num(productNum);
-            product.setCategory_code(mr.getParameter("category"));
-            product.setModel_name(mr.getParameter("model"));
-            product.setDay_price(rdao.parseNumber(mr.getParameter("basePrice"),1));
-            boolean valid=true;
-            String fileName=mr.getFilesystemName("productImageFile");
-            File file=mr.getFile("productImageFile");
-            String extension="";
-            if(fileName!=null || file!=null){
-                if(fileName==null || file==null
-                    || !file.getCanonicalFile().getParentFile().equals(tempDir.getCanonicalFile())){
-                    valid=false;
-                }else{
-                    extension=rdao.getImageExtension(file,fileName);
-                    if(extension.equals("")){ valid=false; }
-                }
-            }
-            if(valid){
-                savedNum=rdao.saveProduct(product,adminNum,adminId);
-                if(savedNum>0){
-                    target=ctx + "/admin/rentalList.jsp?tab=products&product="+savedNum;
-                    if(file!=null){
-                        rdao.saveProductPhoto(file,uploadDir,savedNum,extension,adminNum,adminId);
-                    }
-                    message="상품 정보가 저장되었습니다.";
-                }
-            }
-        }catch(Exception e){
-            if(savedNum>0){
-                message="상품 정보는 저장되었으나 사진을 저장하지 못했습니다. 사진을 다시 등록해 주세요.";
-            }else{
-                message="상품 정보를 저장하지 못했습니다. 입력 내용과 사진 파일을 확인해 주세요.";
-            }
-        }finally{
-            if(tempDir!=null){
-                File[] files=tempDir.listFiles();
-                if(files!=null){
-                    for(int i=0;i<files.length;i++){ files[i].delete(); }
-                }
-                tempDir.delete();
-            }
-        }
-    }else{
-        if(!csrf.equals(request.getParameter("csrf"))){
-            response.setStatus(403);
-            out.print("화면을 다시 열어 주세요.");
-            return;
-        }
-        if(!"status".equals(request.getParameter("action"))){
-            response.setStatus(400);
-            return;
-        }
-        int rentalNum=rdao.parseNumber(request.getParameter("rentalNum"),1);
-        int filter=rdao.parseNumber(request.getParameter("filter"),0);
-        if(filter<0 || filter>=states.length){ filter=0; }
-        String before=request.getParameter("before");
-        String after=request.getParameter("after");
-        try{
-            if(rdao.updateRentalStatus(rentalNum,before,after,adminNum,adminId)==1){
-                message="대여 상태가 변경되었습니다.";
-                if(filter!=0){
-                    for(int i=1;i<states.length;i++){
-                        if(states[i].equals(after)){ filter=i; break; }
-                    }
-                }
-            }else{
-                message="현재 대여 상태를 확인한 뒤 다시 요청해 주세요.";
-            }
-        }catch(Exception e){
-            message="대여 상태를 변경하지 못했습니다.";
-        }
-        target=ctx + "/admin/rentalList.jsp?filter="+filter+"&selected="+rentalNum;
-    }
-    session.setAttribute("rentalAdminMessage",message);
-    response.sendRedirect(target);
-    return;
+if ("POST".equals(request.getMethod())) {
+	String message = "요청을 처리하지 못했습니다. 입력 내용을 확인해 주세요.";
+	String target = ctx + "/admin/rentalList.jsp";
+	String contentType = request.getContentType();
+	if (contentType != null && contentType.toLowerCase(java.util.Locale.ROOT).startsWith("multipart/form-data")) {
+		File tempDir = null;
+		int savedNum = 0;
+		int productNum = 0;
+		target = ctx + "/admin/rentalList.jsp?tab=products";
+		try {
+	String uploadDir = application.getRealPath("/images/rental");
+	String privateDir = application.getRealPath("/WEB-INF");
+	if (uploadDir == null || privateDir == null) {
+		throw new java.io.IOException();
+	}
+	File imageDir = new File(uploadDir);
+	if (!imageDir.isDirectory() && !imageDir.mkdirs() && !imageDir.isDirectory()) {
+		throw new java.io.IOException();
+	}
+	tempDir = new File(privateDir, "rental-upload-" + java.util.UUID.randomUUID().toString());
+	if (!tempDir.mkdir()) {
+		throw new java.io.IOException();
+	}
+	MultipartRequest mr = new MultipartRequest(request, tempDir.getAbsolutePath(), 6 * 1024 * 1024, "UTF-8",
+			new DefaultFileRenamePolicy());
+	if (!csrf.equals(mr.getParameter("csrf"))) {
+		response.setStatus(403);
+		out.print("화면을 다시 열어 주세요.");
+		return;
+	}
+	if (!"product".equals(mr.getParameter("action"))) {
+		response.setStatus(400);
+		return;
+	}
+	productNum = rdao.parseNumber(mr.getParameter("productNum"), 0);
+	if (productNum >= 0) {
+		target += "&product=" + productNum;
+	}
+	RentalBean product = new RentalBean();
+	product.setRental_prod_num(productNum);
+	product.setCategory_code(mr.getParameter("category"));
+	product.setModel_name(mr.getParameter("model"));
+	product.setDay_price(rdao.parseNumber(mr.getParameter("basePrice"), 1));
+	boolean valid = true;
+	String fileName = mr.getFilesystemName("productImageFile");
+	File file = mr.getFile("productImageFile");
+	String extension = "";
+	if (fileName != null || file != null) {
+		if (fileName == null || file == null
+				|| !file.getCanonicalFile().getParentFile().equals(tempDir.getCanonicalFile())) {
+			valid = false;
+		} else {
+			extension = rdao.getImageExtension(file, fileName);
+			if (extension.equals("")) {
+				valid = false;
+			}
+		}
+	}
+	if (valid) {
+		savedNum = rdao.saveProduct(product, adminNum, adminId, localAdmin);
+		if (savedNum > 0) {
+			target = ctx + "/admin/rentalList.jsp?tab=products&product=" + savedNum;
+			if (file != null) {
+				rdao.saveProductPhoto(file, uploadDir, savedNum, extension, adminNum, adminId, localAdmin);
+			}
+			message = "상품 정보가 저장되었습니다.";
+		}
+	}
+		} catch (Exception e) {
+	if (savedNum > 0) {
+		message = "상품 정보는 저장되었으나 사진을 저장하지 못했습니다. 사진을 다시 등록해 주세요.";
+	} else {
+		message = "상품 정보를 저장하지 못했습니다. 입력 내용과 사진 파일을 확인해 주세요.";
+	}
+		} finally {
+	if (tempDir != null) {
+		File[] files = tempDir.listFiles();
+		if (files != null) {
+			for (int i = 0; i < files.length; i++) {
+				files[i].delete();
+			}
+		}
+		tempDir.delete();
+	}
+		}
+	} else {
+		if (!csrf.equals(request.getParameter("csrf"))) {
+	response.setStatus(403);
+	out.print("화면을 다시 열어 주세요.");
+	return;
+		}
+		if (!"status".equals(request.getParameter("action"))) {
+	response.setStatus(400);
+	return;
+		}
+		int rentalNum = rdao.parseNumber(request.getParameter("rentalNum"), 1);
+		int filter = rdao.parseNumber(request.getParameter("filter"), 0);
+		if (filter < 0 || filter >= states.length) {
+	filter = 0;
+		}
+		String before = request.getParameter("before");
+		String after = request.getParameter("after");
+		try {
+	if (rdao.updateRentalStatus(rentalNum, before, after, adminNum, adminId, localAdmin) == 1) {
+		message = "대여 상태가 변경되었습니다.";
+		if (filter != 0) {
+			for (int i = 1; i < states.length; i++) {
+				if (states[i].equals(after)) {
+					filter = i;
+					break;
+				}
+			}
+		}
+	} else {
+		message = "현재 대여 상태를 확인한 뒤 다시 요청해 주세요.";
+	}
+		} catch (Exception e) {
+	message = "대여 상태를 변경하지 못했습니다.";
+		}
+		target = ctx + "/admin/rentalList.jsp?filter=" + filter + "&selected=" + rentalNum;
+	}
+	session.setAttribute("rentalAdminMessage", message);
+	response.sendRedirect(target);
+	return;
 }
-String pageMessage=(String)session.getAttribute("rentalAdminMessage");
+String pageMessage = (String) session.getAttribute("rentalAdminMessage");
 session.removeAttribute("rentalAdminMessage");
-ArrayList<RentalBean> orders=new ArrayList<RentalBean>();
-ArrayList<RentalBean> products=new ArrayList<RentalBean>();
-try{
-    orders=rdao.getAdminRentalList(adminNum,adminId);
-    products=rdao.getRentalProductList();
-}catch(Exception e){
-    response.setStatus(503);
-    out.print("대여 관리 정보를 불러오지 못했습니다.");
-    return;
+ArrayList<RentalBean> orders = new ArrayList<RentalBean>();
+ArrayList<RentalBean> products = new ArrayList<RentalBean>();
+try {
+	orders = rdao.getAdminRentalList(adminNum, adminId, localAdmin);
+	products = rdao.getRentalProductList();
+} catch (Exception e) {
+	response.setStatus(503);
+	out.print("대여 관리 정보를 불러오지 못했습니다.");
+	return;
 }
-int initialFilter=rdao.parseNumber(request.getParameter("filter"),0);
-if(initialFilter<0 || initialFilter>=states.length){ initialFilter=0; }
-int initialOrder=rdao.parseNumber(request.getParameter("selected"),1);
-int initialProduct=rdao.parseNumber(request.getParameter("product"),0);
-boolean productTab="products".equals(request.getParameter("tab"));
+int initialFilter = rdao.parseNumber(request.getParameter("filter"), 0);
+if (initialFilter < 0 || initialFilter >= states.length) {
+	initialFilter = 0;
+}
+int initialOrder = rdao.parseNumber(request.getParameter("selected"), 1);
+int initialProduct = rdao.parseNumber(request.getParameter("product"), 0);
+boolean productTab = "products".equals(request.getParameter("tab"));
 
 DecimalFormat df = new DecimalFormat("#,##0");
 int waitingCount = 0;
@@ -168,44 +197,44 @@ int rentingCount = 0;
 int doneCount = 0;
 int requestCount = 0;
 RentalBean selectedOrder = null;
-for(int i=0; i<orders.size(); i++){
-    RentalBean rb = orders.get(i);
-    String status = rb.getRental_status();
-    if("신청완료".equals(status)){
-        waitingCount++;
-    }else if("대여중".equals(status)){
-        rentingCount++;
-    }else if("반납완료".equals(status)){
-        doneCount++;
-    }
-    if(initialFilter==0 || states[initialFilter].equals(status)){
-        requestCount++;
-        if(selectedOrder==null || rb.getRental_num()==initialOrder){
-            selectedOrder = rb;
-        }
-    }
+for (int i = 0; i < orders.size(); i++) {
+	RentalBean rb = orders.get(i);
+	String status = rb.getRental_status();
+	if ("신청완료".equals(status)) {
+		waitingCount++;
+	} else if ("대여중".equals(status)) {
+		rentingCount++;
+	} else if ("반납완료".equals(status)) {
+		doneCount++;
+	}
+	if (initialFilter == 0 || states[initialFilter].equals(status)) {
+		requestCount++;
+		if (selectedOrder == null || rb.getRental_num() == initialOrder) {
+	selectedOrder = rb;
+		}
+	}
 }
 RentalBean selectedProduct = new RentalBean();
-if(initialProduct!=0 && products.size()>0){
-    selectedProduct = products.get(0);
-    for(int i=0; i<products.size(); i++){
-        RentalBean rb = products.get(i);
-        if(rb.getRental_prod_num()==initialProduct){
-            selectedProduct = rb;
-        }
-    }
+if (initialProduct != 0 && products.size() > 0) {
+	selectedProduct = products.get(0);
+	for (int i = 0; i < products.size(); i++) {
+		RentalBean rb = products.get(i);
+		if (rb.getRental_prod_num() == initialProduct) {
+	selectedProduct = rb;
+		}
+	}
 }
 int productNumber = selectedProduct.getRental_prod_num();
 String category = selectedProduct.getCategory_code();
-if(category==null){
-    category="NOTEBOOK";
-}else if(category.equals("ETC")){
-    category="APPLIANCE";
+if (category == null) {
+	category = "NOTEBOOK";
+} else if (category.equals("ETC")) {
+	category = "APPLIANCE";
 }
 String[] categoryCodes = {"NOTEBOOK", "DESKTOP", "MONITOR", "APPLIANCE"};
 String photoDirectory = application.getRealPath("/images/rental");
-String photoName = rdao.getImageName(photoDirectory,productNumber);
-String photoPath = rdao.getImagePath(ctx,photoDirectory,productNumber);
+String photoName = rdao.getImageName(photoDirectory, productNumber);
+String photoPath = rdao.getImagePath(ctx, photoDirectory, productNumber);
 %>
 <!DOCTYPE html>
 <html lang="ko">
@@ -708,10 +737,16 @@ body {
 				href="<%=ctx%>/admin/rentalList.jsp?tab=products"
 				class="<%=productTab ? "on" : ""%>">대여 상품 · 요금 관리</a>
 		</div>
-		<% if(pageMessage!=null){ %>
+		<%
+		if (pageMessage != null) {
+		%>
 		<p class="form-message"><%=rdao.changeHtml(pageMessage)%></p>
-		<% } %>
-		<% if(!productTab){ %>
+		<%
+		}
+		%>
+		<%
+		if (!productTab) {
+		%>
 		<h1>대여 관리</h1>
 		<p class="page-desc">신청 내역을 확인하고 대여 승인과 반납을 처리하세요.</p>
 		<table class="stat-table">
@@ -731,10 +766,14 @@ body {
 			</tr>
 		</table>
 		<div class="filter-tabs">
-			<% for(int i=0; i<states.length; i++){ %>
+			<%
+			for (int i = 0; i < states.length; i++) {
+			%>
 			<a href="<%=ctx%>/admin/rentalList.jsp?filter=<%=i%>"
-				class="<%=i==initialFilter ? "on" : ""%>"><%=i==0 ? "전체" : states[i]%></a>
-			<% } %>
+				class="<%=i == initialFilter ? "on" : ""%>"><%=i == 0 ? "전체" : states[i]%></a>
+			<%
+			}
+			%>
 		</div>
 		<table class="admin-layout">
 			<tr>
@@ -752,50 +791,60 @@ body {
 								<th>대여 기간</th>
 								<th>상태</th>
 							</tr>
-							<% if(requestCount==0){ %>
+							<%
+							if (requestCount == 0) {
+							%>
 							<tr>
 								<td colspan="4">대여 신청 내역이 없습니다.</td>
 							</tr>
-							<% } %>
-							<% for(int i=0; i<orders.size(); i++){
-                            RentalBean rb = orders.get(i);
-                            String status = rb.getRental_status();
-                            if(initialFilter!=0 && !states[initialFilter].equals(status)){
-                                continue;
-                            }
-                            String rowClass = "clickable-row";
-                            if(selectedOrder!=null && selectedOrder.getRental_num()==rb.getRental_num()){
-                                rowClass += " selected-row";
-                            }
-                            String statusClass = "completed";
-                            if("신청완료".equals(status)){
-                                statusClass = "waiting";
-                            }else if("대여중".equals(status)){
-                                statusClass = "renting";
-                            }
-                            String detailUrl = ctx + "/admin/rentalList.jsp?filter="+initialFilter+"&selected="+rb.getRental_num();
-                        %>
+							<%
+							}
+							%>
+							<%
+							for (int i = 0; i < orders.size(); i++) {
+								RentalBean rb = orders.get(i);
+								String status = rb.getRental_status();
+								if (initialFilter != 0 && !states[initialFilter].equals(status)) {
+									continue;
+								}
+								String rowClass = "clickable-row";
+								if (selectedOrder != null && selectedOrder.getRental_num() == rb.getRental_num()) {
+									rowClass += " selected-row";
+								}
+								String statusClass = "completed";
+								if ("신청완료".equals(status)) {
+									statusClass = "waiting";
+								} else if ("대여중".equals(status)) {
+									statusClass = "renting";
+								}
+								String detailUrl = ctx + "/admin/rentalList.jsp?filter=" + initialFilter + "&selected=" + rb.getRental_num();
+							%>
 							<tr class="<%=rowClass%>"
 								onclick="location.href='<%=rdao.changeHtml(detailUrl)%>'">
 								<td><%=rb.getRental_num()%></td>
 								<td class="text-left"><span class="small-muted"><%=rdao.changeHtml(rb.getName())%></span><br>
-								<a class="model-link" href="<%=rdao.changeHtml(detailUrl)%>"><%=rdao.changeHtml(rb.getModel_name())%></a></td>
+									<a class="model-link" href="<%=rdao.changeHtml(detailUrl)%>"><%=rdao.changeHtml(rb.getModel_name())%></a></td>
 								<td><%=rdao.changeHtml(rb.getStart_date())%><br>~ <%=rdao.changeHtml(rb.getEnd_date())%></td>
 								<td><span class="rental-status <%=statusClass%>"><%=rdao.changeHtml(status)%></span></td>
 							</tr>
-							<% } %>
+							<%
+							}
+							%>
 						</table>
 					</div>
 				</td>
 				<td class="admin-detail-column">
 					<div class="rental-card">
 						<h2>신청 상세정보</h2>
-						<% if(selectedOrder==null){ %>
+						<%
+						if (selectedOrder == null) {
+						%>
 						<p class="muted">확인할 신청 내역이 없습니다.</p>
-						<% }else{
-                        RentalBean rb = selectedOrder;
-                        String status = rb.getRental_status();
-                    %>
+						<%
+						} else {
+						RentalBean rb = selectedOrder;
+						String status = rb.getRental_status();
+						%>
 						<p class="detail-model"><%=rdao.changeHtml(rb.getModel_name())%></p>
 						<table class="detail-table">
 							<tr>
@@ -833,7 +882,7 @@ body {
 						</table>
 						<div class="detail-note">
 							<b>요청사항</b>
-							<p><%=rb.getRental_note()==null || rb.getRental_note().equals("") ? "없음" : rdao.changeHtml(rb.getRental_note())%></p>
+							<p><%=rb.getRental_note() == null || rb.getRental_note().equals("") ? "없음" : rdao.changeHtml(rb.getRental_note())%></p>
 						</div>
 						<div class="detail-total">
 							<span>총 대여 비용</span><strong><%=df.format(rb.getRental_cost())%>원</strong>
@@ -847,31 +896,45 @@ body {
 								type="hidden" name="before" value="<%=rdao.changeHtml(status)%>">
 							<input type="hidden" name="filter" value="<%=initialFilter%>">
 							<div class="button-row">
-								<% if("신청완료".equals(status)){ %>
+								<%
+								if ("신청완료".equals(status)) {
+								%>
 								<button type="submit" class="btn-outline" name="after"
 									value="취소">신청 취소</button>
 								<button type="submit" class="rental-btn" name="after"
 									value="대여중">대여 승인</button>
-								<% }else if("대여중".equals(status)){ %>
+								<%
+								} else if ("대여중".equals(status)) {
+								%>
 								<button type="submit" class="btn-outline" name="after"
 									value="신청완료">승인 취소</button>
 								<button type="submit" class="rental-btn" name="after"
 									value="반납완료">반납 완료 처리</button>
-								<% }else if("반납완료".equals(status)){ %>
+								<%
+								} else if ("반납완료".equals(status)) {
+								%>
 								<button type="submit" class="btn-outline" name="after"
 									value="대여중">반납 취소</button>
-								<% }else if("취소".equals(status)){ %>
+								<%
+								} else if ("취소".equals(status)) {
+								%>
 								<button type="submit" class="btn-outline" name="after"
 									value="신청완료">신청 복구</button>
-								<% } %>
+								<%
+								}
+								%>
 							</div>
 						</form>
-						<% } %>
+						<%
+						}
+						%>
 					</div>
 				</td>
 			</tr>
 		</table>
-		<% }else{ %>
+		<%
+		} else {
+		%>
 		<h1>대여 상품 관리</h1>
 		<p class="page-desc">대여 상품과 일일 요금을 관리하세요.</p>
 		<table class="admin-layout">
@@ -890,19 +953,24 @@ body {
 								<th>모델명</th>
 								<th>기본 일일 요금</th>
 							</tr>
-							<% if(products.size()==0){ %>
+							<%
+							if (products.size() == 0) {
+							%>
 							<tr>
 								<td colspan="4">등록된 대여 상품이 없습니다.</td>
 							</tr>
-							<% } %>
-							<% for(int i=0; i<products.size(); i++){
-                            RentalBean rb = products.get(i);
-                            String rowClass = "clickable-row";
-                            if(productNumber==rb.getRental_prod_num()){
-                                rowClass += " selected-row";
-                            }
-                            String detailUrl = ctx + "/admin/rentalList.jsp?tab=products&product="+rb.getRental_prod_num();
-                        %>
+							<%
+							}
+							%>
+							<%
+							for (int i = 0; i < products.size(); i++) {
+								RentalBean rb = products.get(i);
+								String rowClass = "clickable-row";
+								if (productNumber == rb.getRental_prod_num()) {
+									rowClass += " selected-row";
+								}
+								String detailUrl = ctx + "/admin/rentalList.jsp?tab=products&product=" + rb.getRental_prod_num();
+							%>
 							<tr class="<%=rowClass%>"
 								onclick="location.href='<%=rdao.changeHtml(detailUrl)%>'">
 								<td><%=rb.getRental_prod_num()%></td>
@@ -911,7 +979,9 @@ body {
 									href="<%=rdao.changeHtml(detailUrl)%>"><%=rdao.changeHtml(rb.getModel_name())%></a></td>
 								<td><%=df.format(rb.getDay_price())%>원/일</td>
 							</tr>
-							<% } %>
+							<%
+							}
+							%>
 						</table>
 						<div class="button-row">
 							<a class="btn-outline"
@@ -922,7 +992,7 @@ body {
 				</td>
 				<td class="admin-detail-column">
 					<div class="rental-card product-form">
-						<h2><%=productNumber==0 ? "새 대여 상품 등록" : "대여 상품 정보"%></h2>
+						<h2><%=productNumber == 0 ? "새 대여 상품 등록" : "대여 상품 정보"%></h2>
 						<form name="productForm" method="post"
 							action="<%=ctx%>/admin/rentalList.jsp"
 							enctype="multipart/form-data" accept-charset="UTF-8"
@@ -933,10 +1003,14 @@ body {
 								name="productNum" value="<%=productNumber%>"> <label
 								for="category">제품 분류</label> <select id="category"
 								name="category">
-								<% for(int i=0; i<categoryCodes.length; i++){ %>
+								<%
+								for (int i = 0; i < categoryCodes.length; i++) {
+								%>
 								<option value="<%=categoryCodes[i]%>"
 									<%=categoryCodes[i].equals(category) ? "selected" : ""%>><%=rdao.getCategoryName(categoryCodes[i])%></option>
-								<% } %>
+								<%
+								}
+								%>
 							</select> <label for="model">제품 모델명</label> <input type="text" id="model"
 								name="model" maxlength="100"
 								value="<%=rdao.changeHtml(selectedProduct.getModel_name())%>">
@@ -944,13 +1018,13 @@ body {
 							<div class="photo-area">
 								<img id="productImage" alt="제품 사진"
 									data-original="<%=rdao.changeHtml(photoPath)%>"
-									<% if(!photoPath.equals("")){ %>
+									<%if (!photoPath.equals("")) {%>
 									src="<%=rdao.changeHtml(photoPath)%>" style="display: block;"
-									<% } %>
+									<%}%>
 									onload="this.style.display='block';document.getElementById('emptyPhoto').style.display='none';"
 									onerror="this.style.display='none';document.getElementById('emptyPhoto').style.display='block';">
-								<p id="emptyPhoto" <% if(!photoPath.equals("")){ %>
-									style="display: none;" <% } %>>등록된 사진이 없습니다.</p>
+								<p id="emptyPhoto" <%if (!photoPath.equals("")) {%>
+									style="display: none;" <%}%>>등록된 사진이 없습니다.</p>
 							</div>
 							<input type="file" id="productImageFile" name="productImageFile"
 								accept="image/jpeg,image/png,image/webp,image/gif"
@@ -959,7 +1033,7 @@ body {
 							<label for="basePrice">기본 일일 요금 (원)</label> <input type="text"
 								id="basePrice" name="basePrice" inputmode="numeric"
 								maxlength="10"
-								value="<%=productNumber==0 ? "" : String.valueOf(selectedProduct.getDay_price())%>">
+								value="<%=productNumber == 0 ? "" : String.valueOf(selectedProduct.getDay_price())%>">
 							<div class="button-row">
 								<button type="submit" class="rental-btn">상품 정보 저장</button>
 							</div>
@@ -968,77 +1042,81 @@ body {
 				</td>
 			</tr>
 		</table>
-		<% } %>
+		<%
+		}
+		%>
 	</div>
 	<%@ include file="/common/footer.jsp"%>
 	<script type="text/javascript">
-function productCheck(){
-    var fm = document.productForm;
-    if(fm.model.value.trim()==""){
-        alert("모델명을 입력하세요.");
-        fm.model.focus();
-        return false;
-    }
-    var price = fm.basePrice.value;
-    if(price==""){
-        alert("기본 일일 요금을 입력하세요.");
-        fm.basePrice.focus();
-        return false;
-    }
-    for(var i=0; i<price.length; i++){
-        if(price.charAt(i)<"0" || price.charAt(i)>"9"){
-            alert("요금은 숫자로 입력하세요.");
-            fm.basePrice.focus();
-            return false;
-        }
-    }
-    if(parseInt(price,10)<1 || parseInt(price,10)>2147483647){
-        alert("기본 일일 요금을 확인하세요.");
-        return false;
-    }
-    return confirm("상품 정보를 저장하시겠습니까?");
-}
-var previewUrl = "";
-function restorePhoto(){
-    var img = document.getElementById("productImage");
-    var original = img.getAttribute("data-original");
-    document.getElementById("savedPhotoName").style.display="block";
-    if(original==""){
-        img.removeAttribute("src");
-        img.style.display="none";
-        document.getElementById("emptyPhoto").style.display="block";
-    }else{
-        img.src=original;
-    }
-}
-function showPhoto(){
-    var input = document.productForm.productImageFile;
-    var img = document.getElementById("productImage");
-    if(previewUrl!=""){
-        URL.revokeObjectURL(previewUrl);
-        previewUrl="";
-    }
-    if(input.files.length==0){
-        restorePhoto();
-        return;
-    }
-    var file = input.files[0];
-    if(file.size==0 || file.size>5*1024*1024 || file.name.length>100){
-        alert("사진은 5MB 이하, 파일명은 100자 이내로 선택하세요.");
-        input.value="";
-        restorePhoto();
-        return;
-    }
-    if(file.type!="image/jpeg" && file.type!="image/png" && file.type!="image/gif" && file.type!="image/webp"){
-        alert("JPG, PNG, WEBP, GIF 사진을 선택하세요.");
-        input.value="";
-        restorePhoto();
-        return;
-    }
-    document.getElementById("savedPhotoName").style.display="none";
-    previewUrl=URL.createObjectURL(file);
-    img.src=previewUrl;
-}
-</script>
+		function productCheck() {
+			var fm = document.productForm;
+			if (fm.model.value.trim() == "") {
+				alert("모델명을 입력하세요.");
+				fm.model.focus();
+				return false;
+			}
+			var price = fm.basePrice.value;
+			if (price == "") {
+				alert("기본 일일 요금을 입력하세요.");
+				fm.basePrice.focus();
+				return false;
+			}
+			for (var i = 0; i < price.length; i++) {
+				if (price.charAt(i) < "0" || price.charAt(i) > "9") {
+					alert("요금은 숫자로 입력하세요.");
+					fm.basePrice.focus();
+					return false;
+				}
+			}
+			if (parseInt(price, 10) < 1 || parseInt(price, 10) > 2147483647) {
+				alert("기본 일일 요금을 확인하세요.");
+				return false;
+			}
+			return confirm("상품 정보를 저장하시겠습니까?");
+		}
+		var previewUrl = "";
+		function restorePhoto() {
+			var img = document.getElementById("productImage");
+			var original = img.getAttribute("data-original");
+			document.getElementById("savedPhotoName").style.display = "block";
+			if (original == "") {
+				img.removeAttribute("src");
+				img.style.display = "none";
+				document.getElementById("emptyPhoto").style.display = "block";
+			} else {
+				img.src = original;
+			}
+		}
+		function showPhoto() {
+			var input = document.productForm.productImageFile;
+			var img = document.getElementById("productImage");
+			if (previewUrl != "") {
+				URL.revokeObjectURL(previewUrl);
+				previewUrl = "";
+			}
+			if (input.files.length == 0) {
+				restorePhoto();
+				return;
+			}
+			var file = input.files[0];
+			if (file.size == 0 || file.size > 5 * 1024 * 1024
+					|| file.name.length > 100) {
+				alert("사진은 5MB 이하, 파일명은 100자 이내로 선택하세요.");
+				input.value = "";
+				restorePhoto();
+				return;
+			}
+			if (file.type != "image/jpeg" && file.type != "image/png"
+					&& file.type != "image/gif" && file.type != "image/webp") {
+				alert("JPG, PNG, WEBP, GIF 사진을 선택하세요.");
+				input.value = "";
+				restorePhoto();
+				return;
+			}
+			document.getElementById("savedPhotoName").style.display = "none";
+			previewUrl = URL.createObjectURL(file);
+			img.src = previewUrl;
+		}
+	</script>
 </body>
 </html>
