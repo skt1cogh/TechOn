@@ -1,3 +1,5 @@
+<%@page import="product.ProductBean"%>
+<%@page import="product.ProductDao"%>
 <%@ page language="java" contentType="text/html; charset=UTF-8"
     pageEncoding="UTF-8"%>
 <title>TechOn - 관리자 페이지</title>
@@ -50,7 +52,7 @@
             <div class="page-header">
                 <h1 class="page-title">상품 관리</h1>
                 <!-- 상품 등록 폼 페이지로 이동 -->
-                <button type="button" class="btn-primary" onclick="location.href='#'">+ 신규등록</button>
+                <button type="button" class="btn-primary" onclick="location.href='<%=request.getContextPath()%>/product/productForm'">+ 신규등록</button>
             </div>
 
             <!-- 검색 필터 폼 -->
@@ -90,9 +92,14 @@
                     </div>
                 </div>
             </form>
-
+			
+			<%
+			ProductDao pdao = ProductDao.getInstance();
+			int count = pdao.countProduct();
+			ArrayList<ProductBean> pbar = pdao.selectAllProduct();
+			%>
             <!-- 전체 건수 -->
-            <div class="table-info">전체 18건</div>
+            <div class="table-info">전체 <%=count %>건</div>
 
             <!-- 데이터 테이블 (예시 더미 데이터 — 추후 반복문으로 교체) -->
             <div class="table-card">
@@ -111,15 +118,18 @@
                         </tr>
                     </thead>
                     <tbody>
+                    <%
+                    for(ProductBean pb : pbar){
+                    %>
                         <tr>
                             <td>1</td>
                             <td><span class="status-badge status-orange">품절</span></td>
-                            <td>CPU</td>
-                            <td class="td-left">AMD 라이젠5-5세대 7500F (라파엘)</td>
-                            <td>AMD</td>
-                            <td>215,000원</td>
-                            <td>0개</td>
-                            <td>2026.12.07</td>
+                            <td><%= pb.getCategory_code()%></td>
+                            <td class="td-left"><%=pb.getProd_name() %></td>
+                            <td><%=pb.getCompany() %>></td>
+                            <td><%=pb.getPrice() %>></td>
+                            <td><%=pb.getStock() %>></td>
+                            <td><%=pb.getProd_date() %></td>
                             <td>
                                 <button type="button" class="btn-detail" onclick="location.href='#'">
                                     <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
@@ -129,42 +139,10 @@
                                 </button>
                             </td>
                         </tr>
-                        <tr>
-                            <td>2</td>
-                            <td><span class="status-badge status-green">판매중</span></td>
-                            <td>GPU</td>
-                            <td class="td-left">이엠텍 지포스 RTX 4060 Ti STORM X Dual</td>
-                            <td>이엠텍</td>
-                            <td>568,000원</td>
-                            <td>24개</td>
-                            <td>2026.12.06</td>
-                            <td>
-                                <button type="button" class="btn-detail" onclick="location.href='#'">
-                                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
-                                        <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
-                                    </svg>
-                                    상세보기
-                                </button>
-                            </td>
-                        </tr>
-                        <tr>
-                            <td>3</td>
-                            <td><span class="status-badge status-blue">입고대기</span></td>
-                            <td>POWER</td>
-                            <td class="td-left">마이크로닉스 Classic II 풀체인지 700W 80PLUS</td>
-                            <td>마이크로닉스</td>
-                            <td>82,000원</td>
-                            <td>5개</td>
-                            <td>2026.12.05</td>
-                            <td>
-                                <button type="button" class="btn-detail" onclick="location.href='#'">
-                                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
-                                        <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
-                                    </svg>
-                                    상세보기
-                                </button>
-                            </td>
-                        </tr>
+                    <%
+                    }
+                    %>
+                       
                     </tbody>
                 </table>
 
