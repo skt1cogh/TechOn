@@ -21,8 +21,12 @@
 				},
 				
 			});
-		});     
-	}); // document ready
+		}); // cate_btn 필터기능
+		
+		$("add_pro_btn").click(function(){
+			
+		}); // add_pro_btn 장바구니 담기
+	}); // document ready 
 	
 
 </script>
@@ -101,8 +105,19 @@
 
 
 
-	<!-- 나머지 내용 -->
 </div>
+	<!-- 나머지 내용 -->
+<aside class="em-card em-cart">
+			<h2 class="em-title">장바구니 <span id="cartCount">0</span></h2>
+
+			<div class="em-cart-empty" id="cartEmpty">담은 상품이 없어요</div>
+			<ul class="em-cart-list" id="cartList"></ul>
+
+			<div class="em-cart-total"><span>합계</span><b id="cartTotal">0원</b></div>
+
+			<a href="<%=request.getContextPath()%>/estimate/cartList.jsp" class="em-cart-btn">견적서 만들기</a>
+			<a href="<%=request.getContextPath()%>/estimate/cartList.jsp" class="em-cart-btn ghost">장바구니 보기</a>
+</aside>
     
     <div style="min-height: 600px;"> 
    
@@ -144,7 +159,12 @@
    			<td><%=list.get(i).getStock() %></td>	
    			<td><%=list.get(i).getSpec_detail() %></td>
    			<td><img src="<%=requestFd%>/images/<%=list.get(i).getProd_img()%>" width="200" height="200"></td>
-   			<td><button >장바구니 담기</button></td>	
+   			<td>
+   				<form method="post" action="cartAddMain.jsp">
+   					<input type="submit" value="장바구니담기">
+   					<input type="hidden" name="prod_num"  value="<%=list.get(i).getProd_num()%>"> 
+   				</form>
+   			</td>	
    			</tr>
    		<%}%>
    			

@@ -347,3 +347,32 @@
   margin:0 auto 24px;   /* 가운데 정렬 + 아래 여백 */
   box-sizing:border-box;
 }
+/* ---------- 장바구니: HTML 위치와 상관없이 화면 오른쪽에 고정 ---------- */
+aside.em-cart{
+  --ink:#111827; --sub:#6b7280; --line:#e5e7eb; --soft:#f3f4f6;
+  --point:#3b82f6; --point-dk:#1d4ed8; --dark:#18191c;
+  position:fixed;            /* 스크롤해도 화면에 붙어 있음 */
+  top:230px;                  /* 헤더(50px) 아래 */
+  right:24px;                /* 오른쪽 여백 */
+  width:280px;
+  z-index:50;
+  box-sizing:border-box;
+  background:#fff;
+  border:1px solid var(--line);
+  border-radius:14px;
+  color:var(--ink);
+  font:15px/1.6 "Pretendard","Noto Sans KR","Malgun Gothic",sans-serif;
+  box-shadow:0 8px 24px rgb(0 0 0/.06);
+}
+aside.em-cart a{text-decoration:none}
+
+/* 화면이 좁으면 (가운데 1000px 칸과 겹치기 전에) 일반 위치로 내려오기 */
+@media (max-width:1599px){
+  aside.em-cart{
+    position:static;
+    width:auto;
+    max-width:1000px;
+    margin:0 auto 24px;   
+    box-shadow:none;
+  }
+}
