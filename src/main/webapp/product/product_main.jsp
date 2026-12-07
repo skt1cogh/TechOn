@@ -3,7 +3,7 @@
 <%@page import="product.ProductDao"%>
 <%@ page language="java" contentType="text/html; charset=UTF-8"
     pageEncoding="UTF-8"%>
-<link rel="stylesheet" href="<%=request.getContextPath()%>/css/main.css?v=3">
+<link rel="stylesheet" href="<%=request.getContextPath()%>/css/main.css?v=4">
 
 <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
 <script type="text/javascript">
@@ -178,7 +178,8 @@ $(document).ready(function(){
    	%>
    	
    	
-   	<table border="1" width="1000" align="center">
+   	<table class="prod-tbl">
+   		<caption>전체 상품</caption>
    		<tr>
    			<td>상품번호</td>
    			<td>카테고리코드</td>

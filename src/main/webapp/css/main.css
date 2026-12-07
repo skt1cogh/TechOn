@@ -376,3 +376,156 @@ aside.em-cart a{text-decoration:none}
     box-shadow:none;
   }
 }
+/* ===== 상품 목록 테이블 ===== */
+.prod-tbl{
+  width:100%; max-width:1000px; margin:0 auto 40px;
+  border-collapse:separate; border-spacing:0;
+  background:#fff; border:1px solid #e5e7eb; border-radius:14px; overflow:hidden;
+  font:14px/1.5 "Pretendard","Noto Sans KR",sans-serif; color:#222;
+  box-shadow:0 2px 10px rgba(0,0,0,.04);
+}
+.prod-tbl caption{
+  caption-side:top; text-align:left;
+  font-size:20px; font-weight:700; color:#111;
+  padding:0 4px 12px;
+}
+
+/* 제목줄 (첫 번째 tr) */
+.prod-tbl tr:first-child td{
+  background:#111; color:#fff;
+  font-size:13px; font-weight:600;
+  padding:12px 10px; text-align:center; white-space:nowrap;
+}
+
+/* 기본 칸 */
+.prod-tbl td{
+  padding:14px 10px; text-align:center; vertical-align:middle;
+  border-bottom:1px solid #f0f0f0;
+}
+.prod-tbl tr:last-child td{ border-bottom:0; }
+.prod-tbl tr:not(:first-child):hover td{ background:#f7f9ff; }
+
+/* 칸별 스타일 (순서: 번호, 카테고리, 상품명, 제조사, 가격, 재고, 스펙, 이미지, 장바구니) */
+.prod-tbl td:nth-child(1){ width:44px; color:#aaa; font-size:13px; }
+.prod-tbl td:nth-child(2){ color:#2f6bff; font-size:12px; font-weight:700; text-transform:uppercase; }
+.prod-tbl td:nth-child(3){ text-align:left; font-weight:700; color:#111; }
+.prod-tbl td:nth-child(4){ color:#666; }
+.prod-tbl td:nth-child(5){ text-align:right; font-weight:700; color:#111; white-space:nowrap; }
+.prod-tbl tr:not(:first-child) td:nth-child(5)::after{ content:"원"; font-weight:400; color:#888; margin-left:2px; }
+.prod-tbl td:nth-child(6){ color:#888; font-size:13px; }
+.prod-tbl td:nth-child(7){
+  text-align:left; font-size:12px; color:#666;
+  max-width:230px; word-break:keep-all; line-height:1.6;
+}
+
+/* 이미지 */
+.prod-tbl td:nth-child(8){ width:110px; }
+.prod-tbl img{
+  width:90px; height:90px; object-fit:contain;
+  background:#fafafa; border:1px solid #eee; border-radius:10px; padding:4px;
+}
+
+/* 장바구니 버튼 */
+.prod-tbl input[type="submit"]{
+  border:0; border-radius:999px; cursor:pointer;
+  background:#2f6bff; color:#fff;
+  font-size:13px; font-weight:600; padding:8px 14px; white-space:nowrap;
+  transition:background .15s;
+}
+.prod-tbl input[type="submit"]:hover{ background:#1f55d6; }
+
+/* ===== 필터 검색 결과 ===== */
+#filterResult{
+  max-width:1000px; margin:-8px auto 32px; box-sizing:border-box;
+  font:14px/1.5 "Pretendard","Noto Sans KR",sans-serif; color:#222;
+}
+#filterResult:empty{ display:none; }
+
+/* 상단 제목 */
+#filterResult:has(table)::before{
+  content:"필터 검색 결과";
+  display:block; margin:0 4px 10px;
+  font-size:16px; font-weight:700; color:#111;
+  padding-left:12px; border-left:4px solid #2f6bff; line-height:1.2;
+}
+
+/* 결과 0개일 때 */
+#filterResult:has(table):not(:has(tr:nth-child(2)))::after{
+  content:"조건에 맞는 상품이 없어요";
+  display:block; margin-top:-1px; padding:36px 0;
+  text-align:center; color:#999; font-size:14px;
+  background:#fff; border:1px solid #e5e7eb; border-top:0;
+  border-radius:0 0 14px 14px;
+}
+#filterResult:has(table):not(:has(tr:nth-child(2))) table{
+  border-radius:14px 14px 0 0;
+}
+
+/* 표 */
+#filterResult table{
+  width:100%; border-collapse:separate; border-spacing:0;
+  background:#fff; border:1px solid #e5e7eb; border-radius:14px; overflow:hidden;
+  box-shadow:0 6px 20px rgba(47,107,255,.08);
+  animation:frSlide .35s ease;
+}
+#filterResult caption{ display:none; }
+
+@keyframes frSlide{
+  from{ opacity:0; transform:translateY(-10px); }
+  to  { opacity:1; transform:translateY(0); }
+}
+
+/* 기본 칸 (기존 border="1" 덮어쓰기) */
+#filterResult td, #filterResult th{
+  border:0; border-bottom:1px solid #f0f2f5;
+  padding:14px 10px; text-align:center; vertical-align:middle;
+}
+#filterResult tr:last-child td{ border-bottom:0; }
+#filterResult tr:not(:first-child):hover td{ background:#f5f8ff; }
+
+/* 제목줄 */
+#filterResult tr:first-child td, #filterResult tr:first-child th{
+  background:#f5f8ff; color:#2f6bff;
+  font-size:12px; font-weight:700; letter-spacing:.02em;
+  padding:11px 10px; white-space:nowrap;
+  border-bottom:1px solid #e3eaff;
+}
+
+/* 칸별 (번호, 카테고리, 상품명, 제조사, 가격, 재고, 스펙, 이미지, 장바구니) */
+#filterResult tr:not(:first-child) td:nth-child(1){ width:44px; color:#aaa; font-size:13px; }
+#filterResult tr:not(:first-child) td:nth-child(2){
+  font-size:11px; font-weight:700; color:#2f6bff; text-transform:uppercase;
+}
+#filterResult tr:not(:first-child) td:nth-child(3){ text-align:left; font-weight:700; color:#111; }
+#filterResult tr:not(:first-child) td:nth-child(4){ color:#666; }
+#filterResult tr:not(:first-child) td:nth-child(5){
+  text-align:right; font-weight:800; color:#111; white-space:nowrap; font-size:15px;
+}
+#filterResult tr:not(:first-child) td:nth-child(5)::after{
+  content:"원"; font-weight:400; font-size:12px; color:#888; margin-left:2px;
+}
+#filterResult tr:not(:first-child) td:nth-child(6){ color:#888; font-size:13px; }
+#filterResult tr:not(:first-child) td:nth-child(7){
+  text-align:left; font-size:12px; color:#666;
+  max-width:240px; word-break:keep-all; line-height:1.7;
+}
+
+/* 이미지 */
+#filterResult td:nth-child(8){ width:110px; }
+#filterResult img{
+  width:88px; height:88px; object-fit:contain;
+  background:#fafbfc; border:1px solid #eef0f3; border-radius:12px; padding:5px;
+  transition:transform .2s;
+}
+#filterResult tr:hover img{ transform:scale(1.06); }
+
+/* 장바구니 버튼 */
+#filterResult input[type="submit"], #filterResult button{
+  border:0; border-radius:999px; cursor:pointer;
+  background:#111; color:#fff;
+  font-size:13px; font-weight:600; padding:8px 14px; white-space:nowrap;
+  transition:background .15s, transform .15s;
+}
+#filterResult input[type="submit"]:hover, #filterResult button:hover{
+  background:#2f6bff; transform:translateY(-1px);
+}

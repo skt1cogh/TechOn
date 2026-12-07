@@ -172,14 +172,14 @@ public class ProductDao {
 	
 	public ArrayList<ProductBean> filterSearchProduct(String cate, String spec) {
 		
-		String[] specSplit = spec.split("|");
+		String[] specSplit = spec.split("\\|");
 		
 		ArrayList<ProductBean> plist = new ArrayList<ProductBean>();
 		
 		String sql = "select * from product where category_code=? and spec_detail like ?";
 		
 		for(int i=0; i<specSplit.length-1; i++) {
-			sql += "and spec_detail like ?";
+			sql += " and spec_detail like ?";
 		}
 		
 		try {
