@@ -15,7 +15,7 @@
   font:15px/1.6 "Pretendard","Noto Sans KR","Malgun Gothic",sans-serif;
   padding:28px 20px 40px;
 }
-.em-page a{color:inherit;text-decoration:none}
+.em-page a{color:inherit;text-decoration:none}   
 
 /* 본문(왼쪽) + 장바구니(오른쪽) */
 .em-wrap{
@@ -42,47 +42,81 @@
 }
 .em-search button:hover{background:var(--point)}
 
-/* ---------- 카테고리 (마우스 올리면 옆으로 펼침) ---------- */
-.em-cat{position:relative;display:flex;min-height:200px;overflow:hidden}
-.em-cat-list{
-  list-style:none;margin:0;padding:10px;width:200px;flex:none;
-  background:var(--dark);border-radius:13px 0 0 13px;
+/* ---------- 카테고리 (마우스 올리면 옆으로 펼침) ----------
+   두 가지 이름 모두 동작 (둘 중 편한 쪽 사용)
+   ① em- 이름                      ② cat- 이름
+   <section class="em-card em-cat">  <section class="cat-box">
+     <ul class="em-cat-list">          <ul class="cat-list">
+       <li><a>대분류</a>                 <li><a>대분류</a>
+         <div class="em-sub">..</div>      <div class="cat-sub">..</div>  ← 반드시 li 안에
+       </li>                            </li>
+     </ul>                             </ul>
+     <div class="em-cat-guide">..</div> <div class="cat-guide">..</div>
+   </section>                        </section>
+   ※ 왼쪽 너비: 목록의 width 와 판의 left 를 같은 숫자로
+   -------------------------------------------------------------- */
+.em-cat, .cat-box{
+  position:relative;                 /* 펼침 판 위치의 기준 */
+  display:flex;
+  min-height:200px;                  /* 판 높이 = 이 높이 */
+  overflow:hidden;                   /* 둥근 모서리 밖으로 안 넘치게 */
 }
-.em-cat-list > li > a{
+/* cat-box 는 em-card 없이도 카드 모양 + 색 변수 */
+.cat-box{
+  --ink:#111827; --sub:#6b7280; --line:#e5e7eb;
+  --point:#3b82f6; --point-dk:#1d4ed8; --dark:#18191c;
+  background:#fff;border:1px solid var(--line);border-radius:14px;
+   max-width:1000px;      /* ← 최대 너비 */
+  margin:0 auto 24px;    /* ← 가운데 정렬 + 아래 여백 */
+}
+
+/* 왼쪽 검정 목록 */
+.em-cat-list, .cat-list{
+  list-style:none;margin:0;padding:10px;
+  width:200px;flex:none;             /* ← 왼쪽 너비 */
+  background:var(--dark);
+}
+.em-cat-list > li > a, .cat-list > li > a{
   display:flex;justify-content:space-between;align-items:center;
   padding:14px 16px;border-radius:10px;
-  color:#e5e7eb;font-weight:700;font-size:16px;
+  color:#e5e7eb;font-weight:700;font-size:16px;text-decoration:none;
   transition:background .15s,color .15s;
 }
-.em-cat-list > li > a::after{content:"›";font-size:20px;color:#6b7280;transition:transform .15s,color .15s}
-.em-cat-list > li:hover > a{background:#2b2e34;color:#fff}
-.em-cat-list > li:hover > a::after{color:var(--point);transform:translateX(3px)}
+.em-cat-list > li > a::after, .cat-list > li > a::after{
+  content:"›";font-size:20px;color:#6b7280;transition:transform .15s,color .15s;
+}
+.em-cat-list > li:hover > a, .cat-list > li:hover > a{background:#2b2e34;color:#fff}
+.em-cat-list > li:hover > a::after, .cat-list > li:hover > a::after{color:var(--point);transform:translateX(3px)}
 
-/* 펼쳐지는 판 : 목록 오른쪽 전체를 덮음 */
-.em-sub{
-  position:absolute;top:0;bottom:0;left:200px;right:0;
+/* 오른쪽에 펼쳐지는 판 */
+.em-sub, .cat-sub{
+  position:absolute;top:0;bottom:0;right:0;
+  left:200px;                        /* ← 왼쪽 너비와 같게 */
   padding:22px 24px;background:#fff;
+  overflow-y:auto;                   /* 내용이 길면 판 안에서 스크롤 */
   opacity:0;visibility:hidden;transform:translateX(-12px);
   transition:opacity .2s,transform .2s,visibility .2s;
 }
-.em-cat-list > li:hover .em-sub{opacity:1;visibility:visible;transform:none}
-.em-sub h3{margin:0 0 14px;font-size:17px;font-weight:900}
-.em-sub h3 small{font-size:13px;font-weight:500;color:var(--sub);margin-left:6px}
+.em-cat-list > li:hover .em-sub, .cat-list > li:hover .cat-sub{opacity:1;visibility:visible;transform:none}
+
+/* 마우스 안 올렸을 때 안내 칸 */
+.em-cat-guide, .cat-guide{
+  flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;
+  color:var(--sub);font-size:14px;text-align:center;padding:20px;
+}
+.em-cat-guide b, .cat-guide b{display:block;color:var(--ink);font-size:17px;margin-bottom:4px}
+
+/* [내용] 판 안에 쓰는 스타일 (안 쓰면 지워도 됨) */
+.em-sub h3, .cat-sub h3{margin:0 0 14px;font-size:17px;font-weight:900}
+.em-sub h3 small, .cat-sub h3 small{font-size:13px;font-weight:500;color:var(--sub);margin-left:6px}
 .em-sub-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:8px}
 .em-sub-grid a{
   display:block;padding:10px 12px;border:1px solid var(--line);border-radius:10px;
-  font-size:14px;font-weight:700;text-align:center;
+  font-size:14px;font-weight:700;text-align:center;text-decoration:none;color:inherit;
   transition:border-color .15s,color .15s,background .15s;
 }
 .em-sub-grid a:hover{border-color:var(--point);color:var(--point-dk);background:#eff6ff}
 .em-sub-empty{color:var(--sub);font-size:14px}
-
-/* 아무것도 안 올렸을 때 보이는 안내 */
-.em-cat-guide{
-  flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;
-  color:var(--sub);font-size:14px;text-align:center;padding:20px;
-}
-.em-cat-guide b{display:block;color:var(--ink);font-size:17px;margin-bottom:4px}
 
 /* ---------- 뉴스 배너 (API 들어갈 자리) ---------- */
 .em-news{
@@ -240,16 +274,16 @@
 }
 @media (max-width:600px){
   .em-page{padding:18px 12px 30px}
-  .em-cat{flex-direction:column}
-  .em-cat-list{width:auto;border-radius:13px 13px 0 0;display:flex;overflow-x:auto}
-  .em-cat-list > li > a{white-space:nowrap}
-  .em-cat-list > li > a::after{display:none}
-  .em-sub{position:static;display:none;opacity:1;visibility:visible;transform:none}
-  .em-cat-list > li:hover .em-sub{display:block}
-  .em-cat-guide{display:none}
+  .em-cat, .cat-box{flex-direction:column}
+  .em-cat-list, .cat-list{width:auto;display:flex;overflow-x:auto}
+  .em-cat-list > li > a, .cat-list > li > a{white-space:nowrap}
+  .em-cat-list > li > a::after, .cat-list > li > a::after{display:none}
+  .em-sub, .cat-sub{position:static;display:none;opacity:1;visibility:visible;transform:none}
+  .em-cat-list > li:hover .em-sub, .cat-list > li:hover .cat-sub{display:block}
+  .em-cat-guide, .cat-guide{display:none}
   .em-frow{grid-template-columns:1fr;gap:6px}
   .em-fname{padding-top:0}
 }
 @media (prefers-reduced-motion:reduce){
-  .em-sub,.em-prod,.em-cat-list > li > a::after{transition:none}
+  .em-sub,.cat-sub,.em-prod,.em-cat-list > li > a::after,.cat-list > li > a::after{transition:none}
 }

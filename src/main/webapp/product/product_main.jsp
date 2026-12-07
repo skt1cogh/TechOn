@@ -3,7 +3,29 @@
 <%@page import="product.ProductDao"%>
 <%@ page language="java" contentType="text/html; charset=UTF-8"
     pageEncoding="UTF-8"%>
-<link rel="stylesheet" href="<%=request.getContextPath()%>/css/main.css">
+<link rel="stylesheet" href="<%=request.getContextPath()%>/css/main.css?v=3">
+
+<script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+<script type="text/javascript">
+	$(document).ready(function(){
+		
+		$(".cate_btn").click(function(){
+			
+			
+			$.ajax({
+				url : "mainFilterPro.jsp",
+				data : {middle : $(this).val()},
+				success : function(result){
+					$("#mainFilter").html(result);
+					$("#mainFilter").show();
+				},
+				
+			});
+		});     
+	}); // document ready
+	
+
+</script>
 
     <%@ include file="/common/header.jsp" %>
     
@@ -15,6 +37,69 @@
 			<button type="submit" value="검색">검색</button>    
 		</form>
 	</div>
+	
+	
+	<section class="cat-box">
+
+	<ul class="cat-list">
+
+		<!-- 대분류 1개 = li 1개 (필요한 만큼 복사) -->
+		<li>
+			<a href="#">CPU</a>          <!-- 왼쪽 검정 칸에 보이는 글자 -->
+			<div class="cat-sub">               <!-- 마우스 올리면 오른쪽에 펼쳐지는 판 -->
+					<h3>PC부품<small>10개 분류</small></h3>      <!-- 제목 + 회색 작은 글씨 -->
+
+			<div class="em-sub-grid">                    <!-- 버튼 격자 -->
+				<button value="cpu" class="cate_btn">CPU</button>
+				<button value="mainboard" class="cate_btn">메인보드</button>
+				<button value="ram" class="cate_btn">메모리</button>
+				<button value="ssd" class="cate_btn">SSD</button>
+				<button value="hdd" class="cate_btn">HDD</button>
+				<button value="vga" class="cate_btn">그래픽카드</button>
+				<button value="power" class="cate_btn">파워</button>
+				<button value="monitor" class="cate_btn">모니터</button>
+				<button value="keyboard" class="cate_btn">키보드</button> 
+				<button value="mouse" class="cate_btn">마우스</button>
+				
+			</div>
+			
+			</div>
+		</li>
+
+		<li>
+			<a href="#">가전제품</a>
+			<div class="cat-sub">
+				<h3>가전제품<small>10개 분류</small></h3>
+				
+				<div class="em-sub-grid">                    <!-- 버튼 격자 -->
+				<button value="cpu" class="cate_btn">청소기</button>
+				
+				
+			</div>
+			</div>
+		</li>
+		
+		<li>
+			<a href="#">모바일</a>
+			<div class="cat-sub">
+				<!-- 여기 채우기 -->
+			</div>
+		</li>
+
+	</ul>
+	
+
+
+	<!-- 아무 메뉴에도 마우스를 안 올렸을 때 보이는 칸 -->
+	<div class="cat-guide">
+		<!-- 여기 채우기: 안내 문구 -->
+	</div>
+
+</section>
+
+<div id="mainFilter" class="em-card em-filter"></div>
+
+
 
 	<!-- 나머지 내용 -->
 </div>
