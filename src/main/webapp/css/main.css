@@ -1,0 +1,349 @@
+@charset "UTF-8";
+/* ==========================================================
+   견적 메인(product_main.jsp) 전용 CSS
+   위치: webapp/css/main.css
+   색: 헤더 검정 + 포인트 파랑 #3b82f6 (헤더 active 색과 통일)
+   class 이름은 모두 em- 으로 시작 (다른 CSS와 안 겹치게)
+   ========================================================== */
+@import url("https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap");
+
+.em-page{
+  --ink:#111827; --sub:#6b7280; --line:#e5e7eb; --soft:#f3f4f6;
+  --bg:#f5f6f8; --point:#3b82f6; --point-dk:#1d4ed8; --dark:#18191c;
+  background:var(--bg);
+  color:var(--ink);
+  font:15px/1.6 "Pretendard","Noto Sans KR","Malgun Gothic",sans-serif;
+  padding:28px 20px 40px;
+}
+.em-page a{color:inherit;text-decoration:none}   
+
+/* 본문(왼쪽) + 장바구니(오른쪽) */
+.em-wrap{
+  max-width:1200px; margin:0 auto;
+  display:grid; grid-template-columns:minmax(0,1fr) 280px; gap:24px;
+  align-items:start;
+}
+.em-main{display:flex;flex-direction:column;gap:24px;min-width:0}
+.em-card{background:#fff;border:1px solid var(--line);border-radius:14px}
+.em-title{font-size:20px;font-weight:900;letter-spacing:-.02em;margin:0 0 14px}
+
+/* ---------- 검색창 ---------- */
+.em-search{max-width:1200px;margin:0 auto 24px;display:flex;justify-content:center}
+.em-search form{
+  display:flex;width:min(640px,100%);
+  background:#fff;border:2px solid var(--dark);border-radius:999px;overflow:hidden;
+}
+.em-search input{
+  flex:1;border:0;outline:0;font:inherit;font-size:16px;padding:12px 22px;min-width:0;background:transparent;
+}
+.em-search button{
+  border:0;background:var(--dark);color:#fff;font:inherit;font-weight:700;
+  padding:0 26px;cursor:pointer;transition:background .15s;
+}
+.em-search button:hover{background:var(--point)}
+
+/* ---------- 카테고리 (마우스 올리면 옆으로 펼침) ----------
+   두 가지 이름 모두 동작 (둘 중 편한 쪽 사용)
+   ① em- 이름                      ② cat- 이름
+   <section class="em-card em-cat">  <section class="cat-box">
+     <ul class="em-cat-list">          <ul class="cat-list">
+       <li><a>대분류</a>                 <li><a>대분류</a>
+         <div class="em-sub">..</div>      <div class="cat-sub">..</div>  ← 반드시 li 안에
+       </li>                            </li>
+     </ul>                             </ul>
+     <div class="em-cat-guide">..</div> <div class="cat-guide">..</div>
+   </section>                        </section>
+   ※ 왼쪽 너비: 목록의 width 와 판의 left 를 같은 숫자로
+   -------------------------------------------------------------- */
+.em-cat, .cat-box{
+  position:relative;                 /* 펼침 판 위치의 기준 */
+  display:flex;
+  min-height:200px;                  /* 판 높이 = 이 높이 */
+  overflow:hidden;                   /* 둥근 모서리 밖으로 안 넘치게 */
+}
+/* cat-box 는 em-card 없이도 카드 모양 + 색 변수 */
+.cat-box{
+  --ink:#111827; --sub:#6b7280; --line:#e5e7eb;
+  --point:#3b82f6; --point-dk:#1d4ed8; --dark:#18191c;
+  background:#fff;border:1px solid var(--line);border-radius:14px;
+   max-width:1000px;      /* ← 최대 너비 */
+  margin:0 auto 24px;    /* ← 가운데 정렬 + 아래 여백 */
+}
+
+/* 왼쪽 검정 목록 */
+.em-cat-list, .cat-list{
+  list-style:none;margin:0;padding:10px;
+  width:200px;flex:none;             /* ← 왼쪽 너비 */
+  background:var(--dark);
+}
+.em-cat-list > li > a, .cat-list > li > a{
+  display:flex;justify-content:space-between;align-items:center;
+  padding:14px 16px;border-radius:10px;
+  color:#e5e7eb;font-weight:700;font-size:16px;text-decoration:none;
+  transition:background .15s,color .15s;
+}
+.em-cat-list > li > a::after, .cat-list > li > a::after{
+  content:"›";font-size:20px;color:#6b7280;transition:transform .15s,color .15s;
+}
+.em-cat-list > li:hover > a, .cat-list > li:hover > a{background:#2b2e34;color:#fff}
+.em-cat-list > li:hover > a::after, .cat-list > li:hover > a::after{color:var(--point);transform:translateX(3px)}
+
+/* 오른쪽에 펼쳐지는 판 */
+.em-sub, .cat-sub{
+  position:absolute;top:0;bottom:0;right:0;
+  left:200px;                        /* ← 왼쪽 너비와 같게 */
+  padding:22px 24px;background:#fff;
+  overflow-y:auto;                   /* 내용이 길면 판 안에서 스크롤 */
+  opacity:0;visibility:hidden;transform:translateX(-12px);
+  transition:opacity .2s,transform .2s,visibility .2s;
+}
+.em-cat-list > li:hover .em-sub, .cat-list > li:hover .cat-sub{opacity:1;visibility:visible;transform:none}
+
+/* 마우스 안 올렸을 때 안내 칸 */
+.em-cat-guide, .cat-guide{
+  flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;
+  color:var(--sub);font-size:14px;text-align:center;padding:20px;
+}
+.em-cat-guide b, .cat-guide b{display:block;color:var(--ink);font-size:17px;margin-bottom:4px}
+
+/* [내용] 판 안에 쓰는 스타일 (안 쓰면 지워도 됨) */
+.em-sub h3, .cat-sub h3{margin:0 0 14px;font-size:17px;font-weight:900}
+.em-sub h3 small, .cat-sub h3 small{font-size:13px;font-weight:500;color:var(--sub);margin-left:6px}
+.em-sub-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:8px}
+.em-sub-grid a{
+  display:block;padding:10px 12px;border:1px solid var(--line);border-radius:10px;
+  font-size:14px;font-weight:700;text-align:center;text-decoration:none;color:inherit;
+  transition:border-color .15s,color .15s,background .15s;
+}
+.em-sub-grid a:hover{border-color:var(--point);color:var(--point-dk);background:#eff6ff}
+.em-sub-empty{color:var(--sub);font-size:14px}
+
+/* ---------- 뉴스 배너 (API 들어갈 자리) ---------- */
+.em-news{
+  border-radius:14px;padding:26px 28px;min-height:200px;color:#fff;
+  background:linear-gradient(120deg,#0f172a 0%,#1e293b 55%,#1d4ed8 140%);
+  display:flex;flex-direction:column;gap:12px;
+}
+.em-news-head{display:flex;justify-content:space-between;align-items:baseline}
+.em-news-head h2{margin:0;font-size:20px;font-weight:900}
+.em-news-head span{font-size:13px;color:#94a3b8}
+.em-news-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
+.em-news-list li a{
+  display:flex;gap:12px;align-items:baseline;padding:10px 0;
+  border-bottom:1px solid rgb(255 255 255/.1);color:#e2e8f0;
+}
+.em-news-list li:last-child a{border-bottom:0}
+.em-news-list li a:hover{color:#fff}
+.em-news-list .tag{
+  flex:none;font-size:12px;font-weight:700;color:#93c5fd;
+  border:1px solid rgb(147 197 253/.4);border-radius:4px;padding:0 6px;
+}
+.em-news-list .date{margin-left:auto;flex:none;font-size:12px;color:#64748b}
+
+/* ---------- 이벤트 배너 ---------- */
+.em-event{
+  display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;
+  border-radius:14px;padding:24px 28px;color:#fff;
+  background:linear-gradient(90deg,#2563eb,#06b6d4);
+}
+.em-event b{display:block;font-size:22px;font-weight:900;letter-spacing:-.02em}
+.em-event p{margin:2px 0 0;opacity:.9;font-size:14px}
+.em-event a{
+  background:#fff;color:#1d4ed8;font-weight:900;font-size:14px;
+  padding:10px 20px;border-radius:999px;white-space:nowrap;
+}
+
+/* ---------- 가격대별 추천 PC ---------- */
+.em-rec{padding:24px}
+.em-rec-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+.em-rec-head .em-title{margin:0}
+.em-tabs{display:flex;gap:6px;flex-wrap:wrap}
+.em-tabs a{
+  font-size:13px;font-weight:700;padding:7px 14px;border-radius:999px;
+  border:1px solid var(--line);color:var(--sub);transition:all .15s;
+}
+.em-tabs a:hover,.em-tabs a.on{background:var(--dark);border-color:var(--dark);color:#fff}
+
+.em-prod-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:16px}
+.em-prod{
+  border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#fff;
+  display:flex;flex-direction:column;transition:transform .15s,box-shadow .15s;
+}
+.em-prod:hover{transform:translateY(-3px);box-shadow:0 10px 24px rgb(0 0 0/.08)}
+.em-prod-img{
+  height:160px;background:var(--soft);display:grid;place-items:center;
+  color:#9ca3af;font-size:13px;position:relative;
+}
+.em-prod-img img{width:100%;height:100%;object-fit:cover}
+.em-prod-img .badge{
+  position:absolute;top:10px;left:10px;background:var(--point);color:#fff;
+  font-size:12px;font-weight:700;padding:2px 8px;border-radius:4px;
+}
+.em-prod-body{padding:14px 16px;display:flex;flex-direction:column;gap:4px;flex:1}
+.em-prod-body .name{font-weight:700;font-size:15px;line-height:1.4}
+.em-prod-body .spec{font-size:12px;color:var(--sub);line-height:1.5}
+.em-prod-body .price{margin-top:auto;padding-top:8px;font-size:18px;font-weight:900}
+.em-prod-body .price small{font-size:13px;font-weight:500}
+.em-prod-btn{
+  margin:0 16px 16px;padding:9px 0;text-align:center;border-radius:8px;
+  border:1px solid var(--dark);font-size:14px;font-weight:700;transition:all .15s;
+}
+.em-prod-btn:hover{background:var(--dark);color:#fff}
+
+/* ---------- 장바구니 (오른쪽 고정) ---------- */
+.em-cart{position:sticky;top:66px;padding:20px;display:flex;flex-direction:column;gap:14px}
+.em-cart .em-title{margin:0;display:flex;justify-content:space-between;align-items:center}
+.em-cart .em-title span{
+  background:var(--point);color:#fff;font-size:12px;border-radius:999px;padding:1px 9px;
+}
+.em-cart-list{list-style:none;margin:0;padding:0;max-height:360px;overflow-y:auto}
+.em-cart-list li{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--line);font-size:14px}
+.em-cart-list li .n{color:var(--sub);font-size:12px}
+.em-cart-list li .p{font-weight:700;white-space:nowrap}
+.em-cart-empty{
+  text-align:center;color:var(--sub);font-size:14px;padding:30px 10px;
+  border:1px dashed var(--line);border-radius:10px;
+}
+.em-cart-total{display:flex;justify-content:space-between;align-items:baseline;font-weight:700}
+.em-cart-total b{font-size:20px;font-weight:900}
+.em-cart-btn{
+  display:block;text-align:center;padding:12px 0;border-radius:10px;font-weight:900;
+  color:#fff !important;background:linear-gradient(90deg,#3b82f6,#2563eb);
+  box-shadow:0 4px 12px rgb(37 99 235/.25);
+}
+.em-cart-btn.ghost{background:#fff;color:var(--ink) !important;border:1px solid var(--line);box-shadow:none}
+
+/* ---------- 중분류 클릭 → 아래로 펼쳐지는 세부 조건 ---------- */
+.em-sub-grid a.on{border-color:var(--point);background:var(--point);color:#fff}
+
+.em-filter{padding:22px 24px;display:none}
+.em-filter-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+.em-filter-head .em-title{margin:0}
+.em-filter-close{
+  border:0;background:none;font:inherit;font-size:14px;color:var(--sub);cursor:pointer;padding:6px 8px;
+}
+.em-filter-close:hover{color:var(--ink)}
+
+/* 한 줄 = 소분류 이름 + 세부 항목들 */
+.em-frow{display:grid;grid-template-columns:110px minmax(0,1fr);gap:12px;padding:12px 0;border-top:1px solid var(--line)}
+.em-frow:first-child{border-top:0}
+.em-fname{font-weight:700;font-size:14px;padding-top:6px}
+.em-fvals{display:flex;flex-wrap:wrap;gap:6px}
+
+/* 체크박스를 알약 버튼처럼 */
+.em-fchk{position:relative;cursor:pointer}
+.em-fchk input{position:absolute;opacity:0;pointer-events:none}
+.em-fchk span{
+  display:inline-block;padding:6px 12px;border:1px solid var(--line);border-radius:999px;
+  font-size:13px;white-space:nowrap;transition:all .15s;background:#fff;
+}
+.em-fchk:hover span{border-color:var(--point)}
+.em-fchk input:checked + span{background:#eff6ff;border-color:var(--point);color:var(--point-dk);font-weight:700}
+.em-fchk input:focus-visible + span{outline:2px solid var(--point);outline-offset:2px}
+
+/* 아래: 고른 조건 + 버튼 */
+.em-filter-foot{
+  display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;
+  margin-top:10px;padding-top:14px;border-top:2px solid var(--ink);
+}
+.em-picked{display:flex;flex-wrap:wrap;gap:6px;font-size:13px;color:var(--sub);min-width:0;flex:1}
+.em-picked span{background:var(--soft);border-radius:6px;padding:3px 8px;color:var(--ink)}
+.em-picked span b{color:var(--point-dk)}
+.em-btn{
+  font:inherit;font-size:14px;font-weight:700;padding:10px 18px;border-radius:8px;cursor:pointer;
+  border:0;background:var(--dark);color:#fff;transition:background .15s;
+}
+.em-btn:hover{background:var(--point)}
+.em-btn.ghost{background:#fff;color:var(--ink);border:1px solid var(--line);margin-right:6px}
+.em-btn.ghost:hover{border-color:var(--ink);background:#fff}
+
+/* ---------- 조회 결과 ---------- */
+.em-result{padding:22px 24px;display:none}
+.em-result-count{font-size:14px;color:var(--sub);margin:-6px 0 14px}
+.em-result-count b{color:var(--point-dk)}
+.em-prod-body .tags{display:flex;flex-wrap:wrap;gap:4px;margin-top:2px}
+.em-prod-body .tags span{font-size:11px;background:var(--soft);border-radius:4px;padding:1px 6px;color:var(--sub)}
+
+/* 제목 옆 개수 */
+.em-count{font-size:14px;font-weight:500;color:var(--sub);margin-left:4px}
+
+/* ---------- 화면이 좁을 때 ---------- */
+@media (max-width:960px){
+  .em-wrap{grid-template-columns:1fr}
+  .em-cart{position:static}
+}
+@media (max-width:600px){
+  .em-page{padding:18px 12px 30px}
+  .em-cat, .cat-box{flex-direction:column}
+  .em-cat-list, .cat-list{width:auto;display:flex;overflow-x:auto}
+  .em-cat-list > li > a, .cat-list > li > a{white-space:nowrap}
+  .em-cat-list > li > a::after, .cat-list > li > a::after{display:none}
+  .em-sub, .cat-sub{position:static;display:none;opacity:1;visibility:visible;transform:none}
+  .em-cat-list > li:hover .em-sub, .cat-list > li:hover .cat-sub{display:block}
+  .em-cat-guide, .cat-guide{display:none}
+  .em-frow{grid-template-columns:1fr;gap:6px}
+  .em-fname{padding-top:0}
+}
+@media (prefers-reduced-motion:reduce){
+  .em-sub,.cat-sub,.em-prod,.em-cat-list > li > a::after,.cat-list > li > a::after{transition:none}
+}
+
+/* ---------- 카테고리 버튼을 <button>으로 쓸 때 (a 와 같은 모양) ---------- */
+.em-sub-grid button{
+  font:inherit;font-size:14px;font-weight:700;color:inherit;
+  padding:10px 12px;border:1px solid var(--line);border-radius:10px;
+  background:#fff;cursor:pointer;
+  transition:border-color .15s,color .15s,background .15s;
+}
+.em-sub-grid button:hover{border-color:var(--point);color:var(--point-dk);background:#eff6ff}
+.em-sub-grid button.on{border-color:var(--point);background:var(--point);color:#fff}
+
+/* ---------- 세부조건 표 (mainFilterPro.jsp 결과) ----------
+   <table class="spec-tbl">
+     <caption>cpu 세부조건</caption>
+     <tr>
+       <td>소켓</td>                                  ← 첫 칸 = 소분류 이름
+       <td><label class="em-fchk">
+             <input type="checkbox" data-spec="소켓" value="TR4">
+             <span>TR4</span>                          ← 알약 모양은 span (.em-fchk)
+           </label></td>
+       ...
+     </tr>
+   </table>
+   -------------------------------------------------------------- */
+.spec-tbl{display:block;width:100%;border-collapse:collapse}
+.spec-tbl tbody{display:block}
+
+/* 제목 "cpu 세부조건" */
+.spec-tbl caption{
+  display:block;text-align:left;
+  font-size:20px;font-weight:900;margin-bottom:8px;
+}
+
+/* 한 줄 = 왼쪽 이름 + 오른쪽 알약들 (넘치면 자동 줄바꿈) */
+.spec-tbl tr{
+  position:relative;
+  display:flex;flex-wrap:wrap;gap:6px;
+  padding:12px 0 12px 122px;           /* 왼쪽 122px = 이름 자리 */
+  border-top:1px solid var(--line, #e5e7eb);
+}
+.spec-tbl tr:first-of-type{border-top:0}
+.spec-tbl tr:has(> td:only-child:empty){display:none}   /* 빈 줄 숨기기 */
+
+/* 칸 자체는 투명 (알약 모양은 안의 span 이 담당) */
+.spec-tbl td{display:block;padding:0;border:0;background:none}
+.spec-tbl td:empty{display:none}
+
+/* 첫 번째 칸 = 소분류 이름 (왼쪽에 고정) */
+.spec-tbl td:first-child{
+  position:absolute;left:0;top:18px;
+  width:110px;
+  font-size:14px;font-weight:700;
+}
+
+/* 세부조건 결과 칸 너비 (카테고리 칸과 맞춤) */
+#mainFilter{
+  max-width:1000px;     /* ← 너비 조절은 이 숫자 (.cat-box 와 같게) */
+  margin:0 auto 24px;   /* 가운데 정렬 + 아래 여백 */
+  box-sizing:border-box;
+}
