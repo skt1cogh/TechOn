@@ -49,7 +49,7 @@ public class ProductDao {
 	public int insertProduct(ProductBean pb) {
 		
 		String sql = "insert into product(prod_num, category_code, prod_name, company, price,"
-				+ "stock, spec_detail, prod_img) values(seq_product.nextval, ?, ?, ?, ?, ?, ?, ?)";
+				+ "stock, spec_detail, prod_img, prod_stat, prod_date) values(seq_product.nextval, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
 		
 		try {
 			pstmt = conn.prepareStatement(sql);
@@ -61,6 +61,8 @@ public class ProductDao {
 			pstmt.setInt(5, pb.getStock());
 			pstmt.setString(6, pb.getSpec_detail());
 			pstmt.setString(7, pb.getProd_img());
+			pstmt.setString(8, pb.getProd_stat());
+			pstmt.setString(9, pb.getProd_date());
 			
 			cnt = pstmt.executeUpdate();
 			
@@ -100,6 +102,8 @@ public class ProductDao {
 				pb.setStock(rs.getInt("stock")); 
 				pb.setSpec_detail(rs.getString("spec_detail")); 
 				pb.setProd_img(rs.getString("prod_img")); 
+				pb.setProd_stat(rs.getString("prod_stat")); 
+				pb.setProd_date(rs.getString("prod_date")); 
 				
 				plist.add(pb);
 			
@@ -146,6 +150,8 @@ public class ProductDao {
 				pb.setStock(rs.getInt("stock")); 
 				pb.setSpec_detail(rs.getString("spec_detail")); 
 				pb.setProd_img(rs.getString("prod_img")); 
+				pb.setProd_stat(rs.getString("prod_stat")); 
+				pb.setProd_date(rs.getString("prod_date")); 
 			}
 		} catch (SQLException e) {
 			e.printStackTrace();

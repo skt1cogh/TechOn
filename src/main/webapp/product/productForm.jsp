@@ -110,6 +110,19 @@
 	
 	function clickSubmit(){
 		
+		if($("select[name=prod_stat]").val() == ""){
+			alert("상품상태를 선택하세요");
+			$("select[name=prod_stat]").focus();
+			return false;
+		}
+		
+		if($.trim($("input[name=prod_date]").val()) == ""){
+			alert("상품등록일을 입력하세요");
+			$("input[name=prod_date]").focus();
+			return false;
+		}
+		
+		
 		if($.trim($("input[name=prod_name]").val()) == ""){
 			alert("제품/모델명을 입력하세요");
 			$("input[name=prod_name]").focus();
@@ -149,6 +162,11 @@
 			return false;
 		}
 		
+		
+
+		
+		
+		
 
 			
 	}; // 유효성 검사
@@ -161,6 +179,21 @@
 <table border="1" align="center">
 	<caption>상품등록</caption>
 
+	<tr>
+		<td>상품상태</td>
+		<td>
+			<select name="prod_stat">
+				<option value="">선택하세요</option>
+				<option value="입고대기">입고대기</option>
+				<option value="판매중">판매중</option>
+				<option value="품절">품절</option>
+			</select>
+		</td>
+	</tr>
+	<tr>
+		<td>상품등록일</td>
+		<td><input type="date" name="prod_date"></td> 
+	</tr>
 	<tr>
 		<td>제품명/모델명</td>
 		<td><input type="text" name="prod_name"></td>
