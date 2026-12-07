@@ -82,7 +82,7 @@
 				<div class="service-name">수리</div>
 				<p class="service-desc">고장 난 PC·노트북·가전을 접수하고<br>진단과 수리 진행 상황을 확인해요</p>
 				<a href="<%=request.getContextPath() %>/repair/repair_main.jsp" class="btn-primary service-btn">수리 신청하러 가기 →</a>
-			</div>
+			</div> 
 		</div>
 
 		<!-- 03 대여 -->
