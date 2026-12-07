@@ -17,7 +17,7 @@
 			<% for(int j=0; j<value.length; j++){ %>
 		<td>
 		<label class="em-fchk">
-			<input type="checkbox" name="<%=spec[i]%>" value="<%=value[j]%>">
+			<input type="checkbox" name="<%=spec[i]%>" value="<%=value[j]%>" class="value_checkbox">
 			<span><%=value[j]%></span>
 		</label>
 		</td>

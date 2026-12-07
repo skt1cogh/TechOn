@@ -7,28 +7,53 @@
 
 <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
 <script type="text/javascript">
-	$(document).ready(function(){
-		
-		$(".cate_btn").click(function(){
-			
-			
-			$.ajax({
-				url : "mainFilterPro.jsp",
-				data : {middle : $(this).val()},
-				success : function(result){
-					$("#mainFilter").html(result);
-					$("#mainFilter").show();
-				},
-				
-			});
-		}); // cate_btn 필터기능
-		
-		$("add_pro_btn").click(function(){
-			
-		}); // add_pro_btn 장바구니 담기
-	}); // document ready 
+$(document).ready(function(){
 	
+	var middle = "";
 
+	$(".cate_btn").click(function(){
+		
+		middle = $(this).val();
+
+
+		$.ajax({
+			url : "mainFilterPro.jsp",
+			data : {middle : $(this).val()},
+			success : function(result){
+				$("#mainFilterBody").html(result);
+				$("#mainFilter").show();
+			},
+
+		});
+	}); // cate_btn 필터기능
+
+
+	$("#filterSearch").click(function(){
+
+		var filterList = "";
+
+		$(".value_checkbox:checked").each(function(){
+			if(filterList != ""){
+				filterList += "|";
+			}
+			filterList += $(this).attr("name") + ":" +  $(this).val();
+		});                                         
+
+		$.ajax({
+			url : "filterSearchPro.jsp",
+			data : {spec : filterList,
+					category : middle},
+			success : function(result){
+				$("#filterResult").html(result);
+				$("#filterResult").show();
+			},
+
+		});
+
+
+	}); // 선택 상품보기(필터기능)            
+
+}); // document ready
 </script>
 
     <%@ include file="/common/header.jsp" %>
@@ -101,10 +126,19 @@
 
 </section>
 
-<div id="mainFilter" class="em-card em-filter"></div>
 
 
+<div id="mainFilter" class="em-card em-filter">
+	<div id="mainFilterBody"></div>
+	<div style="text-align:right; margin-top:14px">
+		<button type="button" class="em-btn" id="filterSearch">필터 검색</button>
+	</div>
+</div>
 
+<div id="filterResult"></div>
+
+
+	
 </div>
 	<!-- 나머지 내용 -->
 <aside class="em-card em-cart">
