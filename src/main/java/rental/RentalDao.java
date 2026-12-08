@@ -297,6 +297,32 @@ public class RentalDao {
 		return lists;
 	}//getRentalList
 
+	public int insertProduct(RentalBean rb) {
+		int cnt = -1;
+		String sql = "insert into rental_product(rental_prod_num, category_code, model_name, day_price) "
+				+ "values(seq_rental_product.nextval,?,?,?)";
+		try {
+			pstmt = conn.prepareStatement(sql);
+			pstmt.setString(1, rb.getCategory_code());
+			pstmt.setString(2, rb.getModel_name());
+			pstmt.setInt(3, rb.getDay_price());
+
+			cnt = pstmt.executeUpdate();
+
+		} catch (SQLException e) {
+			e.printStackTrace();
+		} finally {
+			try {
+				if(pstmt != null)
+					pstmt.close();
+			} catch (SQLException e) {
+				e.printStackTrace();
+			}
+		}
+		return cnt;
+	}//insertProduct(RentalBean)
+	
+	
 	public ArrayList<RentalBean> getAllRental(String status) {
 		ArrayList<RentalBean> lists = new ArrayList<RentalBean>();
 		String sql = listSql;
@@ -436,7 +462,7 @@ public class RentalDao {
 		rb.setRental_method(rs.getString("rental_method"));
 		rb.setRental_status(rs.getString("rental_status"));
 		rb.setStart_date(rs.getString("start_text"));
-		rb.setEnd_date(rs.getString("end_text"));
+		rb.setEnd_date(rs.getString("end_text"));	
 		rb.setReg_date(rs.getString("reg_text"));
 		rb.setModel_name(rs.getString("model_name"));
 		rb.setCategory_code(rs.getString("category_code"));
