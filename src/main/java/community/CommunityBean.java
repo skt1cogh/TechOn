@@ -13,17 +13,8 @@ public class CommunityBean {
     private int view_count;
     private int like_count;
     private Date reg_date;
-    private String image;
+    private String nickname;
 
-    
-    
-    public String getImage() {
-        return image;
-    }
-
-    public void setImage(String image) {
-        this.image = image;
-    }
     public int getBoard_num() {
         return board_num;
     }
@@ -95,4 +86,13 @@ public class CommunityBean {
     public void setReg_date(Date reg_date) {
         this.reg_date = reg_date;
     }
+
+    public String getNickname() {
+        return nickname;
+    }
+
+    public void setNickname(String nickname) {
+        this.nickname = nickname;
+    }
+
 }
