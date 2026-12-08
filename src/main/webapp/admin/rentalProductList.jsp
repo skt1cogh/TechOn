@@ -1,6 +1,4 @@
 <%@page import="java.io.File"%>
-<%@page import="java.text.DecimalFormat"%>
-<%@page import="java.util.ArrayList"%>
 <%@page import="rental.RentalBean"%>
 <%@page import="rental.RentalDao"%>
 <%@ page language="java" contentType="text/html; charset=UTF-8"
@@ -8,6 +6,11 @@
 <%
 	String mem_id = (String)session.getAttribute("mem_id");
 	if(mem_id == null){
+		String returnUrl = "/admin/rentalProductForm.jsp";
+		if(request.getParameter("rental_prod_num") != null){
+			returnUrl += "?rental_prod_num=" + request.getParameter("rental_prod_num");
+		}
+		session.setAttribute("returnUrl", returnUrl);
 %>
 	<script type="text/javascript">
 		alert("로그인 후 이용 가능합니다.");
@@ -27,19 +30,50 @@
 	}
 	RentalDao rdao = RentalDao.getInstance();
 
-	ArrayList<RentalBean> plists = rdao.productAll();
-	DecimalFormat df = new DecimalFormat("###,###");
+	String num = request.getParameter("rental_prod_num");
+	RentalBean pb = null;
+	if(num != null){
+		pb = rdao.selectByProdNum(Integer.parseInt(num));
+	}
+	if(pb == null){
+		pb = new RentalBean();
+		pb.setModel_name("");
+		pb.setCategory_code("NOTEBOOK");
+	}
+	boolean isNew = (pb.getRental_prod_num() == 0);
+
+	String title = "대여 상품 정보 수정";
+	if(isNew){
+		title = "새 대여 상품 등록";
+	}
 
 	String[] category = {"NOTEBOOK", "DESKTOP", "MONITOR", "MOBILE", "APPLIANCE"};
 	String[] categoryName = {"노트북", "데스크톱", "모니터", "모바일", "가전 제품"};
-	String imgDir = config.getServletContext().getRealPath("/images/rental");
+
+	File imgFile = new File(config.getServletContext().getRealPath("/images/rental"), "rental_" + pb.getRental_prod_num() + ".jpg");
 %>
 <!DOCTYPE html>
 <html>
 <head>
 <meta charset="UTF-8">
-<title>TechOn - 대여 상품 관리</title>
+<title>TechOn - <%=title%></title>
 <link rel="stylesheet" href="<%=request.getContextPath()%>/rental/rental.css">
+<script type="text/javascript">
+	function productCheck(){
+		var f = document.productForm;
+		if(f.model_name.value == ""){
+			alert("모델명을 입력하세요.");
+			f.model_name.focus();
+			return false;
+		}
+		if(f.day_price.value == "" || isNaN(f.day_price.value) || f.day_price.value < 1){
+			alert("일일 요금을 숫자로 입력하세요.");
+			f.day_price.focus();
+			return false;
+		}
+		return confirm("상품 정보를 저장하시겠습니까?");
+	}
+</script>
 </head>
 <body>
 	<table class="rental-admin-header" cellspacing="0">
@@ -56,58 +90,52 @@
 			<a class="on" href="rentalProductList.jsp">대여 상품 · 요금 관리</a>
 		</div>
 
-		<h1>대여 상품 관리</h1>
-		<p class="page-desc">대여 상품과 일일 요금을 관리하세요.</p>
+		<div class="rental-card product-form">
+			<h2><%=title%></h2>
 
-		<div class="rental-card">
-			<h2>등록된 대여 상품</h2>
-			<p class="section-desc">총 <%=plists.size()%>개 · 모델명을 누르면 수정할 수 있습니다.</p>
-			<table class="rental-list-table">
-				<tr>
-					<th>번호</th>
-					<th>사진</th>
-					<th>분류</th>
-					<th>모델명</th>
-					<th>일일 요금</th>
-				</tr>
-			<%
-				if(plists.size() == 0){
-					out.println("<tr><td colspan=5>등록된 대여 상품이 없습니다.</td></tr>");
-				}else{
-					for(RentalBean pb : plists){
-						String cname = pb.getCategory_code();
-						for(int i=0; i<category.length; i++){
-							if(category[i].equals(pb.getCategory_code())){
-								cname = categoryName[i];
-							}
-						}
-						File imgFile = new File(imgDir, "rental_" + pb.getRental_prod_num() + ".jpg");
-			%>
-				<tr>
-					<td><%=pb.getRental_prod_num()%></td>
-					<td>
-					<%
-						if(imgFile.exists()){
-					%>
-						<img src="<%=request.getContextPath()%>/images/rental/rental_<%=pb.getRental_prod_num()%>.jpg" width="40" height="40">
-					<%
-						}else{
-							out.print("-");
-						}
-					%>
-					</td>
-					<td><%=cname%></td>
-					<td><a class="model-link" href="rentalProductForm.jsp?rental_prod_num=<%=pb.getRental_prod_num()%>"><%=pb.getModel_name()%></a></td>
-					<td><%=df.format(pb.getDay_price())%>원/일</td>
-				</tr>
-			<%
+			<form name="productForm" method="post" action="rentalProductPro.jsp"
+				enctype="multipart/form-data" onsubmit="return productCheck()">
+				<input type="hidden" name="rental_prod_num" value="<%=pb.getRental_prod_num()%>">
+
+				<label>제품 분류</label>
+				<select name="category_code">
+				<%
+					for(int i=0; i<category.length; i++){
+				%>
+					<option value="<%=category[i]%>" <%if(category[i].equals(pb.getCategory_code())){%> selected <%}%>><%=categoryName[i]%></option>
+				<%
 					}//for
-				}//else
-			%>
-			</table>
-			<div class="button-row">
-				<a class="rental-btn" href="rentalProductForm.jsp">새 상품 등록</a>
-			</div>
+				%>
+				</select>
+
+				<label>제품 모델명</label>
+				<input type="text" name="model_name" maxlength="100" value="<%=pb.getModel_name()%>">
+
+				<label>제품 사진</label>
+				<div class="photo-area">
+				<%
+					if(!isNew && imgFile.exists()){
+				%>
+					<img src="<%=request.getContextPath()%>/images/rental/rental_<%=pb.getRental_prod_num()%>.jpg" style="display:block;">
+				<%
+					}else{
+				%>
+					<p>등록된 사진이 없습니다.</p>
+				<%
+					}
+				%>
+				</div>
+				<input type="file" name="rental_img" accept="image/*">
+				<p class="photo-name">사진을 선택하지 않으면 기존 사진이 그대로 유지됩니다.</p>
+
+				<label>일일 요금 (원)</label>
+				<input type="text" name="day_price" maxlength="10" value="<%if(!isNew){%><%=pb.getDay_price()%><%}%>">
+
+				<div class="button-row">
+					<input type="button" class="btn-outline" value="목록으로" onclick="location.href='rentalProductList.jsp'">
+					<input type="submit" class="rental-btn" value="상품 정보 저장">
+				</div>
+			</form>
 		</div>
 	</div>
 
