@@ -55,14 +55,14 @@
         count = repairDao.countRepair(filterStatuses, searchType, keyword);
         if (count > 0) {
             repairList = repairDao.selectRepairPaging(startRow, endRow, filterStatuses, searchType, keyword);
-        }
+        } 
     } else {
         RentalDao rentalDao = RentalDao.getInstance();
         count = rentalDao.countRental(filterStatuses, searchType, keyword);
         if (count > 0) {
             rentalList = rentalDao.selectRentalPaging(startRow, endRow, filterStatuses, searchType, keyword);
         }
-    }
+    } 
 
     // 4. 페이지 이동 시 검색 조건 유지용 쿼리스트링
     StringBuilder qs = new StringBuilder();
