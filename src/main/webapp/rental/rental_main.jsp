@@ -19,7 +19,7 @@
 	int mem_num = (Integer)session.getAttribute("mem_num");
 
 	RentalDao rdao = RentalDao.getInstance();
-	MemberBean mb = rdao.getMember(mem_num); // 신청자 정보 자동 입력
+	MemberBean mb = rdao.getMember(mem_num);
 	ArrayList<RentalBean> plists = rdao.productAll();
 
 	String[] category = {"NOTEBOOK", "DESKTOP", "MONITOR", "MOBILE", "APPLIANCE"};
@@ -64,9 +64,9 @@
 	s_selImage[<%=i%>][<%=k%>] = '<%=image%>';
 <%
 				k++;
-			}//if
-		}//for
-	}//for
+			}
+		}
+	}
 %>
 
 	function init(fm){
@@ -76,7 +76,7 @@
 		for(i=0; i<f_sel.length; i++){
 			fm.category.options[i+1] = new Option(f_sel[i]);
 		}
-	}//init
+	}
 
 	function firstChange(fm){
 		fIndex = fm.category.selectedIndex;
@@ -90,9 +90,9 @@
 			return;
 		}
 		for(i=0; i<s_selText[fIndex-1].length; i++){
-			fm.rental_prod_num.options[i+1] = new Option(s_selText[fIndex-1][i], s_selNum[fIndex-1][i]); // t,v
+			fm.rental_prod_num.options[i+1] = new Option(s_selText[fIndex-1][i], s_selNum[fIndex-1][i]);
 		}
-	}//firstChange
+	}
 
 	function secondChange(fm){
 		fIndex = fm.category.selectedIndex;
@@ -116,7 +116,7 @@
 		str += "<div class='rate-guide'>일일 대여료 "
 				+ s_selPrice[fIndex - 1][sIndex - 1] + "원</div>";
 		area.innerHTML = str;
-	}//secondChange
+	}
 
 	function rentalCheck() {
 		var f = document.rentalForm;

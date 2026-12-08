@@ -93,8 +93,8 @@
 				</td>
 			</tr>
 		<%
-				}//for
-			}//else
+				}
+			}
 		%>
 		</table>
 	</div>
