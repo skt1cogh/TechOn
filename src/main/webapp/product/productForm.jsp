@@ -3,7 +3,9 @@
 <link rel="stylesheet" href="<%=request.getContextPath()%>/css/form.css">
 <%
 	request.setCharacterEncoding("UTF-8");
+	String[] top = SpecConfig.getTop();
   String[] m = SpecConfig.getMiddle("PC부품");    // {"cpu", "mainboard", ...}
+  String[] app = SpecConfig.getMiddle("가전제품"); // {"청소기", "냉장고"}
 %>
 <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
 <script type="text/javascript">
@@ -14,7 +16,24 @@
 		$("#spec").hide();
 		$("#detail").hide();
 		
-		$("input[name=middle]").on("change", function(){
+		$("input[name=top]").on("change", function(){
+			$("#middle").html("");  
+			$("#spec").html("");
+			$("#detail").html("");  
+			
+			
+			$.ajax({
+				url : "productFormSpec.jsp",
+				data : {top : $(this).val()},
+				success : function(result){
+					$("#middle").html(result);
+					$("#middle").show();
+				},
+				
+			});
+			
+		}); // top
+		$(document).on("change", "input[name=middle]", function(){
 			$("#spec").html("");
 			$("#detail").html("");  
 			
@@ -110,6 +129,19 @@
 	
 	function clickSubmit(){
 		
+		if($("select[name=prod_stat]").val() == ""){
+			alert("상품상태를 선택하세요");
+			$("select[name=prod_stat]").focus();
+			return false;
+		}
+		
+		if($.trim($("input[name=prod_date]").val()) == ""){
+			alert("상품등록일을 입력하세요");
+			$("input[name=prod_date]").focus();
+			return false;
+		}
+		
+		
 		if($.trim($("input[name=prod_name]").val()) == ""){
 			alert("제품/모델명을 입력하세요");
 			$("input[name=prod_name]").focus();
@@ -149,6 +181,11 @@
 			return false;
 		}
 		
+		
+
+		
+		
+		
 
 			
 	}; // 유효성 검사
@@ -161,6 +198,21 @@
 <table border="1" align="center">
 	<caption>상품등록</caption>
 
+	<tr>
+		<td>상품상태</td>
+		<td>
+			<select name="prod_stat">
+				<option value="">선택하세요</option>
+				<option value="입고대기">입고대기</option>
+				<option value="판매중">판매중</option>
+				<option value="품절">품절</option>
+			</select>
+		</td>
+	</tr>
+	<tr>
+		<td>상품등록일</td>
+		<td><input type="date" name="prod_date"></td> 
+	</tr>
 	<tr>
 		<td>제품명/모델명</td>
 		<td><input type="text" name="prod_name"></td>
@@ -184,15 +236,22 @@
 	
 
 	<tr>
+		<td>스펙 대분류</td>
+		
+		<td id="top">
+			<div class="opts wide">
+			<% for(int i=0; i<top.length; i++){ %>
+			<label><input type="radio" name="top" value="<%=top[i]%>"><%=top[i]%></label>
+			<% } %>
+		</div>
+		</td>
+	</tr>
+	<tr>
 		<td>스펙 중분류</td>
 		
-		<td>
-		<div class="opts wide">
-		<% for(int i=0; i<m.length; i++){ %>
-			<label><input type="radio" name="middle" value="<%=m[i]%>"><%=m[i]%></label>
-		<% } %>
-		</div>
-</td>
+		<td id="middle">
+		
+		</td>
 	</tr>
 	<tr>
 		<td>스펙 소분류</td>

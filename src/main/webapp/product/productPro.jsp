@@ -28,7 +28,11 @@
 	int stock = Integer.parseInt(multi.getParameter("stock")); 
 	String spec_detail = multi.getParameter("spec_detail");
 	String prod_img = multi.getFilesystemName("prod_img");
+	String prod_stat = multi.getParameter("prod_stat");
+	String prod_date = multi.getParameter("prod_date");
 	
+	
+	System.out.println(spec_detail);
 	
 	pb.setCategory_code(category_code);
 	pb.setProd_name(prod_name);
@@ -37,6 +41,8 @@
 	pb.setStock(stock);
 	pb.setSpec_detail(spec_detail);
 	pb.setProd_img(prod_img);
+	pb.setProd_stat(prod_stat);
+	pb.setProd_date(prod_date);
 	
 	ProductDao pdao = ProductDao.getInstance();
 	
