@@ -17,7 +17,7 @@ list.jsp => rentalCancelPro.jsp<br>
 	int rental_num = Integer.parseInt(request.getParameter("rental_num"));
 
 	RentalDao rdao = RentalDao.getInstance();
-	int cnt = rdao.cancelRental(rental_num, mem_num); // 본인 + 신청완료 상태만 취소됨
+	int cnt = rdao.cancelRental(rental_num, mem_num);
 
 	String msg;
 	if(cnt > 0){
