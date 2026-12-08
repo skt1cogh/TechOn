@@ -332,7 +332,7 @@ public class ProductDao {
 				pb.setSpec_detail(rs.getString("spec_detail"));
 				pb.setProd_img(rs.getString("prod_img"));
 				pb.setProd_stat(rs.getString("prod_stat"));
-				pb.setProd_date(rs.getString("prod_date"));
+				pb.setProd_date(String.valueOf(rs.getDate("prod_date")));
 			}
 			
 		} catch (SQLException e) {

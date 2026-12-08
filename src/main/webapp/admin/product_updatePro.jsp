@@ -1,3 +1,4 @@
+<%@page import="org.apache.commons.collections4.bag.SynchronizedSortedBag"%>
 <%@page import="product.ProductDao"%>
 <%@page import="product.ProductBean"%>
 <%@page import="com.oreilly.servlet.multipart.DefaultFileRenamePolicy"%>
@@ -52,11 +53,19 @@
     ProductDao pdao = ProductDao.getInstance();
     int cnt = pdao.updateProduct(pb);
     
-   	String msg, url;
-    if(cnt > 0){
-    	msg = "변경완료";
-    	url = "admin_main.jsp"
+    String pageNum = request.getParameter("pageNum");
+    String msg, url;
+    if (cnt > 0) {
+        msg = "변경완료";
+        url = "admin_main.jsp?pageNum=" + pageNum;
+    } else {
+        msg = "변경실패";
+        url = "product_detail.jsp?prod_num=" + prod_num + "&pageNum=" + pageNum;
     }
 %>
+<script>
+    alert("<%=msg%>");
+    location.href = "<%=url%>";
+</script>
 
 
