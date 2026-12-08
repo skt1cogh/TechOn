@@ -42,4 +42,4 @@ rentalDetail.jsp => rentalStatusPro.jsp<br>
 	alert("<%=msg%>");
 	location.href="rentalDetail.jsp?rental_num=<%=rental_num%>";
 </script>
-	
+																											
