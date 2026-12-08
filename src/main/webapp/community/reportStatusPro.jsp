@@ -1,12 +1,94 @@
+<%@page import="community.CommunityDao"%>
+<%@page import="community.CommunityUtilDao"%>
 <%@ page language="java" contentType="text/html; charset=UTF-8"
     pageEncoding="UTF-8"%>
-<!DOCTYPE html>
-<html>
-<head>
-<meta charset="UTF-8">
-<title>Insert title here</title>
-</head>
-<body>
 
-</body>
-</html>
+<%
+    request.setCharacterEncoding("UTF-8");
+
+    if(!"POST".equals(request.getMethod())){
+        response.sendError(405);
+        return;
+    }
+
+    int mem_num = CommunityUtilDao.memberNum(session);
+
+    int report_num = CommunityUtilDao.positiveInt(
+        request.getParameter("report_num"));
+
+    String status = request.getParameter("status");
+    String csrf = request.getParameter("csrf");
+
+    CommunityDao dao = CommunityDao.getInstance();
+
+    if(!dao.isAdmin(mem_num)){
+%>
+
+    <script>
+        alert("관리자만 접근할 수 있습니다.");
+        location.href="boardList.jsp";
+    </script>
+
+<%
+        return;
+    }
+
+    if(report_num == 0 ||
+        !CommunityUtilDao.validToken(session, csrf)){
+%>
+
+    <script>
+        alert("잘못된 요청입니다.");
+        location.href="reportList.jsp";
+    </script>
+
+<%
+        return;
+    }
+
+    if(!"처리대기".equals(status)
+        && !"처리완료".equals(status)
+        && !"반려".equals(status)){
+%>
+
+    <script>
+        alert("잘못된 처리 상태입니다.");
+        location.href="reportList.jsp";
+    </script>
+
+<%
+        return;
+    }
+
+    int cnt = dao.updateReportStatus(
+        report_num, mem_num, status);
+
+    if(cnt > 0){
+%>
+
+    <script>
+        alert("신고 처리 상태가 변경되었습니다.");
+        location.href="reportList.jsp";
+    </script>
+
+<%
+    }else if(cnt == 0){
+%>
+
+    <script>
+        alert("존재하지 않는 신고이거나 처리 권한이 없습니다.");
+        location.href="reportList.jsp";
+    </script>
+
+<%
+    }else{
+%>
+
+    <script>
+        alert("신고 처리 상태 변경에 실패했습니다.");
+        location.href="reportList.jsp";
+    </script>
+
+<%
+    }
+%>

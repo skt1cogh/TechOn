@@ -1,4 +1,5 @@
 <%@page import="community.CommunityUtilDao"%>
+<%@page import="community.CommunityDao"%>
 <%@ page language="java" contentType="text/html; charset=UTF-8"
     pageEncoding="UTF-8"%>
 
@@ -17,9 +18,14 @@
         return;
     }
 
+    CommunityDao dao = CommunityDao.getInstance();
+
+    boolean admin = dao.isAdmin(mem_num);
+
     String category = request.getParameter("category");
 
-    if(!CommunityUtilDao.validCategory(category)){
+    if(!CommunityUtilDao.validCategory(category)
+        || (dao.isAdminCategory(category) && !admin)){
         category = "";
     }
 %>
@@ -183,6 +189,8 @@
                             질문 게시판
                         </option>
 
+                        <% if(admin){ %>
+
                         <option value="review"
                             <%="review".equals(category) ? "selected" : ""%>>
                             리뷰
@@ -197,6 +205,8 @@
                             <%="notice".equals(category) ? "selected" : ""%>>
                             공지사항
                         </option>
+
+                        <% } %>
 
                         <option value="inquiry"
                             <%="inquiry".equals(category) ? "selected" : ""%>>

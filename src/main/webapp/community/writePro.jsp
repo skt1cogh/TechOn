@@ -1,6 +1,7 @@
 <%@page import="java.io.File"%>
 <%@page import="java.nio.file.Files"%>
 <%@page import="java.nio.file.Path"%>
+<%@page import="java.util.UUID"%>
 <%@page import="community.CommunityDao"%>
 <%@page import="community.CommunityUtilDao"%>
 <%@page import="community.CommunityImageServletDao"%>
@@ -35,6 +36,7 @@
 
     String category = "";
     String image_name = null;
+    byte[] image_data = null;
     String message = "게시글 등록에 실패했습니다.";
 
     Path tempDir = null;
@@ -67,6 +69,11 @@
 
             message = "게시판을 선택해주세요.";
 
+        }else if(CommunityDao.getInstance().isAdminCategory(category)
+            && !CommunityDao.getInstance().isAdmin(mem_num)){
+
+            message = "관리자만 작성할 수 있는 게시판입니다.";
+
         }else if(!CommunityUtilDao.validText(title, 200)){
 
             message = "제목을 입력하거나 제목 길이를 줄여주세요.";
@@ -83,7 +90,12 @@
 
             if(image != null){
 
-                if(CommunityImageServletDao.imageType(image.toPath()) == null){
+                image_data = Files.readAllBytes(image.toPath());
+
+                String type =
+                    CommunityImageServletDao.imageType(image_data);
+
+                if(type == null){
 
                     message = "지원하지 않는 사진 형식입니다.";
 
@@ -91,8 +103,11 @@
 
                 }else{
 
+                    String ext = "image/jpeg".equals(type)
+                        ? "jpg" : type.substring(6);
+
                     image_name =
-                        CommunityImageServletDao.saveImage(image.toPath());
+                        UUID.randomUUID().toString() + "." + ext;
                 }
             }
 
@@ -105,7 +120,8 @@
 
                 CommunityDao dao = CommunityDao.getInstance();
 
-                cnt = dao.insertArticle(cb, image_name);
+                cnt = dao.insertArticle(
+                    cb, image_name, image_data);
             }
         }
 
@@ -116,20 +132,6 @@
         message = "게시글 등록 중 오류가 발생했습니다.";
 
     }finally{
-
-        if(cnt <= 0 && image_name != null){
-
-            try {
-
-                Files.deleteIfExists(
-                    CommunityImageServletDao.uploadPath().resolve(image_name)
-                );
-
-            }catch(Exception e){
-
-                e.printStackTrace();
-            }
-        }
 
         if(tempDir != null){
 

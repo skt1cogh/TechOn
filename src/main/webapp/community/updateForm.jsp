@@ -1,12 +1,228 @@
+<%@page import="java.util.ArrayList"%>
+<%@page import="community.CommunityBean"%>
+<%@page import="community.CommunityDao"%>
+<%@page import="community.CommunityUtilDao"%>
 <%@ page language="java" contentType="text/html; charset=UTF-8"
     pageEncoding="UTF-8"%>
-<!DOCTYPE html>
-<html>
-<head>
-<meta charset="UTF-8">
-<title>Insert title here</title>
-</head>
-<body>
 
-</body>
-</html>
+<%
+    int board_num = CommunityUtilDao.positiveInt(
+        request.getParameter("board_num"));
+
+    int mem_num = CommunityUtilDao.memberNum(session);
+
+    CommunityDao dao = CommunityDao.getInstance();
+
+    CommunityBean cb = dao.getArticle(board_num);
+
+    if(cb == null){
+%>
+
+    <script>
+        alert("존재하지 않는 게시글입니다.");
+        location.href="boardList.jsp";
+    </script>
+
+<%
+        return;
+    }
+
+    if(mem_num == 0 || mem_num != cb.getMem_num()){
+%>
+
+    <script>
+        alert("게시글 수정 권한이 없습니다.");
+        location.href="content.jsp?board_num=<%=board_num%>";
+    </script>
+
+<%
+        return;
+    }
+
+    ArrayList<Integer> images = dao.getImageNums(board_num);
+%>
+
+<style>
+
+.update-box {
+    width: 1000px;
+    margin: 40px auto;
+}
+
+.update-title {
+    font-size: 24px;
+    font-weight: bold;
+    margin-bottom: 20px;
+}
+
+.update-table {
+    width: 100%;
+    border-collapse: collapse;
+    border-top: 2px solid black;
+}
+
+.update-table th {
+    width: 15%;
+    background-color: #f5f5f5;
+    padding: 15px;
+    border-bottom: 1px solid #ddd;
+}
+
+.update-table td {
+    padding: 15px;
+    border-bottom: 1px solid #ddd;
+}
+
+.update-table input[type="text"] {
+    width: 95%;
+    height: 35px;
+    padding: 0 10px;
+    border: 1px solid #ccc;
+    border-radius: 5px;
+}
+
+.update-table textarea {
+    width: 95%;
+    height: 350px;
+    padding: 10px;
+    border: 1px solid #ccc;
+    border-radius: 5px;
+    resize: vertical;
+}
+
+.update-image {
+    max-width: 200px;
+    max-height: 200px;
+    margin: 5px;
+}
+
+.update-buttons {
+    text-align: center;
+    margin-top: 25px;
+}
+
+.update-btn {
+    background-color: black;
+    color: white;
+    border: none;
+    border-radius: 5px;
+    padding: 10px 25px;
+    cursor: pointer;
+}
+
+</style>
+
+<script type="text/javascript">
+
+    function check(){
+
+        if(document.myform.title.value.trim() == ""){
+            alert("제목을 입력하세요.");
+            document.myform.title.focus();
+            return false;
+        }
+
+        if(document.myform.content.value.trim() == ""){
+            alert("내용을 입력하세요.");
+            document.myform.content.focus();
+            return false;
+        }
+
+        return true;
+    }
+
+</script>
+
+<%@ include file="/common/community_header.jsp" %>
+
+<div class="update-box">
+
+    <div class="update-title">
+        게시글 수정
+    </div>
+
+    <form name="myform" method="post"
+        action="updatePro.jsp"
+        onsubmit="return check()">
+
+        <input type="hidden" name="board_num"
+            value="<%=board_num%>">
+
+        <input type="hidden" name="csrf"
+            value="<%=CommunityUtilDao.csrf(session)%>">
+
+        <table class="update-table">
+
+            <tr>
+                <th>작성자</th>
+
+                <td>
+                    <%=CommunityUtilDao.html(cb.getNickname())%>
+                </td>
+            </tr>
+
+            <tr>
+                <th>제목</th>
+
+                <td>
+
+                    <input type="text" name="title"
+                        maxlength="200"
+                        value="<%=CommunityUtilDao.html(cb.getTitle())%>">
+
+                </td>
+            </tr>
+
+            <tr>
+                <th>내용</th>
+
+                <td>
+
+                    <textarea name="content"
+                        maxlength="4000"><%=CommunityUtilDao.html(cb.getContent())%></textarea>
+
+                </td>
+            </tr>
+
+            <tr>
+                <th>첨부 사진</th>
+
+                <td>
+
+                    <% if(images.size() == 0){ %>
+
+                        첨부된 사진이 없습니다.
+
+                    <% }else{ %>
+
+                        <% for(int image_num : images){ %>
+
+                            <img class="update-image"
+                                src="<%=request.getContextPath()%>/community/image?image_num=<%=image_num%>"
+                                alt="첨부 사진">
+
+                        <% } %>
+
+                    <% } %>
+
+                </td>
+            </tr>
+
+        </table>
+
+        <div class="update-buttons">
+
+            <input type="submit" value="수정"
+                class="update-btn">
+
+            <input type="button" value="취소"
+                class="update-btn"
+                onclick="location.href='content.jsp?board_num=<%=board_num%>'">
+
+        </div>
+
+    </form>
+
+</div>
+
+<%@ include file="/common/footer.jsp" %>
