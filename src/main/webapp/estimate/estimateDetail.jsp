@@ -135,8 +135,17 @@
 		</table>
 	</div>
 
+<style>
+	/* 인쇄할 때 견적서만 보이게 */
+	@media print {
+		.header_table, .footer-wrap, .mypage-menu, .btn-area { display: none !important; }
+		.mypage { display: block; }
+		body { background: white; }
+	}
+</style>
 	<div class="btn-area">
 		<a href="estimateList.jsp" class="btn-outline">목록으로</a>
+		<input type="button" value="인쇄" class="btn-outline" onclick="window.print()">
 		<input type="button" value="삭제" class="btn-outline" onclick="checkDel('<%=eb.getEst_num() %>')">
 		<input type="button" value="장바구니에 다시 담기" class="btn-primary" onclick="checkToCart('<%=eb.getEst_num() %>')">
 	</div>

@@ -201,10 +201,17 @@ $(document).ready(function(){
    			<% } %>
    			</td>
    			<td>
+   			<%-- [파트 3] 수량 골라 담기, 재고 없으면 품절 --%>
+   			<% if(list.get(i).getStock() > 0){ %>
    				<form method="post" action="cartAddMain.jsp">
+   					<input type="number" name="qty" value="1" min="1" max="<%=list.get(i).getStock()%>" 
+   						style="width:56px; padding:5px; margin-bottom:6px; border:1px solid #e5e7eb; border-radius:6px; text-align:center;"><br>
    					<input type="submit" value="장바구니담기">
    					<input type="hidden" name="prod_num"  value="<%=list.get(i).getProd_num()%>"> 
    				</form>
+   			<% }else{ %>
+   				<span style="color:#9ca3af; font-weight:700;">품절</span>
+   			<% } %>
    			</td>	
    			</tr>
    		<%}%>

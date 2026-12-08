@@ -20,14 +20,30 @@
 	}
 	int mem_num = (Integer)session.getAttribute("mem_num");
 
+
+	// 페이징
+	int pageSize = 10;
+	String pageNum = request.getParameter("pageNum");
+	if(pageNum == null){
+		pageNum = "1";
+	}
+	int currentPage = Integer.parseInt(pageNum);
+	int startRow = (currentPage - 1) * pageSize + 1;
+	int endRow = currentPage * pageSize;
+
 	OrderDao odao = OrderDao.getInstance();
-	ArrayList<OrderBean> lists = odao.getOrderList(mem_num);
+	int count = odao.getMyOrderCount(mem_num);
+	ArrayList<OrderBean> lists = odao.getMyOrderList(mem_num, startRow, endRow);
 
 	DecimalFormat df = new DecimalFormat("###,###");
 	SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd HH:mm");
 %>
+<style>
+	.badge-cancel { display: inline-block; padding: 2px 10px; border-radius: 20px; font-size: 12px;
+		font-weight: 700; background-color: #fdecec; color: #e03131; }
+</style>
 	<h2 class="page-title">주문 내역</h2>
-	<p class="page-desc">주문한 내역입니다. 주문 번호를 누르면 주문 상품과 배송 정보를 볼 수 있어요.</p>
+	<p class="page-desc">주문 <%=count %>건 · 주문 번호를 누르면 주문 상품과 배송 정보를 볼 수 있어요.</p>
 
 	<div class="card">
 		<table class="cart-table">
@@ -57,7 +73,19 @@
 				<td><%=ob.getReceiver() %></td>
 				<td class="money"><b><%=df.format(ob.getTotal_price()) %>원</b></td>
 				<td><%=sdf.format(ob.getOrder_date()) %></td>
-				<td><span class="badge"><%=ob.getOrder_status() %></span></td>
+				<td>
+				<%
+					if(ob.getOrder_status().equals("주문취소")){
+				%>
+						<span class="badge-cancel">주문취소</span>
+				<%
+					}else{
+				%>
+						<span class="badge"><%=ob.getOrder_status() %></span>
+				<%
+					}
+				%>
+				</td>
 			</tr>
 <%
 		}
@@ -65,5 +93,41 @@
 %>
 		</table>
 	</div>
+
+<%
+	if(count > 0){
+		int pageCount = count / pageSize + (count % pageSize == 0 ? 0 : 1);
+		int pageBlock = 10;
+		int startPage = ((currentPage - 1) / pageBlock * pageBlock) + 1;
+		int endPage = startPage + pageBlock - 1;
+
+		if(endPage > pageCount){
+			endPage = pageCount;
+		}
+%>
+	<div class="paging">
+<%
+		if(startPage > 10){
+%>
+		<a href="orderList.jsp?pageNum=<%=startPage - 10 %>">이전</a>
+<%
+		}
+
+		for(int i = startPage; i <= endPage; i++){
+%>
+		<a href="orderList.jsp?pageNum=<%=i %>" class="<%= i == currentPage ? "on" : "" %>"><%=i %></a>
+<%
+		}
+
+		if(endPage < pageCount){
+%>
+		<a href="orderList.jsp?pageNum=<%=startPage + 10 %>">다음</a>
+<%
+		}
+%>
+	</div>
+<%
+	}
+%>
 
 <%@include file="mypage_bottom.jsp"%>

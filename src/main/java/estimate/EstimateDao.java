@@ -122,6 +122,65 @@ public class EstimateDao {
 		return lists;
 	}
 
+	// 내 견적서 개수 (페이징용)
+	public int getMyEstimateCount(int mem_num) {
+		int count = 0;
+		String sql = "select count(*) as cnt from estimate where mem_num=?";
+		try {
+			pstmt = conn.prepareStatement(sql);
+			pstmt.setInt(1, mem_num);
+			rs = pstmt.executeQuery();
+			if (rs.next()) {
+				count = rs.getInt("cnt");
+			}
+		} catch (SQLException e) {
+			e.printStackTrace();
+		} finally {
+			try {
+				if (rs != null)
+					rs.close();
+				if (pstmt != null)
+					pstmt.close();
+			} catch (SQLException e) {
+				e.printStackTrace();
+			}
+		}
+		return count;
+	}
+
+	// 내 견적서 목록 (페이징)
+	public ArrayList<EstimateBean> getMyEstimateList(int mem_num, int start, int end) {
+		ArrayList<EstimateBean> lists = new ArrayList<EstimateBean>();
+		String sql = "select est_num, mem_num, est_title, total_price, reg_date ";
+		sql += "from (select rownum as rank, est_num, mem_num, est_title, total_price, reg_date ";
+		sql += "from (select est_num, mem_num, est_title, total_price, reg_date ";
+		sql += "from estimate where mem_num=? ";
+		sql += "order by est_num desc)) ";
+		sql += "where rank between ? and ? ";
+		try {
+			pstmt = conn.prepareStatement(sql);
+			pstmt.setInt(1, mem_num);
+			pstmt.setInt(2, start);
+			pstmt.setInt(3, end);
+			rs = pstmt.executeQuery();
+			while (rs.next()) {
+				lists.add(makeEstimateBean(rs));
+			}
+		} catch (SQLException e) {
+			e.printStackTrace();
+		} finally {
+			try {
+				if (rs != null)
+					rs.close();
+				if (pstmt != null)
+					pstmt.close();
+			} catch (SQLException e) {
+				e.printStackTrace();
+			}
+		}
+		return lists;
+	}
+
 	// 견적서 1개 정보
 	public EstimateBean getEstimate(int est_num) {
 		EstimateBean eb = null;

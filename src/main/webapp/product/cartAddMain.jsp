@@ -11,8 +11,18 @@ product_main.jsp(prod_num) => cartAddMain.jsp<br>
 	int prod_num = Integer.parseInt(request.getParameter("prod_num"));
 
 	String qty = request.getParameter("qty");
-	if(qty == null){
+	if(qty == null || qty.equals("")){
 		qty = "1";
+	}
+
+	if(Integer.parseInt(qty) < 1){
+%>
+		<script type="text/javascript">
+			alert('수량은 1개 이상이어야 합니다.');
+			history.back();
+		</script>
+<%
+		return;
 	}
 
 	ProductDao pdao = ProductDao.getInstance();

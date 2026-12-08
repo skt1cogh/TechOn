@@ -19,6 +19,19 @@
 	DecimalFormat asideDf = new DecimalFormat("###,###");
 	String asideCtx = request.getContextPath();
 %>
+<style>
+	.em-cart-list .ca-left{display:flex;flex-direction:column;gap:6px}
+	.em-cart-list .ca-right{display:flex;flex-direction:column;align-items:flex-end;gap:6px}
+	.em-cart-list .ca-qty{display:flex;align-items:center;gap:8px}
+	.em-cart-list .ca-qty a{
+		width:24px;height:24px;line-height:22px;text-align:center;
+		border:1px solid #e5e7eb;border-radius:6px;font-weight:700;color:#111827;
+	}
+	.em-cart-list .ca-qty a:hover{border-color:#3b82f6;color:#3b82f6}
+	.em-cart-list .ca-qty b{min-width:16px;text-align:center}
+	.em-cart-list .ca-del{font-size:12px;color:#9ca3af}
+	.em-cart-list .ca-del:hover{color:#ef4444}
+</style>
 <aside class="em-card em-cart">
 	<h2 class="em-title">장바구니 <span id="cartCount"><%=asideCount %></span></h2>
 
@@ -34,8 +47,18 @@
 		for(CartItem item : asideCart.getAllProducts()){
 	%>
 		<li>
-			<span><%=item.getProd_name() %> <span class="n">x <%=item.getQty() %></span></span>
-			<span class="p"><%=asideDf.format(item.getTotalPrice()) %>원</span>
+			<div class="ca-left">
+				<span><%=item.getProd_name() %></span>
+				<div class="ca-qty">
+					<a href="<%=asideCtx %>/product/cartEditMain.jsp?prod_num=<%=item.getProd_num() %>&qty=<%=item.getQty() - 1 %>">-</a>
+					<b><%=item.getQty() %></b>
+					<a href="<%=asideCtx %>/product/cartEditMain.jsp?prod_num=<%=item.getProd_num() %>&qty=<%=item.getQty() + 1 %>">+</a>
+				</div>
+			</div>
+			<div class="ca-right">
+				<span class="p"><%=asideDf.format(item.getTotalPrice()) %>원</span>
+				<a href="<%=asideCtx %>/product/cartDelMain.jsp?prod_num=<%=item.getProd_num() %>" class="ca-del">삭제</a>
+			</div>
 		</li>
 	<%
 		}

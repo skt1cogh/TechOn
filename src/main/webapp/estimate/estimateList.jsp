@@ -20,8 +20,20 @@
 	}
 	int mem_num = (Integer)session.getAttribute("mem_num");
 
+
+	// 페이징
+	int pageSize = 10;
+	String pageNum = request.getParameter("pageNum");
+	if(pageNum == null){
+		pageNum = "1";
+	}
+	int currentPage = Integer.parseInt(pageNum);
+	int startRow = (currentPage - 1) * pageSize + 1;
+	int endRow = currentPage * pageSize;
+
 	EstimateDao edao = EstimateDao.getInstance();
-	ArrayList<EstimateBean> lists = edao.getEstimateList(mem_num);
+	int count = edao.getMyEstimateCount(mem_num);
+	ArrayList<EstimateBean> lists = edao.getMyEstimateList(mem_num, startRow, endRow);
 
 	DecimalFormat df = new DecimalFormat("###,###");
 	SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd HH:mm");
@@ -37,7 +49,7 @@
 </script>
 
 	<h2 class="page-title">내 견적서</h2>
-	<p class="page-desc">저장한 견적서 목록입니다. 제목을 누르면 상세 내용을 볼 수 있어요.</p>
+	<p class="page-desc">저장한 견적서 <%=count %>개 · 제목을 누르면 상세 내용을 볼 수 있어요.</p>
 
 	<div class="card">
 		<table class="cart-table">
@@ -77,6 +89,42 @@
 %>
 		</table>
 	</div>
+
+<%
+	if(count > 0){
+		int pageCount = count / pageSize + (count % pageSize == 0 ? 0 : 1);
+		int pageBlock = 10;
+		int startPage = ((currentPage - 1) / pageBlock * pageBlock) + 1;
+		int endPage = startPage + pageBlock - 1;
+
+		if(endPage > pageCount){
+			endPage = pageCount;
+		}
+%>
+	<div class="paging">
+<%
+		if(startPage > 10){
+%>
+		<a href="estimateList.jsp?pageNum=<%=startPage - 10 %>">이전</a>
+<%
+		}
+
+		for(int i = startPage; i <= endPage; i++){
+%>
+		<a href="estimateList.jsp?pageNum=<%=i %>" class="<%= i == currentPage ? "on" : "" %>"><%=i %></a>
+<%
+		}
+
+		if(endPage < pageCount){
+%>
+		<a href="estimateList.jsp?pageNum=<%=startPage + 10 %>">다음</a>
+<%
+		}
+%>
+	</div>
+<%
+	}
+%>
 
 	<div class="btn-area">
 		<a href="cartList.jsp" class="btn-outline">장바구니로 가기</a>

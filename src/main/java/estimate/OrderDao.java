@@ -160,6 +160,115 @@ public class OrderDao {
 		return lists;
 	}
 
+	// 내 주문 개수 (페이징용)
+	public int getMyOrderCount(int mem_num) {
+		int count = 0;
+		String sql = "select count(*) as cnt from orders where mem_num=?";
+		try {
+			pstmt = conn.prepareStatement(sql);
+			pstmt.setInt(1, mem_num);
+			rs = pstmt.executeQuery();
+			if (rs.next()) {
+				count = rs.getInt("cnt");
+			}
+		} catch (SQLException e) {
+			e.printStackTrace();
+		} finally {
+			try {
+				if (rs != null)
+					rs.close();
+				if (pstmt != null)
+					pstmt.close();
+			} catch (SQLException e) {
+				e.printStackTrace();
+			}
+		}
+		return count;
+	}
+
+	// 내 주문 목록 (페이징)
+	public ArrayList<OrderBean> getMyOrderList(int mem_num, int start, int end) {
+		ArrayList<OrderBean> lists = new ArrayList<OrderBean>();
+		String sql = "select order_num, mem_num, receiver, phone, address, total_price, order_status, order_date ";
+		sql += "from (select rownum as rank, order_num, mem_num, receiver, phone, address, total_price, order_status, order_date ";
+		sql += "from (select order_num, mem_num, receiver, phone, address, total_price, order_status, order_date ";
+		sql += "from orders where mem_num=? ";
+		sql += "order by order_num desc)) ";
+		sql += "where rank between ? and ? ";
+		try {
+			pstmt = conn.prepareStatement(sql);
+			pstmt.setInt(1, mem_num);
+			pstmt.setInt(2, start);
+			pstmt.setInt(3, end);
+			rs = pstmt.executeQuery();
+			while (rs.next()) {
+				lists.add(makeOrderBean(rs));
+			}
+		} catch (SQLException e) {
+			e.printStackTrace();
+		} finally {
+			try {
+				if (rs != null)
+					rs.close();
+				if (pstmt != null)
+					pstmt.close();
+			} catch (SQLException e) {
+				e.printStackTrace();
+			}
+		}
+		return lists;
+	}
+
+	// 주문 취소 + 재고 되돌리기
+	public int cancelOrder(int order_num, int mem_num) {
+		int cnt = -1;
+
+		String sql = "update orders set order_status='주문취소' "
+				+ "where order_num=? and mem_num=? and order_status='주문완료'";
+		try {
+			pstmt = conn.prepareStatement(sql);
+			pstmt.setInt(1, order_num);
+			pstmt.setInt(2, mem_num);
+			cnt = pstmt.executeUpdate();
+		} catch (SQLException e) {
+			e.printStackTrace();
+		} finally {
+			try {
+				if (pstmt != null)
+					pstmt.close();
+			} catch (SQLException e) {
+				e.printStackTrace();
+			}
+		}
+
+		if (cnt <= 0) {
+			return cnt;
+		}
+
+		ArrayList<OrderItemBean> items = getOrderDetail(order_num);
+
+		String sqlStock = "update product set stock = stock + ? where prod_num=?";
+		for (OrderItemBean ib : items) {
+			try {
+				pstmt = conn.prepareStatement(sqlStock);
+				pstmt.setInt(1, ib.getQty());
+				pstmt.setInt(2, ib.getProd_num());
+				pstmt.executeUpdate();
+			} catch (SQLException e) {
+				e.printStackTrace();
+			} finally {
+				try {
+					if (pstmt != null)
+						pstmt.close();
+				} catch (SQLException e) {
+					e.printStackTrace();
+				}
+			}
+		}
+
+		return cnt;
+	}
+
 	// 주문 1건 정보
 	public OrderBean getOrder(int order_num) {
 		OrderBean ob = null;
@@ -228,7 +337,7 @@ public class OrderDao {
 	// 통계: 전체 주문 건수
 	public int getOrderCount() {
 		int cnt = 0;
-		String sql = "select count(*) as cnt from orders";
+		String sql = "select count(*) as cnt from orders where order_status != '주문취소'";
 		try {
 			pstmt = conn.prepareStatement(sql);
 			rs = pstmt.executeQuery();
@@ -253,7 +362,7 @@ public class OrderDao {
 	// 통계: 전체 주문 매출
 	public int getOrderTotal() {
 		int total = 0;
-		String sql = "select sum(total_price) as total from orders";
+		String sql = "select nvl(sum(total_price), 0) as total from orders where order_status != '주문취소'";
 		try {
 			pstmt = conn.prepareStatement(sql);
 			rs = pstmt.executeQuery();
@@ -280,6 +389,8 @@ public class OrderDao {
 		ArrayList<StatBean> lists = new ArrayList<StatBean>();
 		String sql = "select p.category_code, sum(i.unit_price * i.qty) as amount "
 				+ "from orders_item i inner join product p on i.prod_num = p.prod_num "
+				+ "inner join orders o on i.order_num = o.order_num "
+				+ "where o.order_status != '주문취소' "
 				+ "group by p.category_code "
 				+ "order by amount desc";
 		try {

@@ -15,6 +15,12 @@
 	.mypage-menu a.on { color: var(--primary-blue); background-color: #eef5fd; border-left: 3px solid var(--primary-blue); }
 	.menu-count { float: right; min-width: 22px; padding: 0 6px; border-radius: 11px; text-align: center;
 		font-size: 12px; line-height: 22px; background-color: var(--primary-blue); color: white; }
+
+	.paging { text-align: center; margin-top: 20px; }
+	.paging a { display: inline-block; min-width: 32px; padding: 6px 8px; margin: 0 2px;
+		border: 1px solid var(--border-light); border-radius: 6px; color: #495057; }
+	.paging a:hover { border-color: var(--primary-blue); color: var(--primary-blue); }
+	.paging a.on { background-color: var(--primary-blue); border-color: var(--primary-blue); color: white; }
 </style>
 <%
 	estimate.CartBean menuCart = (estimate.CartBean)session.getAttribute("cart");

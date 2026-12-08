@@ -45,6 +45,15 @@
 	.info-table .label { width: 110px; font-weight: 700; color: #495057; }
 	.section-title { font-size: 18px; margin: 28px 0 12px; }
 </style>
+<script type="text/javascript">
+	// 주문 취소 확인
+	function checkCancel(order_num){
+		var answer = confirm('이 주문을 취소할까요?\n취소하면 되돌릴 수 없습니다.');
+		if(answer){
+			location.href = "orderCancelPro.jsp?order_num=" + order_num;
+		}
+	}
+</script>
 
 	<h2 class="page-title">주문 상세</h2>
 	<p class="page-desc">주문 번호 <%=ob.getOrder_num() %> · 주문일 <%=sdf.format(ob.getOrder_date()) %> · <%=ob.getOrder_status() %></p>
@@ -121,6 +130,13 @@
 
 	<div class="btn-area">
 		<a href="orderList.jsp" class="btn-outline big">목록으로</a>
+	<%
+		if(ob.getOrder_status().equals("주문완료")){
+	%>
+		<input type="button" value="주문 취소" class="btn-outline big" onclick="checkCancel('<%=ob.getOrder_num() %>')">
+	<%
+		}
+	%>
 	</div>
 
 <%@include file="mypage_bottom.jsp"%>
