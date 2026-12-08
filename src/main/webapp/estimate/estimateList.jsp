@@ -5,7 +5,7 @@
 <%@page import="estimate.EstimateDao"%>
 <%@ page language="java" contentType="text/html; charset=UTF-8"
     pageEncoding="UTF-8"%>
-<%@include file="estimate_top.jsp"%>
+<%@include file="mypage_top.jsp"%>
 <%
 	// TODO: 파트 1 로그인이 완성되면 세션(loginMember)에서 꺼내도록 바꾸기
 	int mem_num = 1; // 테스트용 회원
@@ -72,4 +72,4 @@
 		<a href="cartList.jsp" class="btn-outline">장바구니로 가기</a>
 	</div>
 
-<%@include file="estimate_bottom.jsp"%>
+<%@include file="mypage_bottom.jsp"%>

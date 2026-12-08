@@ -12,7 +12,6 @@ import javax.naming.InitialContext;
 import javax.sql.DataSource;
 
 // 견적서 DB 처리 (ESTIMATE, ESTIMATE_ITEM)
-// Minimall의 ProductDao, OrdersDao와 같은 구조
 public class EstimateDao {
 
 	Connection conn = null;
@@ -41,7 +40,6 @@ public class EstimateDao {
 	}//EstimateDao
 
 	// 장바구니에 담을 상품 정보 가져오기
-	// ※ 임시 메서드: 파트 2의 ProductDao가 완성되면 그쪽 메서드로 바꾸기
 	public CartItem getProduct(String prod_num) {
 		CartItem item = null;
 		String sql = "select * from product where prod_num=?";
@@ -58,6 +56,7 @@ public class EstimateDao {
 				item.setPrice(rs.getInt("price"));
 				item.setStock(rs.getInt("stock"));
 				item.setProd_img(rs.getString("prod_img"));
+				item.setSpec_detail(rs.getString("spec_detail"));
 			}
 		} catch (SQLException e) {
 			e.printStackTrace();
@@ -74,10 +73,90 @@ public class EstimateDao {
 		return item;
 	}//getProduct
 
+
+	// 카테고리 + 검색어에 맞는 상품 개수 (페이지 나누기용, 게시판 getArticleCount와 같은 역할)
+	public int getProductCount(String category_code, String keyword) {
+		int cnt = 0;
+		String sql = "select count(*) as cnt from product where category_code=? and prod_name like ?";
+		try {
+			pstmt = conn.prepareStatement(sql);
+			pstmt.setString(1, category_code);
+			pstmt.setString(2, "%" + keyword + "%");
+			rs = pstmt.executeQuery();
+			if (rs.next()) {
+				cnt = rs.getInt("cnt");
+			}
+		} catch (SQLException e) {
+			e.printStackTrace();
+		} finally {
+			try {
+				if (rs != null)
+					rs.close();
+				if (pstmt != null)
+					pstmt.close();
+			} catch (SQLException e) {
+				e.printStackTrace();
+			}
+		}
+		return cnt;
+	}//getProductCount
+
+	// 카테고리 + 검색어 + 정렬 + 페이지에 맞는 상품 목록
+	// 게시판 getArticles(start, end)와 같은 rownum 방법으로 start~end번째만 가져옴
+	// sort : new(신상품순), low(낮은가격순), high(높은가격순), name(이름순)
+	public ArrayList<CartItem> getProductList(String category_code, String keyword, String sort, int start, int end) {
+		ArrayList<CartItem> lists = new ArrayList<CartItem>();
+
+		String order = "prod_num desc"; // 기본: 신상품순
+		if (sort.equals("low")) {
+			order = "price asc";
+		} else if (sort.equals("high")) {
+			order = "price desc";
+		} else if (sort.equals("name")) {
+			order = "prod_name asc";
+		}
+
+		String sql = "select * from "
+				+ "(select rownum as rank, p.* from "
+				+ "(select * from product where category_code=? and prod_name like ? order by " + order + ") p) "
+				+ "where rank between ? and ?";
+		try {
+			pstmt = conn.prepareStatement(sql);
+			pstmt.setString(1, category_code);
+			pstmt.setString(2, "%" + keyword + "%");
+			pstmt.setInt(3, start);
+			pstmt.setInt(4, end);
+			rs = pstmt.executeQuery();
+			while (rs.next()) {
+				CartItem item = new CartItem();
+				item.setProd_num(rs.getInt("prod_num"));
+				item.setCategory_code(rs.getString("category_code"));
+				item.setProd_name(rs.getString("prod_name"));
+				item.setCompany(rs.getString("company"));
+				item.setPrice(rs.getInt("price"));
+				item.setStock(rs.getInt("stock"));
+				item.setProd_img(rs.getString("prod_img"));
+				item.setSpec_detail(rs.getString("spec_detail"));
+				lists.add(item);
+			}
+		} catch (SQLException e) {
+			e.printStackTrace();
+		} finally {
+			try {
+				if (rs != null)
+					rs.close();
+				if (pstmt != null)
+					pstmt.close();
+			} catch (SQLException e) {
+				e.printStackTrace();
+			}
+		}
+		return lists;
+	}//getProductList
+
 	// 견적서 저장
 	// 1) ESTIMATE에 견적서 1개 insert (seq_estimate.nextval)
 	// 2) 장바구니 상품 수만큼 ESTIMATE_ITEM에 insert
-	//    → 방금 만든 견적서 번호는 seq_estimate.currval로 가져옴 (게시판 ref = board_seq.currval과 같은 방법)
 	public int insertEstimate(int mem_num, String est_title, Vector<CartItem> clist) {
 
 		int cnt = -1;
@@ -191,7 +270,6 @@ public class EstimateDao {
 
 	// 견적서에 들어 있는 품목들 (상세보기 표)
 	// estimate_item과 product를 join해서 상품명, 제조사도 같이 가져옴
-	// ※ 파트 5(커뮤니티)도 견적서 첨부 글에서 이 메서드를 사용
 	public ArrayList<EstimateItemBean> getEstimateDetail(int est_num) {
 		ArrayList<EstimateItemBean> lists = new ArrayList<EstimateItemBean>();
 		String sql = "select i.item_num, i.est_num, i.prod_num, i.qty, i.unit_price, "
@@ -231,7 +309,6 @@ public class EstimateDao {
 	}//getEstimateDetail
 
 	// 견적서 삭제 (본인 것만 지워지도록 mem_num도 같이 확인)
-	// estimate_item은 on delete cascade라서 자동으로 같이 지워짐
 	public int deleteEstimate(int est_num, int mem_num) {
 		int cnt = -1;
 		String sql = "delete from estimate where est_num=? and mem_num=?";

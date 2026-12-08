@@ -2,12 +2,20 @@
     pageEncoding="UTF-8"%>
 <%
     String uri = request.getRequestURI();
+
+    estimate.CartBean headerCart = (estimate.CartBean)session.getAttribute("cart");
+    int headerCartCount = 0;
+    if(headerCart != null){
+        headerCartCount = headerCart.getAllProducts().size();
+    }
+
+    boolean isMypage = uri.contains("cartList") || uri.contains("estimateList") || uri.contains("estimateDetail");
 %>
 <style>
 .header_table {
     position: sticky;
     top: 0;
-    z-index: 1000; 
+    z-index: 1000;
 }
 
 .header a {
@@ -17,14 +25,14 @@
     letter-spacing: -0.3px;
     color: #e5e7eb;
     text-decoration: none;
-    margin: 0 12px;                         
-    padding-bottom: 6px;                    
-    border-bottom: 2px solid transparent;   
+    margin: 0 12px;
+    padding-bottom: 6px;
+    border-bottom: 2px solid transparent;
 }
 
 /* 현재 페이지 메뉴 밑줄 및 강조 색상 */
 .header a.active {
-    color: #3b82f6;                        
+    color: #3b82f6;
     border-bottom: 2px solid #3b82f6;
 }
 
@@ -41,10 +49,33 @@
     transition: 0.2s;               /* 마우스 올릴 때 부드럽게 변함 */
 }
 
-/* 마우스를 올렸을 때(hover) 효과 */
 .btn-login:hover {
     background-color: #343a40;
     border-color: #adb5bd;
+}
+
+.btn-bag {
+    position: relative;             
+    display: inline-block;
+    vertical-align: middle;
+    margin-right: 16px;
+    color: #ffffff;
+    line-height: 0;
+}
+.btn-bag:hover, .btn-bag.active { color: #3b82f6; }
+.bag-count {
+    position: absolute;
+    top: -6px;
+    right: -9px;
+    min-width: 17px;
+    padding: 0 4px;
+    border-radius: 9px;
+    background-color: #3b82f6;
+    color: #ffffff;
+    font-size: 11px;
+    font-weight: 700;
+    line-height: 17px;
+    text-align: center;
 }
 
 * {
@@ -62,10 +93,10 @@ html, body {
 		<td width="20%" style="padding-left: 20px;">
 			<img src="<%=request.getContextPath()%>/images/techon_white.png" width="90" height="30">
 		</td>
-		
-		<td width="60%" align="center" class="header">  
-			<a href="<%=request.getContextPath()%>/product/product_main.jsp"
-			   class="<%= (uri.contains("/product/") || uri.contains("/estimate/")) ? "active" : "" %>">견적</a>
+
+		<td width="60%" align="center" class="header">
+			<a href="<%=request.getContextPath()%>/estimate/estimateMain.jsp"
+			   class="<%= (uri.contains("/product/") || uri.contains("estimateMain")) ? "active" : "" %>">견적</a>
 			<a href="<%=request.getContextPath()%>/repair/repair_main.jsp"
 			   class="<%= uri.contains("/repair/") ? "active" : "" %>">수리</a>
 			<a href="<%=request.getContextPath()%>/rental/rental_main.jsp"
@@ -73,11 +104,20 @@ html, body {
 			<a href="<%=request.getContextPath()%>/community/community_main.jsp"
 			   class="<%= uri.contains("/community/") ? "active" : "" %>">커뮤니티</a>
 		</td>
-		
-		<td width="20%" align="right" style="padding-right: 20px;"> 
-			<a href="<%=request.getContextPath()%>/member/login.jsp" class="btn-login">로그인</a> 
+
+		<td width="20%" align="right" style="padding-right: 20px;">
+			<%-- [추가] 마이페이지(가방) 아이콘: 누르면 장바구니로 --%>
+			<a href="<%=request.getContextPath()%>/estimate/cartList.jsp"
+			   class="btn-bag <%= isMypage ? "active" : "" %>" title="마이페이지">
+				<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+				     stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+					<path d="M5 8h14l-1 12H6L5 8z"/>
+					<path d="M9 8V6a3 3 0 0 1 6 0v2"/>
+				</svg>
+				<% if(headerCartCount > 0){ %><span class="bag-count"><%=headerCartCount %></span><% } %>
+			</a>
+			<a href="<%=request.getContextPath()%>/member/login.jsp" class="btn-login">로그인</a>
 		</td>
 	</tr>
 	</table>
-	
 
