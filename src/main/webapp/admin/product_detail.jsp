@@ -4,6 +4,7 @@
     pageEncoding="UTF-8"%>
 <%
      int prod_num = Integer.parseInt(request.getParameter("prod_num"));
+     int page_num = Integer.parseInt(request.getParameter("page_num"));
      ProductDao pdao = ProductDao.getInstance();
      ProductBean pb = pdao.selectProductByNum(prod_num);
 %>

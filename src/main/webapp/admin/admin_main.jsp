@@ -246,7 +246,7 @@ statusItems.forEach(item => {
                             <td><%= (pb.getProd_date() != null) ? pb.getProd_date() : "-" %></td>
                             <td>
                                 <button type="button" class="btn-detail"
-                                        onclick="location.href='<%=request.getContextPath()%>/admin/product_detail.jsp?prod_num=<%=pb.getProd_num()%>'">
+                                        onclick="location.href='<%=request.getContextPath()%>/admin/product_detail.jsp?prod_num=<%=pb.getProd_num()%>&pageNum=<%=currentPage%>'">
                                     <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
                                         <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
                                     </svg>

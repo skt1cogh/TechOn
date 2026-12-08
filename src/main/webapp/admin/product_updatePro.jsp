@@ -51,6 +51,12 @@
 
     ProductDao pdao = ProductDao.getInstance();
     int cnt = pdao.updateProduct(pb);
+    
+   	String msg, url;
+    if(cnt > 0){
+    	msg = "변경완료";
+    	url = "admin_main.jsp"
+    }
 %>
 
 
