@@ -9,20 +9,17 @@ public class SpecConfig {
 	
 	private static final String[] cate_top = {"PC부품", "가전제품", "모바일"}; // 대분류
 	
-	private static final String[] cate_pc = {"cpu", "mainboard", "ram", "ssd", "hdd", "vga", "power", "monitor", "keyboard", "mouse"}; // 중분류
-	private static final String[] cate_home = {"세탁기", "청소기", "냉장고", "전자레인지", "TV", "밥솥"};
+	private static final String[] cate_pc = {"cpu", "mainboard", "ram", "ssd", "hdd", "gpu", "power", "monitor", "keyboard", "mouse"}; // 중분류
+	private static final String[] cate_home = {"washer", "vacuum", "fridge", "microwave", "tv", "ricecooker"};
 	private static final String[] cate_mobile = {};
 	
 	
-	
-	
-	
-	
-	
+	// PC부품
+		
 	private static final String[] spec_cpu = {"소켓", "코어", "스레드", "기본클럭", "메모리규격"}; // 소분류
 	private static final String[] spec_mainboard = {"소켓","메모리규격","폼팩터", "칩셋", "메모리슬롯"};
 	private static final String[] spec_ram = {"메모리규격", "용량", "메모리종류", "클럭"};
-	private static final String[] spec_vga = {"칩셋", "권장파워"};
+	private static final String[] spec_gpu = {"칩셋", "권장파워"};
 	private static final String[] spec_ssd = {"인터페이스", "용량", "메모리타입"};
 	private static final String[] spec_hdd = {"용량", "회전수", "인터페이스"};
 	private static final String[] spec_power = {"정격출력", "80plus인증"};
@@ -30,6 +27,47 @@ public class SpecConfig {
 	private static final String[] spec_keyboard = {"연결방식", "키보드형식", "접점방식", "키압"};
 	private static final String[] spec_mouse = {"연결방식", "감도", "버튼수", "센서방식"};
 	
+	// 가전
+	
+	private static final String[] spec_washer = {"종류","세탁용량","건조기능", "에너지효율등급"}; // 소분류
+	private static final String[] spec_vacuum = {"종류", "흡입력", "무게"};
+	private static final String[] spec_fridge = {"종류","도어수", "용량", "에너지효율등급"};
+	private static final String[] spec_microwave = {"종류", "용량", "출력"};
+	private static final String[] spec_tv = {"화면크기", "패널종류", "해상도", "주사율"};
+	private static final String[] spec_ricecooker = {"용량", "가열방식"};
+	
+	
+	/* 세탁기 세부스펙 */
+	private static final String[] spec_washer_type = {"드럼", "통돌이", "트윈워시", "미니"}; // 종류
+	private static final String[] spec_washer_capacity = {"5kg미만", "6~10kg", "11~15kg", "16~20kg", "21kg이상"}; // 세탁용량
+	private static final String[] spec_washer_dry = {"없음", "건조겸용", "올인원"}; // 건조기능
+	private static final String[] spec_washer_energy = {"1등급", "2등급", "3등급", "4등급"}; // 소비효율등급
+	
+	/* 청소기 세부스펙 */
+	private static final String[] spec_vacuum_type = {"무선스틱", "유선", "로봇"}; // 종류
+	private static final String[] spec_vacuum_suction = {"100w이하", "100~200w", "200~300w", "300w이상"}; // 흡입력
+	private static final String[] spec_vacuum_weight = {"2kg이하", "2~5kg", "5kg이상"}; // 무게
+	
+	/* 냉장고 세부스펙 */
+	private static final String[] spec_fridge_type = {"일반냉장고", "양문형냉장고", "김치냉장고", "냉동고"}; // 종류
+	private static final String[] spec_fridge_door = {"1도어", "2도어", "3도어", "4도어이상"}; // 도어수
+	private static final String[] spec_fridge_capacity = {"300l이하", "300~500l", "500~700l", "700l이상"}; // 용량
+	private static final String[] spec_fridge_energy = {"1등급", "2등급", "3등급", "4등급"}; // 소비효율등급
+	
+	/* 전자레인지 세부스펙 */
+	private static final String[] spec_microwave_type = {"전자레인지", "광파오븐", "에어프라이어겸용", "스팀오븐"}; // 종류
+	private static final String[] spec_microwave_capacity = {"20l이하", "20~30l", "30l이상"}; // 용량
+	private static final String[] spec_microwave_output = {"700w", "800w", "1000w", "1200w이상"}; // 출력
+	
+	/* tv세부스펙 */
+	private static final String[] spec_tv_size = {"39인치이하", "43인치", "50인치", "55인치", "65인치", "75인치", "85인치이상"}; // 화면크기
+	private static final String[] spec_tv_panel = {"LED", "OLED", "QLED", "QNED"}; // 패널종류
+	private static final String[] spec_tv_resolution = {"QHD", "HD", "FHD", "4k", "8k"}; // 해상도
+	private static final String[] spec_tv_rate = {"60Hz", "120Hz", "144Hz이상"}; // 주사율
+	
+	/* 밥솥 세부스펙 */
+	private static final String[] spec_ricecooker_capacity = {"미니", "6인용", "10인용", "14인용이상"};
+	private static final String[] spec_ricecooker_type = {"IH압력", "비압력", "열판압력", "멀티밥솥"};
 	
 	/* cpu 세부스펙 */
 	private static final String[] spec_cpu_socket = {"TR4", "AM4", "AM5", "sWRX8", "sTR5", "LGA1851", "LGA1200", "LGA1151-V2",
@@ -72,11 +110,11 @@ public class SpecConfig {
 	
 	/* 그래픽카드 세부스펙 */
 	
-	private static final String[] spec_vga_chipset = {"RTX5090", "RTX5080", "RTX5070Ti", "RTX5070", "RTX5060Ti", "RTX5060", "RTX5050", "RTX4080SUPER", "RTX4060", "RTX3070Ti", "RTX3070",
+	private static final String[] spec_gpu_chipset = {"RTX5090", "RTX5080", "RTX5070Ti", "RTX5070", "RTX5060Ti", "RTX5060", "RTX5050", "RTX4080SUPER", "RTX4060", "RTX3070Ti", "RTX3070",
 											"RTX3060Ti", "RTX3060", "RTX3050", "GTX1660SUPER", "GTX1650", "GTX1050Ti", "RX9070XT", "RX9070", "RX9070GRE", "RX9060XT", "RX9060",
 											"RX7600", "RX550", "RX7700XT", "RX6600", "기타"}; // 그래픽카드 칩셋
 	
-	private static final String[] spec_vga_power = {"1000W", "850W", "800W", "750W", "700W", "650W", "600W", "550W", "500W", "450W", "350W", "300W", "기타"}; // 그래픽카드 권장 파워용량
+	private static final String[] spec_gpu_power = {"1000W", "850W", "800W", "750W", "700W", "650W", "600W", "550W", "500W", "450W", "350W", "300W", "기타"}; // 그래픽카드 권장 파워용량
 	
 	
 	/* SSD 세부스펙 */
@@ -157,11 +195,17 @@ public class SpecConfig {
 		specMap.put("ram", spec_ram);
 		specMap.put("ssd", spec_ssd);
 		specMap.put("hdd", spec_hdd);
-		specMap.put("vga", spec_vga);
+		specMap.put("gpu", spec_gpu);
 		specMap.put("power", spec_power);
 		specMap.put("monitor", spec_monitor);
 		specMap.put("keyboard", spec_keyboard);
 		specMap.put("mouse", spec_mouse);
+		specMap.put("washer", spec_washer);
+		specMap.put("vacuum", spec_vacuum);
+		specMap.put("fridge", spec_fridge);
+		specMap.put("microwave", spec_microwave);
+		specMap.put("tv", spec_tv);
+		specMap.put("ricecooker", spec_ricecooker);
 		
 		/*-------------------------------------------------*/
 		
@@ -186,8 +230,8 @@ public class SpecConfig {
 		valueMap.put("ram_클럭", spec_ram_clock);
 		
 		// 그래픽카드
-		valueMap.put("vga_칩셋", spec_vga_chipset);
-		valueMap.put("vga_권장파워", spec_vga_power);
+		valueMap.put("vga_칩셋", spec_gpu_chipset);
+		valueMap.put("vga_권장파워", spec_gpu_power);
 		
 		// SSD
 		valueMap.put("ssd_인터페이스", spec_ssd_interface);
@@ -221,6 +265,40 @@ public class SpecConfig {
 		valueMap.put("mouse_감도", spec_mouse_dpi);
 		valueMap.put("mouse_버튼수", spec_mouse_button);
 		valueMap.put("mouse_센서방식", spec_mouse_sensor);
+		
+		// 세탁기
+		valueMap.put("세탁기_종류", spec_washer_type);
+		valueMap.put("세탁기_용량", spec_washer_capacity);
+		valueMap.put("세탁기_건조", spec_washer_dry);
+		valueMap.put("세탁기_에너지효율", spec_washer_energy);
+		
+		
+		// 청소기
+		valueMap.put("청소기_종류", spec_vacuum_type);
+		valueMap.put("청소기_흡입력", spec_vacuum_suction);
+		valueMap.put("청소기_무게", spec_vacuum_weight);
+		
+		// 냉장고
+		valueMap.put("냉장고_종류", spec_fridge_type);
+		valueMap.put("냉장고_도어수", spec_fridge_door);
+		valueMap.put("냉장고_용량", spec_fridge_capacity);
+		valueMap.put("냉장고_에너지효율", spec_fridge_energy);
+		
+		// 전자레인지
+		valueMap.put("전자레인지_종류", spec_microwave_type);
+		valueMap.put("전자레인지_용량", spec_microwave_capacity);
+		valueMap.put("전자레인지_출력", spec_microwave_output);  
+		
+		// TV
+		valueMap.put("tv_화면크기", spec_tv_size);
+		valueMap.put("tv_패널종류", spec_tv_panel);
+		valueMap.put("tv_해상도", spec_tv_resolution);
+		valueMap.put("tv_주사율", spec_tv_rate);
+		
+		// 밥솥
+		valueMap.put("밥솥_용량", spec_ricecooker_capacity);
+		valueMap.put("밥솥_종류", spec_ricecooker_type);
+		
 		
 		/*-----------------------------------------------*/
 		
