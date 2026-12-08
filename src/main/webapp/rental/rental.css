@@ -1,619 +1,355 @@
 @charset "UTF-8";
 
-body.rental-page {
+/* ===== 공통 ===== */
+body {
 	margin: 0;
-	background: #f8f9fa;
+	background-color: #f8f9fa;
 	color: #202428;
 	font-family: '맑은 고딕', 'Malgun Gothic', sans-serif;
-	font-size: 14px;
-	line-height: 1.65;
-}
-
-.rental-container a {
-	color: #5084d3;
-	text-decoration: none;
-}
-
-.rental-container a:hover {
-	color: #3269bd;
-}
-
-.rental-container input, .rental-container select, .rental-container textarea,
-	.rental-container button {
-	font-family: inherit;
 	font-size: 14px;
 }
 
 .rental-container {
 	width: 1100px;
-	max-width: 94%;
 	margin: 0 auto;
-	padding: 34px 0 56px;
-	min-height: 600px;
+	padding: 30px 0 50px;
 }
 
-.rental-container h1 {
-	margin: 26px 0 8px;
-	font-size: 29px;
-	letter-spacing: -1px;
-}
-
-.rental-container h2 {
-	margin: 0 0 16px;
-	font-size: 21px;
-}
-
-.rental-container .page-desc {
-	color: #7e8794;
-	margin: 0 0 28px;
-}
-
-.rental-container .sub-tab {
-	border-bottom: 1px solid #dce1e7;
-	margin-bottom: 28px;
-}
-
-.rental-container .sub-tab a {
-	display: inline-block;
-	padding: 10px 20px;
-	color: #727b88;
-	font-weight: bold;
-}
-
-.rental-container .sub-tab .on {
-	color: #5788db;
-	border-bottom: 2px solid #5788db;
-}
-
-.rental-container .rental-card {
-	padding: 26px;
-	margin-bottom: 22px;
-	border: 1px solid #dce1e6;
-	background: #ffffff;
-	border-radius: 12px;
-}
-
-.rental-container .section-desc {
-	color: #8b929d;
-	margin: 0 0 20px;
-	font-size: 13px;
-}
-
-.rental-container .form-table {
-	width: 100%;
-	border-collapse: collapse;
-}
-
-.rental-container .form-table th {
-	width: 76px;
-	color: #626b76;
-	text-align: left;
-	padding: 9px 10px 9px 0;
-}
-
-.rental-container .form-table td {
-	padding: 8px 12px 8px 0;
-}
-
-.rental-container input[type=text], .rental-container input[type=number],
-	.rental-container input[type=date], .rental-container select,
-	.rental-container textarea {
-	width: 100%;
-	box-sizing: border-box;
-	padding: 12px 13px;
-	border: 1px solid #d5dbe2;
-	border-radius: 7px;
-	background: #fff;
-	color: #23272c;
-	line-height: 1.5;
-}
-
-.rental-container input:focus, .rental-container select:focus,
-	.rental-container textarea:focus {
-	outline: 2px solid #dce9ff;
-	border-color: #73a0e8;
-}
-
-.rental-container textarea {
-	resize: vertical;
-	min-height: 110px;
-}
-
-.rental-container .rental-choice-card h2 {
-	font-size: 27px;
-	margin-bottom: 24px;
-}
-
-.rental-container .product-layout {
-	width: 100%;
-	border-collapse: collapse;
-	table-layout: fixed;
-}
-
-.rental-container .product-layout>tbody>tr>td {
-	vertical-align: top;
-}
-
-.rental-container .selection-column {
-	width: 49%;
-	padding-right: 26px;
-}
-
-.rental-container .preview-column {
-	width: 51%;
-}
-
-.rental-container .field-label {
-	display: block;
-	margin: 16px 0 9px;
-	color: #6b737d;
-	font-weight: bold;
-}
-
-.rental-container .selection-column .field-label:first-child {
-	margin-top: 0;
-}
-
-.rental-container .selection-column input, .rental-container .selection-column select
-	{
-	min-height: 49px;
-	font-size: 16px;
-}
-
-.rental-container .field-help {
-	font-size: 12px;
-	line-height: 1.7;
-	color: #8993a1;
-}
-
-.rental-container .product-summary {
-	border: 1px solid #e0e4e9;
-	border-radius: 10px;
-	padding: 18px;
-}
-
-.rental-container .product-empty, .rental-container .product-image-box {
-	min-height: 230px;
-	background: #f5f6f8;
-	border: 1px solid #e1e5ea;
-	border-radius: 12px;
-	text-align: center;
-}
-
-.rental-container .product-empty {
-	box-sizing: border-box;
-	padding: 94px 20px;
-	font-size: 14px;
-	color: #99a1ad;
-}
-
-.rental-container .product-image-box {
-	height: 230px;
-	line-height: 230px;
-	overflow: hidden;
-}
-
-.rental-container .product-image-box img {
-	max-width: 100%;
-	max-height: 230px;
-	width: auto;
-	height: auto;
-	vertical-align: middle;
-}
-
-.rental-container .image-empty-label {
-	color: #929ca9;
-	font-size: 14px;
-}
-
-.rental-container .product-preview h3 {
-	font-size: 19px;
-	margin: 15px 0 8px;
-}
-
-.rental-container .rate-guide {
-	color: #8a939f;
-	font-size: 12px;
-	padding-bottom: 15px;
-	line-height: 1.8;
-}
-
-.rental-container .price-table {
-	width: 100%;
-	border-collapse: collapse;
-	border-top: 1px solid #e1e5e9;
-}
-
-.rental-container .price-table td {
-	padding: 11px 0;
-	color: #77818d;
-}
-
-.rental-container .price-table td:first-child {
-	width: 52%;
-	white-space: nowrap;
-}
-
-.rental-container .price-table input {
-	border: 0;
-	padding: 0;
-	text-align: right;
-	background: transparent;
-	color: #252a31;
-	font-size: 16px;
-}
-
-.rental-container .price-table input:focus, .rental-container .total-area input:focus
-	{
-	outline: 0;
-}
-
-.rental-container .total-area {
-	padding-top: 17px;
-	margin-top: 8px;
-	border-top: 1px solid #e0e4e9;
-	color: #7d8692;
-}
-
-.rental-container .total-area input {
-	border: 0;
-	background: transparent;
-	text-align: right;
-	color: #5d8ee5;
-	font-size: 39px;
-	font-weight: bold;
-	padding: 8px 0 0;
-}
-
-.rental-container .method-title {
-	margin-top: 26px;
-}
-
-.rental-container .method-row {
-	margin-bottom: 17px;
-}
-
-.rental-container .choice {
-	display: inline-block;
-	margin-right: 27px;
-	color: #31363e;
-}
-
-.rental-container .choice input {
-	margin-right: 7px;
-	accent-color: #5d8ee5;
-}
-
-.rental-container .button-row {
-	text-align: right;
-	margin-top: 24px;
-}
-
-.rental-container .rental-btn, .rental-container .btn-outline,
-	.rental-container .btn-small {
-	display: inline-block;
-	box-sizing: border-box;
-	cursor: pointer;
-	border: 1px solid #5c8ee6;
-	border-radius: 6px;
-	padding: 10px 18px;
-	background: #5c8ee6;
-	color: #fff;
-	font-weight: bold;
+.rental-container a {
+	color: #3269bd;
 	text-decoration: none;
 }
 
-.rental-container .rental-btn:hover {
-	background: #477cd6;
-	color: #fff;
+.rental-container h1 {
+	font-size: 26px;
+	margin: 0 0 6px;
 }
 
-.rental-container .btn-outline {
-	color: #5b78a5;
-	border-color: #cfd8e6;
-	background: #fff;
+.rental-container h2 {
+	font-size: 18px;
+	margin: 0 0 10px;
 }
 
-.rental-container .btn-small {
-	background: #fff;
-	color: #647386;
-	border-color: #d4dce6;
-	padding: 5px 10px;
+.page-desc, .section-desc, .field-help {
+	color: #6c757d;
+	margin: 0 0 16px;
+}
+
+.field-help {
 	font-size: 12px;
 }
 
-.rental-container .button-row .rental-btn, .rental-container .button-row .btn-outline
-	{
-	margin-left: 8px;
+/* 상단 탭 (대여 신청 / 내 대여 내역) */
+.sub-tab {
+	margin-bottom: 24px;
+	border-bottom: 1px solid #dee2e6;
 }
 
-.rental-container input:disabled, .rental-container select:disabled,
-	.rental-container button:disabled {
-	cursor: default;
-	opacity: .6;
-}
-
-.rental-container .form-message {
-	background: #eef4ff;
-	border: 1px solid #d9e5f8;
-	border-radius: 7px;
-	padding: 13px 16px;
-	color: #4a6386;
-}
-
-.rental-container .list-count {
-	color: #75808f;
-	margin: 0 0 14px;
-}
-
-.rental-container .rental-list-table {
-	width: 100%;
-	border-collapse: collapse;
-}
-
-.rental-container .rental-list-table th {
-	border-bottom: 2px solid #3d4249;
-	padding: 14px 9px;
-	font-size: 13px;
-}
-
-.rental-container .rental-list-table td {
-	padding: 19px 9px;
-	text-align: center;
-	border-bottom: 1px solid #e0e5ea;
-	font-size: 13px;
-}
-
-.rental-container .rental-list-table form {
-	margin: 0;
-}
-
-.rental-container .rental-list-table .text-left {
-	text-align: left;
-}
-
-.rental-container .empty-row {
-	color: #9199a4;
-	height: 95px;
-}
-
-.rental-container .rental-status {
+.sub-tab a {
 	display: inline-block;
-	padding: 4px 11px;
-	font-size: 12px;
-	border-radius: 18px;
-	white-space: nowrap;
+	padding: 10px 18px;
+	color: #6c757d;
+}
+
+.sub-tab a.on {
+	color: #3269bd;
 	font-weight: bold;
+	border-bottom: 2px solid #3269bd;
 }
 
-.rental-container .waiting {
-	background: #edf5ff;
-	color: #5b8bda;
+/* 흰색 카드 박스 */
+.rental-card {
+	background-color: #ffffff;
+	border: 1px solid #dee2e6;
+	border-radius: 8px;
+	padding: 24px;
+	margin-bottom: 20px;
 }
 
-.rental-container .renting {
-	background: #fff6de;
-	color: #92702c;
-}
-
-.rental-container .completed {
-	background: #f0f2f5;
-	color: #6f7987;
-}
-
-.rental-container .admin-badge {
-	vertical-align: middle;
-	font-size: 11px;
-	letter-spacing: 1px;
-	padding: 4px 9px;
-	border-radius: 5px;
-	color: #5b85c9;
-	background: #edf3fd;
-}
-
-.rental-container .stat-table {
+/* ===== 입력 폼 ===== */
+.rental-container input[type=text], .rental-container select, .rental-container textarea {
 	width: 100%;
-	border-spacing: 12px 0;
-	margin-left: -12px;
-}
-
-.rental-container .stat-table td {
-	width: 25%;
-}
-
-.rental-container .stat-card {
-	padding: 18px 21px;
-}
-
-.rental-container .stat-card span {
-	color: #85909e;
-	font-size: 12px;
-}
-
-.rental-container .stat-card strong {
-	display: block;
-	font-size: 28px;
-	color: #5689de;
-	margin-top: 6px;
-}
-
-.rental-container .filter-tabs {
-	margin: 0 0 18px;
-}
-
-.rental-container .filter-tabs a {
-	display: inline-block;
-	margin-right: 6px;
-	padding: 7px 14px;
-	background: #fff;
-	border: 1px solid #dce2e9;
-	border-radius: 6px;
-	color: #727d8c;
-}
-
-.rental-container .filter-tabs .on {
-	background: #edf4ff;
-	border-color: #abc9f5;
-	color: #5687d2;
-}
-
-.rental-container .admin-layout {
-	width: 100%;
-	table-layout: fixed;
-	border-collapse: collapse;
-}
-
-.rental-container .admin-layout>tbody>tr>td {
-	vertical-align: top;
-}
-
-.rental-container .admin-list-column {
-	width: 59%;
-	padding-right: 20px;
-}
-
-.rental-container .admin-detail-column {
-	width: 41%;
-}
-
-.rental-container .admin-list-column .rental-card {
-	padding: 21px;
-}
-
-.rental-container .admin-list th, .rental-container .admin-list td {
-	font-size: 12px;
-	padding-left: 5px;
-	padding-right: 5px;
-}
-
-.rental-container .selected-row {
-	background: #f4f8ff;
-}
-
-.rental-container .small-muted {
-	color: #8b95a2;
-	font-size: 12px;
-}
-
-.rental-container .detail-model {
-	color: #4b72a9;
-	font-size: 19px;
-	font-weight: bold;
-	margin: 4px 0 18px;
-}
-
-.rental-container .detail-table {
-	width: 100%;
-	border-collapse: collapse;
-}
-
-.rental-container .detail-table th {
-	width: 76px;
-	color: #8a94a1;
-	font-weight: normal;
-	font-size: 12px;
-	text-align: left;
-	vertical-align: top;
-	padding: 7px 8px 7px 0;
-}
-
-.rental-container .detail-table td {
-	padding: 7px 0;
-	font-size: 13px;
-	overflow-wrap: anywhere;
-}
-
-.rental-container .detail-note {
-	border-top: 1px solid #e5e9ef;
-	padding-top: 18px;
-	margin-top: 16px;
-}
-
-.rental-container .detail-note b {
-	color: #778292;
-	font-size: 12px;
-}
-
-.rental-container .detail-note p {
-	font-size: 13px;
-	white-space: pre-wrap;
-	overflow-wrap: anywhere;
-}
-
-.rental-container .detail-total {
-	padding: 18px 0;
-	border-top: 1px solid #e5e9ef;
-	margin-top: 18px;
-}
-
-.rental-container .detail-total span {
-	color: #798492;
-	font-size: 13px;
-}
-
-.rental-container .detail-total strong {
-	display: block;
-	text-align: right;
-	color: #5c8ee4;
-	font-size: 28px;
-}
-
-.rental-container .rate-table td {
-	padding: 10px 5px;
-}
-
-@media ( max-width :780px) {
-	.rental-container .product-layout, .rental-container .product-layout>tbody,
-		.rental-container .product-layout>tbody>tr, .rental-container .product-layout>tbody>tr>td,
-		.rental-container .admin-layout, .rental-container .admin-layout>tbody,
-		.rental-container .admin-layout>tbody>tr, .rental-container .admin-layout>tbody>tr>td
-		{
-		display: block;
-		width: 100%;
-		box-sizing: border-box;
-	}
-	.rental-container .selection-column, .rental-container .admin-list-column
-		{
-		padding-right: 0;
-	}
-	.rental-container .preview-column {
-		padding-top: 20px;
-	}
-	.rental-container .rental-card {
-		padding: 18px;
-	}
-	.rental-container .stat-table {
-		border-spacing: 4px 0;
-		margin-left: -4px;
-	}
-	.rental-container .stat-card {
-		padding: 10px;
-	}
-	.rental-container .stat-card strong {
-		font-size: 23px;
-	}
-	.rental-container .rental-list-table td, .rental-container .rental-list-table th
-		{
-		padding: 12px 4px;
-		font-size: 11px;
-	}
-	.rental-container .applicant-table th {
-		width: 52px;
-		font-size: 12px;
-	}
-	.rental-container .applicant-table td {
-		padding-right: 4px;
-	}
-}
-
-.rental-container, .rental-container * {
+	padding: 8px 10px;
+	border: 1px solid #ced4da;
+	border-radius: 4px;
 	box-sizing: border-box;
 }
 
-.rental-container .applicant-table th {
-	white-space: nowrap;
+.field-label {
+	display: block;
+	font-weight: bold;
+	margin: 14px 0 6px;
 }
 
-.rental-container .applicant-table td:last-child {
-	padding-right: 0;
+.form-table {
+	width: 100%;
+	border-collapse: collapse;
+}
+
+.form-table th {
+	width: 80px;
+	text-align: left;
+	padding: 6px 0;
+}
+
+.form-table td {
+	padding: 6px 10px 6px 0;
+}
+
+/* 대여 신청 : 왼쪽 선택, 오른쪽 미리보기 */
+.product-layout {
+	width: 100%;
+}
+
+.selection-column {
+	width: 45%;
+	vertical-align: top;
+	padding-right: 20px;
+}
+
+.preview-column {
+	vertical-align: top;
+}
+
+.product-empty, .product-image-box {
+	background-color: #f5f6f8;
+	border: 1px solid #e1e5ea;
+	border-radius: 8px;
+	text-align: center;
+	padding: 80px 20px;
+	color: #6c757d;
+}
+
+.product-image-box img {
+	max-width: 100%;
+	max-height: 200px;
+}
+
+.rate-guide {
+	color: #3269bd;
+	font-weight: bold;
+}
+
+.method-row .choice {
+	margin-right: 20px;
+}
+
+/* ===== 버튼 ===== */
+.button-row {
+	text-align: right;
+	margin-top: 20px;
+}
+
+.rental-btn, .btn-outline, .btn-small {
+	display: inline-block;
+	padding: 10px 22px;
+	border-radius: 4px;
+	border: 1px solid #3269bd;
+	font-size: 14px;
+	cursor: pointer;
+}
+
+.rental-btn {
+	background-color: #3269bd;
+	color: #ffffff;
+}
+
+.rental-container a.rental-btn {
+	color: #ffffff;
+}
+
+.btn-outline {
+	background-color: #ffffff;
+	color: #3269bd;
+}
+
+.btn-small {
+	padding: 4px 12px;
+	background-color: #ffffff;
+	color: #dc3545;
+	border-color: #dc3545;
+}
+
+/* ===== 목록 표 ===== */
+.rental-list-table {
+	width: 100%;
+	border-collapse: collapse;
+	text-align: center;
+}
+
+.rental-list-table th {
+	background-color: #f1f3f5;
+	padding: 10px;
+	border-bottom: 1px solid #dee2e6;
+}
+
+.rental-list-table td {
+	padding: 10px;
+	border-bottom: 1px solid #eef0f2;
+}
+
+.empty-row {
+	color: #6c757d;
+}
+
+/* 대여 상태 표시 */
+.rental-status {
+	padding: 3px 10px;
+	border-radius: 10px;
+	font-size: 12px;
+	font-weight: bold;
+}
+
+.waiting {
+	background-color: #fff3cd;
+	color: #946200;
+}
+
+.renting {
+	background-color: #d7e7ff;
+	color: #1f5fbf;
+}
+
+.completed {
+	background-color: #e9ecef;
+	color: #495057;
+}
+
+/* ===== 관리자 ===== */
+.rental-admin-header {
+	width: 100%;
+	background-color: #18191c;
+	border-collapse: collapse;
+}
+
+.rental-admin-header td {
+	padding: 10px 22px;
+	height: 50px;
+}
+
+.rental-admin-header img {
+	width: 90px;
+	height: 30px;
+}
+
+.rental-admin-header .admin-title {
+	color: #73b0f8;
+	font-weight: bold;
+}
+
+.rental-admin-header a {
+	color: #e5e7eb;
+	text-decoration: none;
+	border: 1px solid #6c757d;
+	border-radius: 4px;
+	padding: 6px 16px;
+}
+
+/* 상단 건수 */
+.stat-table {
+	width: 100%;
+	margin-bottom: 10px;
+}
+
+.stat-card {
+	text-align: center;
+}
+
+.stat-card strong {
+	display: block;
+	font-size: 22px;
+}
+
+.stat-card.primary strong {
+	color: #3269bd;
+}
+
+/* 상태 필터 */
+.filter-tabs {
+	margin-bottom: 16px;
+}
+
+.filter-tabs a {
+	display: inline-block;
+	padding: 6px 14px;
+	margin-right: 6px;
+	border: 1px solid #dee2e6;
+	border-radius: 16px;
+	background-color: #ffffff;
+}
+
+.filter-tabs a.on {
+	background-color: #3269bd;
+	border-color: #3269bd;
+	color: #ffffff;
+}
+
+.model-link {
+	font-weight: bold;
+}
+
+/* 신청 상세 */
+.detail-model {
+	font-size: 20px;
+	font-weight: bold;
+}
+
+.detail-table {
+	width: 100%;
+	border-collapse: collapse;
+}
+
+.detail-table th {
+	width: 120px;
+	text-align: left;
+	background-color: #f8f9fa;
+	padding: 10px;
+	border-bottom: 1px solid #eef0f2;
+}
+
+.detail-table td {
+	padding: 10px;
+	border-bottom: 1px solid #eef0f2;
+}
+
+.detail-note {
+	margin-top: 16px;
+}
+
+.detail-total {
+	margin-top: 16px;
+	padding: 14px;
+	background-color: #f1f6ff;
+	text-align: right;
+}
+
+.detail-total strong {
+	font-size: 20px;
+	color: #3269bd;
+	margin-left: 10px;
+}
+
+/* 상품 등록/수정 폼 */
+.product-form label {
+	display: block;
+	font-weight: bold;
+	margin: 14px 0 6px;
+}
+
+.photo-area {
+	text-align: center;
+	padding: 16px;
+	background-color: #f8f9fa;
+	border: 1px solid #dee2e6;
+	margin-bottom: 8px;
+}
+
+.photo-area img {
+	max-width: 100%;
+	max-height: 180px;
+}
+
+.photo-name {
+	font-size: 12px;
+	color: #6c757d;
 }
