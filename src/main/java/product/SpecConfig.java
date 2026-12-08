@@ -38,36 +38,36 @@ public class SpecConfig {
 	
 	
 	/* 세탁기 세부스펙 */
-	private static final String[] spec_washer_type = {"드럼", "통돌이", "트윈워시", "미니"}; // 종류
-	private static final String[] spec_washer_capacity = {"5kg미만", "6~10kg", "11~15kg", "16~20kg", "21kg이상"}; // 세탁용량
-	private static final String[] spec_washer_dry = {"없음", "건조겸용", "올인원"}; // 건조기능
-	private static final String[] spec_washer_energy = {"1등급", "2등급", "3등급", "4등급"}; // 소비효율등급
+	private static final String[] spec_washer_type = {"드럼", "통돌이", "트윈워시", "미니", "기타"}; // 종류
+	private static final String[] spec_washer_capacity = {"5kg미만", "6~10kg", "11~15kg", "16~20kg", "21kg이상", "기타"}; // 세탁용량
+	private static final String[] spec_washer_dry = {"없음", "건조겸용", "올인원", "기타"}; // 건조기능
+	private static final String[] spec_washer_energy = {"1등급", "2등급", "3등급", "4등급", "기타"}; // 소비효율등급
 	
 	/* 청소기 세부스펙 */
-	private static final String[] spec_vacuum_type = {"무선스틱", "유선", "로봇"}; // 종류
-	private static final String[] spec_vacuum_suction = {"100w이하", "100~200w", "200~300w", "300w이상"}; // 흡입력
-	private static final String[] spec_vacuum_weight = {"2kg이하", "2~5kg", "5kg이상"}; // 무게
+	private static final String[] spec_vacuum_type = {"무선스틱", "유선", "로봇", "기타"}; // 종류
+	private static final String[] spec_vacuum_suction = {"100w이하", "100~200w", "200~300w", "300w이상", "기타"}; // 흡입력
+	private static final String[] spec_vacuum_weight = {"2kg이하", "2~5kg", "5kg이상", "기타"}; // 무게
 	
 	/* 냉장고 세부스펙 */
-	private static final String[] spec_fridge_type = {"일반냉장고", "양문형냉장고", "김치냉장고", "냉동고"}; // 종류
-	private static final String[] spec_fridge_door = {"1도어", "2도어", "3도어", "4도어이상"}; // 도어수
-	private static final String[] spec_fridge_capacity = {"300l이하", "300~500l", "500~700l", "700l이상"}; // 용량
-	private static final String[] spec_fridge_energy = {"1등급", "2등급", "3등급", "4등급"}; // 소비효율등급
+	private static final String[] spec_fridge_type = {"일반냉장고", "양문형냉장고", "김치냉장고", "냉동고", "기타"}; // 종류
+	private static final String[] spec_fridge_door = {"1도어", "2도어", "3도어", "4도어이상", "기타"}; // 도어수
+	private static final String[] spec_fridge_capacity = {"300l이하", "300~500l", "500~700l", "700l이상", "기타"}; // 용량
+	private static final String[] spec_fridge_energy = {"1등급", "2등급", "3등급", "4등급", "기타"}; // 소비효율등급
 	
 	/* 전자레인지 세부스펙 */
-	private static final String[] spec_microwave_type = {"전자레인지", "광파오븐", "에어프라이어겸용", "스팀오븐"}; // 종류
-	private static final String[] spec_microwave_capacity = {"20l이하", "20~30l", "30l이상"}; // 용량
-	private static final String[] spec_microwave_output = {"700w", "800w", "1000w", "1200w이상"}; // 출력
+	private static final String[] spec_microwave_type = {"전자레인지", "광파오븐", "에어프라이어겸용", "스팀오븐", "기타"}; // 종류
+	private static final String[] spec_microwave_capacity = {"20l이하", "20~30l", "30l이상", "기타"}; // 용량
+	private static final String[] spec_microwave_output = {"700w", "800w", "1000w", "1200w이상", "기타"}; // 출력
 	
 	/* tv세부스펙 */
-	private static final String[] spec_tv_size = {"39인치이하", "43인치", "50인치", "55인치", "65인치", "75인치", "85인치이상"}; // 화면크기
-	private static final String[] spec_tv_panel = {"LED", "OLED", "QLED", "QNED"}; // 패널종류
-	private static final String[] spec_tv_resolution = {"QHD", "HD", "FHD", "4k", "8k"}; // 해상도
-	private static final String[] spec_tv_rate = {"60Hz", "120Hz", "144Hz이상"}; // 주사율
+	private static final String[] spec_tv_size = {"39인치이하", "43인치", "50인치", "55인치", "65인치", "75인치", "85인치이상", "기타"}; // 화면크기
+	private static final String[] spec_tv_panel = {"LED", "OLED", "QLED", "QNED", "기타"}; // 패널종류
+	private static final String[] spec_tv_resolution = {"QHD", "HD", "FHD", "4k", "8k", "기타"}; // 해상도
+	private static final String[] spec_tv_rate = {"60Hz", "120Hz", "144Hz이상", "기타"}; // 주사율
 	
 	/* 밥솥 세부스펙 */
-	private static final String[] spec_ricecooker_capacity = {"미니", "6인용", "10인용", "14인용이상"};
-	private static final String[] spec_ricecooker_type = {"IH압력", "비압력", "열판압력", "멀티밥솥"};
+	private static final String[] spec_ricecooker_capacity = {"미니", "6인용", "10인용", "14인용이상", "기타"};
+	private static final String[] spec_ricecooker_type = {"IH압력", "비압력", "열판압력", "멀티밥솥", "기타"};
 	
 	/* cpu 세부스펙 */
 	private static final String[] spec_cpu_socket = {"TR4", "AM4", "AM5", "sWRX8", "sTR5", "LGA1851", "LGA1200", "LGA1151-V2",
@@ -268,9 +268,9 @@ public class SpecConfig {
 		
 		// 세탁기
 		valueMap.put("washer_종류", spec_washer_type);
-		valueMap.put("washer_용량", spec_washer_capacity);
-		valueMap.put("washer_건조", spec_washer_dry);
-		valueMap.put("washer_에너지효율", spec_washer_energy);
+		valueMap.put("washer_세탁용량", spec_washer_capacity);
+		valueMap.put("washer_건조기능", spec_washer_dry);
+		valueMap.put("washer_에너지효율등급", spec_washer_energy);
 		
 		
 		// 청소기
@@ -281,8 +281,8 @@ public class SpecConfig {
 		// 냉장고
 		valueMap.put("fridge_종류", spec_fridge_type);
 		valueMap.put("fridge_도어수", spec_fridge_door);
-		valueMap.put("fridge_용량", spec_fridge_capacity);
-		valueMap.put("fridge_에너지효율", spec_fridge_energy);
+		valueMap.put("fridge_용량", spec_fridge_capacity); 
+		valueMap.put("fridge_에너지효율등급", spec_fridge_energy);
 		
 		// 전자레인지
 		valueMap.put("microwave_종류", spec_microwave_type);
@@ -297,7 +297,7 @@ public class SpecConfig {
 		
 		// 밥솥
 		valueMap.put("ricecooker_용량", spec_ricecooker_capacity);
-		valueMap.put("ricecooker_종류", spec_ricecooker_type);
+		valueMap.put("ricecooker_가열방식", spec_ricecooker_type);
 		
 		
 		/*-----------------------------------------------*/

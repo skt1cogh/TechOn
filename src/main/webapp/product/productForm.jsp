@@ -16,7 +16,24 @@
 		$("#spec").hide();
 		$("#detail").hide();
 		
-		$("input[name=middle]").on("change", function(){
+		$("input[name=top]").on("change", function(){
+			$("#middle").html("");  
+			$("#spec").html("");
+			$("#detail").html("");  
+			
+			
+			$.ajax({
+				url : "productFormSpec.jsp",
+				data : {top : $(this).val()},
+				success : function(result){
+					$("#middle").html(result);
+					$("#middle").show();
+				},
+				
+			});
+			
+		}); // top
+		$(document).on("change", "input[name=middle]", function(){
 			$("#spec").html("");
 			$("#detail").html("");  
 			
@@ -221,23 +238,19 @@
 	<tr>
 		<td>스펙 대분류</td>
 		
-		<td>
-		<div class="opts wide">
-		<% for(int i=0; i<top.length; i++){ %>
+		<td id="top">
+			<div class="opts wide">
+			<% for(int i=0; i<top.length; i++){ %>
 			<label><input type="radio" name="top" value="<%=top[i]%>"><%=top[i]%></label>
-		<% } %>
+			<% } %>
 		</div>
 		</td>
 	</tr>
 	<tr>
 		<td>스펙 중분류</td>
 		
-		<td>
-		<div class="opts wide">
-		<% for(int i=0; i<m.length; i++){ %>
-			<label><input type="radio" name="middle" value="<%=m[i]%>"><%=m[i]%></label>
-		<% } %>
-		</div>
+		<td id="middle">
+		
 		</td>
 	</tr>
 	<tr>

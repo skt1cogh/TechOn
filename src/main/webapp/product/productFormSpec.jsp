@@ -2,10 +2,20 @@
 <%@ page import="product.SpecConfig" %>
 <%
 	request.setCharacterEncoding("UTF-8");
+	String top = request.getParameter("top");
 	String middle = request.getParameter("middle");
 	String value  = request.getParameter("value");
 
-	if(value != null){
+	
+		if(top != null){
+			String[] middles = SpecConfig.getMiddle(top);
+			%>
+			<div class="opts">
+			<%		for(int i=0; i<middles.length; i++){ %>
+						<label><input type="radio" name="middle" value="<%=middles[i]%>"><%=middles[i]%></label>  
+			<%		} %>
+		</div>
+<%		} else if(value != null){
 		String[] values = SpecConfig.getValue(middle, value);
 %>
 		<div class="opts">
