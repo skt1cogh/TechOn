@@ -4,12 +4,12 @@
     pageEncoding="UTF-8"%>
 <%
      int prod_num = Integer.parseInt(request.getParameter("prod_num"));
-     int page_num = Integer.parseInt(request.getParameter("page_num"));
+     int page_num = Integer.parseInt(request.getParameter("page_Num"));
      ProductDao pdao = ProductDao.getInstance();
      ProductBean pb = pdao.selectProductByNum(prod_num);
 %>
 
-<title>TechOn - 상품 상세 / 수정</title>
+<title>TechOn - 상품 상세 / 수정</title> 
 
 <%@ include file="admin_header.jsp" %>
 
