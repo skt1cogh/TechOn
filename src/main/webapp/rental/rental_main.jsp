@@ -1,439 +1,233 @@
-<%@ page language="java" contentType="text/html; charset=UTF-8"
-	pageEncoding="UTF-8"%>
+<%@page import="java.io.File"%>
+<%@page import="java.util.ArrayList"%>
+<%@page import="member.MemberBean"%>
 <%@page import="rental.RentalBean"%>
 <%@page import="rental.RentalDao"%>
-<%@page import="java.util.ArrayList"%>
-<%@page import="java.text.DecimalFormat"%>
-
+<%@ page language="java" contentType="text/html; charset=UTF-8"
+	pageEncoding="UTF-8"%>
 <%
-    request.setCharacterEncoding("UTF-8");
-
-    String remote = request.getRemoteAddr();
-
-    if(!"127.0.0.1".equals(remote)
-        && !"0:0:0:0:0:0:0:1".equals(remote)
-        && !"::1".equals(remote)){
-
-        response.setStatus(403);
-        out.print("접근할 수 없습니다.");
-        return;
-    }
-
-    String mem_id = "rental_test";
-
-    RentalDao rdao = null;
-    RentalBean member = null;
-
-    ArrayList<RentalBean> products = null;
-
-    try{
-
-        rdao = RentalDao.getInstance();
-        member = rdao.getMember(mem_id);
-
-        if(member == null || !"USER".equals(member.getRole())){
-
-            out.print("회원정보를 확인하세요.");
-            return;
-        }
-
-        products = rdao.getRentalProductList();
-
-    }catch(Exception e){
-
-        out.print("대여 서비스를 이용할 수 없습니다.");
-        return;
-    }
-
-    DecimalFormat df = new DecimalFormat("###,###");
+	if(session.getAttribute("mem_num") == null){
 %>
+<script type="text/javascript">
+		alert("로그인 후 이용 가능합니다.");
+		location.href="<%=request.getContextPath()%>/member/login.jsp";
+	</script>
+<%
+		return;
+	}
 
+	int mem_num = (Integer)session.getAttribute("mem_num");
+
+	RentalDao rdao = RentalDao.getInstance();
+	MemberBean mb = rdao.getMember(mem_num);
+	ArrayList<RentalBean> plists = rdao.productAll();
+
+	String[] category = {"NOTEBOOK", "DESKTOP", "MONITOR", "MOBILE", "APPLIANCE"};
+	String[] categoryName = {"노트북", "데스크톱", "모니터", "모바일", "가전 제품"};
+
+	String imgDir = config.getServletContext().getRealPath("/images/rental");
+%>
 <!DOCTYPE html>
-<html lang="ko">
+<html>
 <head>
 <meta charset="UTF-8">
 <title>TechOn - 대여 신청</title>
-
-<link rel="stylesheet" type="text/css"
+<link rel="stylesheet"
 	href="<%=request.getContextPath()%>/rental/rental.css">
-
 <script type="text/javascript">
+	var f_sel = new Array();
+	var s_selText = new Array();
+	var s_selNum = new Array();
+	var s_selPrice = new Array(); 
+	var s_selImage = new Array(); 
+<%
+	for(int i=0; i<category.length; i++){
+%>
+	f_sel[<%=i%>] = '<%=categoryName[i]%>';
+	s_selText[<%=i%>] = new Array();
+	s_selNum[<%=i%>] = new Array();
+	s_selPrice[<%=i%>] = new Array();
+	s_selImage[<%=i%>] = new Array();
+<%
+		int k = 0;
+		for(RentalBean pb : plists){
+			if(category[i].equals(pb.getCategory_code())){
+				String image = "";
+				File imgFile = new File(imgDir, "rental_" + pb.getRental_prod_num() + ".jpg");
+				if(imgFile.exists()){
+					image = "rental_" + pb.getRental_prod_num() + ".jpg";
+				}
+%>
+	s_selText[<%=i%>][<%=k%>] = '<%=pb.getModel_name()%>';
+	s_selNum[<%=i%>][<%=k%>] = <%=pb.getRental_prod_num()%>;
+	s_selPrice[<%=i%>][<%=k%>] = <%=pb.getDay_price()%>;
+	s_selImage[<%=i%>][<%=k%>] = '<%=image%>';
+<%
+				k++;
+			}
+		}
+	}
+%>
 
-function clearCost(){
+	function init(fm){
+		fm.category.options[0] = new Option("제품 분류를 선택하세요", "");
+		fm.rental_prod_num.options[0] = new Option("제품 모델을 선택하세요", "");
 
-    document.rentalForm.daily_price.value = "0원";
-    document.rentalForm.rental_days.value = "0일";
-    document.rentalForm.total_price.value = "0원";
+		for(i=0; i<f_sel.length; i++){
+			fm.category.options[i+1] = new Option(f_sel[i]);
+		}
+	}
 
-}
+	function firstChange(fm){
+		fIndex = fm.category.selectedIndex;
 
-function priceText(price){
+		for(i=fm.rental_prod_num.length-1; i>0; i--){
+			fm.rental_prod_num.options[i] = null;
+		}
+		document.getElementById("result").innerHTML = "<div class='product-empty'>제품을 선택하면 사진과 요금이 표시됩니다.</div>";
 
-    var str = price + "";
-    var result = "";
+		if(fIndex == 0){
+			return;
+		}
+		for(i=0; i<s_selText[fIndex-1].length; i++){
+			fm.rental_prod_num.options[i+1] = new Option(s_selText[fIndex-1][i], s_selNum[fIndex-1][i]);
+		}
+	}
 
-    for(var i = 0; i < str.length; i++){
+	function secondChange(fm){
+		fIndex = fm.category.selectedIndex;
+		sIndex = fm.rental_prod_num.selectedIndex;
 
-        if(i != 0 && (str.length-i) % 3 == 0){
-            result = result + ",";
-        }
+		area = document.getElementById("result");
+		if(sIndex == 0){
+			area.innerHTML = "<div class='product-empty'>제품을 선택하면 사진과 요금이 표시됩니다.</div>";
+			return;
+		}
 
-        result = result + str.substring(i, i+1);
-    }
+		str = "";
+		if(s_selImage[fIndex-1][sIndex-1] != ""){
+			str += "<div class='product-image-box'><img src='<%=request.getContextPath()%>
+	/images/rental/"
+					+ s_selImage[fIndex - 1][sIndex - 1] + "'></div>";
+		} else {
+			str += "<div class='product-image-box'>제품 사진이 없습니다.</div>";
+		}
+		str += "<h3>" + s_selText[fIndex - 1][sIndex - 1] + "</h3>";
+		str += "<div class='rate-guide'>일일 대여료 "
+				+ s_selPrice[fIndex - 1][sIndex - 1] + "원</div>";
+		area.innerHTML = str;
+	}
 
-    return result;
-
-}
-
-function calculateCost(){
-
-    var prices = new Array();
-
-    <%
-        for(int i = 0; i < products.size(); i++){
-
-            RentalBean rb = products.get(i);
-    %>
-
-        prices[<%=rb.getRental_prod_num()%>] =
-            <%=rb.getDay_price()%>;
-
-    <%
-        }
-    %>
-
-    var productNum =
-        document.rentalForm.rental_prod_num.value;
-
-    var start = document.rentalForm.start_date.value;
-    var end = document.rentalForm.end_date.value;
-
-    clearCost();
-
-    if(productNum == ""){
-
-        alert("대여할 모델을 선택하세요.");
-        document.rentalForm.rental_prod_num.focus();
-        return false;
-    }
-
-    if(start == ""){
-
-        alert("대여 시작일을 선택하세요.");
-        document.rentalForm.start_date.focus();
-        return false;
-    }
-
-    if(end == ""){
-
-        alert("대여 종료일을 선택하세요.");
-        document.rentalForm.end_date.focus();
-        return false;
-    }
-
-    if(start.length != 10 || end.length != 10){
-
-        alert("대여 기간을 확인하세요.");
-        return false;
-    }
-
-    var startDate = new Date(start);
-    var endDate = new Date(end);
-
-    if(isNaN(endDate-startDate)){
-
-        alert("대여 기간을 확인하세요.");
-        return false;
-    }
-
-    if(endDate < startDate){
-
-        alert("종료일은 시작일보다 빠를 수 없습니다.");
-        document.rentalForm.end_date.focus();
-        return false;
-    }
-
-    var days =
-        (endDate-startDate) / (1000*60*60*24) + 1;
-
-    var dailyPrice = prices[parseInt(productNum)];
-
-    if(isNaN(dailyPrice) || dailyPrice <= 0){
-
-        alert("대여 상품을 확인하세요.");
-        return false;
-    }
-
-    var totalPrice = dailyPrice * days;
-
-    if(totalPrice > 2147483647){
-
-        alert("대여 기간이 너무 깁니다.");
-        return false;
-    }
-
-    document.rentalForm.daily_price.value =
-        priceText(dailyPrice) + "원";
-
-    document.rentalForm.rental_days.value =
-        days + "일";
-
-    document.rentalForm.total_price.value =
-        priceText(totalPrice) + "원";
-
-    return true;
-
-}
-
-function rentalCheck(){
-
-    if(calculateCost() == false){
-        return false;
-    }
-
-    return confirm("대여를 신청하시겠습니까?");
-
-}
-
+	function rentalCheck() {
+		var f = document.rentalForm;
+		if (f.rental_prod_num.value == "") {
+			alert("대여할 제품을 선택하세요.");
+			return false;
+		}
+		if (f.start_date.value.length != 10 || f.end_date.value.length != 10) {
+			alert("시작일과 종료일을 2026-12-08 형식으로 입력하세요.");
+			f.start_date.focus();
+			return false;
+		}
+		if (f.start_date.value > f.end_date.value) {
+			alert("종료일은 시작일보다 빠를 수 없습니다.");
+			f.end_date.focus();
+			return false;
+		}
+		return confirm("대여를 신청하시겠습니까?");
+	}
 </script>
-
 </head>
-
-<body>
-
+<body class="rental-page" onLoad="init(document.rentalForm)">
 	<%@ include file="/common/header.jsp"%>
 
 	<div class="rental-container">
-
 		<div class="sub-tab">
-
-			<a href="rental_main.jsp" class="on">대여 신청</a> <a href="list.jsp">내
+			<a class="on" href="rental_main.jsp">대여 신청</a> <a href="list.jsp">내
 				대여 내역</a>
-
 		</div>
-
 		<h1>대여 신청</h1>
+		<p class="page-desc">필요한 제품과 대여 기간을 선택해 주세요.</p>
 
-		<p class="page-desc">신청자 정보를 확인하고 필요한 모델과 기간을 선택하세요.</p>
-
-		<form name="rentalForm" method="post" action="list.jsp"
+		<form name="rentalForm" method="post" action="rentalPro.jsp"
 			onsubmit="return rentalCheck()">
+			<div class="rental-card">
+				<h2>신청자 정보</h2>
+				<p class="section-desc">회원정보를 기준으로 신청됩니다.</p>
+				<table class="form-table applicant-table">
+					<tr>
+						<th>이름</th>
+						<td><input type="text" value="<%=mb.getName()%>" readonly></td>
+						<th>연락처</th>
+						<td><input type="text" value="<%=mb.getPhone()%>" readonly></td>
+					</tr>
+					<tr>
+						<th>이메일</th>
+						<td colspan="3"><input type="text" value="<%=mb.getEmail()%>"
+							readonly></td>
+					</tr>
+					<tr>
+						<th>주소</th>
+						<td colspan="3"><input type="text"
+							value="<%=mb.getAddress()%>" readonly></td>
+					</tr>
+				</table>
+			</div>
 
-			<table class="layout-table" cellspacing="0">
+			<div class="rental-card rental-choice-card">
+				<h2>대여 정보</h2>
+				<table class="product-layout">
+					<tr>
+						<td class="selection-column"><label class="field-label">제품
+								분류</label> <select name="category" onChange="firstChange(this.form)"></select>
 
-				<tr>
+							<label class="field-label">제품 모델</label> <select
+							name="rental_prod_num" onChange="secondChange(this.form)"></select>
 
-					<td class="main-column">
+							<label class="field-label">시작일</label> <input type="text"
+							name="start_date" maxlength="10" placeholder="2026-12-08">
 
-						<div class="rental-card">
+							<label class="field-label">종료일</label> <input type="text"
+							name="end_date" maxlength="10" placeholder="2026-12-10">
 
-							<h2>신청자 정보</h2>
+							<p class="field-help">시작일과 종료일을 모두 포함해 계산합니다.</p> <%
+ if (plists.size() == 0) {
+ %>
+							<p class="field-help">등록된 대여 제품이 없습니다.</p> <%
+ }
+ %></td>
 
-							<p class="section-desc">별도로 입력하지 않으면 기존 회원정보로 신청됩니다.</p>
-
-							<table class="form-table">
-
-								<tr>
-
-									<th>이름</th>
-
-									<td><input type="text" name="rental_name" maxlength="30"
-										placeholder="<%=rdao.changeHtml(member.getName())%>">
-									</td>
-
-									<th>연락처</th>
-
-									<td><input type="text" name="rental_phone" maxlength="20"
-										placeholder="<%=rdao.changeHtml(member.getPhone())%>">
-									</td>
-
-								</tr>
-
-								<tr>
-
-									<th>이메일</th>
-
-									<td colspan="3"><input type="text" name="rental_email"
-										class="wide" maxlength="50"
-										placeholder="<%=rdao.changeHtml(member.getEmail())%>">
-									</td>
-
-								</tr>
-
-								<tr>
-
-									<th>주소</th>
-
-									<td colspan="3"><input type="text" name="rental_address"
-										class="wide" maxlength="200"
-										placeholder="<%=rdao.changeHtml(member.getAddress())%>">
-									</td>
-
-								</tr>
-
-							</table>
-
-						</div>
-
-						<div class="rental-card">
-
-							<h2>대여 정보</h2>
-
-							<table class="form-table">
-
-								<tr>
-
-									<th>모델</th>
-
-									<td colspan="3"><select name="rental_prod_num"
-										onchange="clearCost()">
-
-											<option value="">대여할 모델을 선택하세요</option>
-
-											<%
-                                            for(int i = 0;
-                                                i < products.size(); i++){
-
-                                                RentalBean rb = products.get(i);
-                                        %>
-
-											<option value="<%=rb.getRental_prod_num()%>">
-
-												<%=rdao.changeHtml(rb.getModel_name())%> · 1일
-												<%=df.format(rb.getDay_price())%>원
-
-											</option>
-
-											<%
-                                            }
-                                        %>
-
-									</select></td>
-
-								</tr>
-
-								<tr>
-
-									<th>시작일</th>
-
-									<td><input type="date" name="start_date"
-										onchange="clearCost()"></td>
-
-									<th>종료일</th>
-
-									<td><input type="date" name="end_date"
-										onchange="clearCost()"></td>
-
-								</tr>
-
-								<tr>
-
-									<th>대여 방법</th>
-
-									<td colspan="3"><label class="choice"> <input
-											type="radio" name="rental_method" value="방문" checked>
-											방문
-									</label> <label class="choice"> <input type="radio"
-											name="rental_method" value="출장"> 출장
-									</label> <label class="choice"> <input type="radio"
-											name="rental_method" value="배송"> 배송
-									</label></td>
-
-								</tr>
-
-								<tr>
-
-									<th>요청사항</th>
-
-									<td colspan="3"><textarea name="rental_note" rows="4"
-											maxlength="160" placeholder="필요한 요청사항을 적어 주세요. (선택)"></textarea>
-
-									</td>
-
-								</tr>
-
-							</table>
-
-							<div class="button-row">
-
-								<input type="button" class="rental-btn" value="비용 계산"
-									onclick="calculateCost()"> &nbsp; <input type="submit"
-									class="rental-btn" value="대여 신청하기">
-
+						<td class="preview-column">
+							<div class="product-summary">
+								<div id="result">
+									<div class="product-empty">제품을 선택하면 사진과 요금이 표시됩니다.</div>
+								</div>
+								<p class="field-help">총 대여 비용은 일일 대여료 x 대여 일수로 신청할 때 계산됩니다.</p>
 							</div>
+						</td>
+					</tr>
+				</table>
 
-						</div>
+				<label class="field-label method-title">대여 방법</label>
+				<div class="method-row">
+					<label class="choice"><input type="radio"
+						name="rental_method" value="방문" checked> 방문</label> <label
+						class="choice"><input type="radio" name="rental_method"
+						value="출장"> 출장</label> <label class="choice"><input
+						type="radio" name="rental_method" value="배송"> 배송</label>
+				</div>
 
-					</td>
+				<label class="field-label">요청사항</label>
+				<textarea name="rental_note" rows="4" maxlength="160"
+					placeholder="필요한 요청사항을 적어 주세요. (선택)"></textarea>
 
-					<td class="side-column">
-
-						<div class="rental-card">
-
-							<h2>예상 대여 비용</h2>
-
-							<table class="price-table">
-
-								<tr>
-
-									<td>일일 대여료</td>
-
-									<td><input type="text" name="daily_price" value="0원"
-										readonly></td>
-
-								</tr>
-
-								<tr>
-
-									<td>대여 기간</td>
-
-									<td><input type="text" name="rental_days" value="0일"
-										readonly></td>
-
-								</tr>
-
-								<tr class="total-row">
-
-									<td><b>총 대여 비용</b></td>
-
-									<td><input type="text" name="total_price"
-										class="total-price" value="0원" readonly></td>
-
-								</tr>
-
-							</table>
-
-						</div>
-
-						<div class="rental-card">
-
-							<h2>대여 안내</h2>
-
-							<p class="step">01 &nbsp; 정보 입력</p>
-
-							<p class="step">02 &nbsp; 비용 확인 및 신청</p>
-
-							<p class="step">03 &nbsp; 관리자 승인 및 수령</p>
-
-							<hr>
-
-							<p>신청 후 내 대여 내역에서 상태를 확인할 수 있습니다.</p>
-
-							<p class="muted">일일 대여료와 대여 기간을 기준으로 총 대여 비용을 계산합니다.</p>
-
-						</div>
-
-					</td>
-
-				</tr>
-
-			</table>
-
+				<div class="button-row">
+					<input type="submit" class="rental-btn" value="대여 신청하기">
+				</div>
+			</div>
 		</form>
-
 	</div>
 
 	<%@ include file="/common/footer.jsp"%>
-
 </body>
 </html>

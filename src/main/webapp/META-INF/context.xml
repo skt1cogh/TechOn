@@ -1,12 +1,12 @@
 <?xml version="1.0" encoding="UTF-8"?>
-
 <Context>
     <Resource
         name="jdbc/OracleDB"
         auth="Container"
         type="javax.sql.DataSource"
+        factory="org.apache.tomcat.dbcp.dbcp2.BasicDataSourceFactory"
         driverClassName="oracle.jdbc.OracleDriver"
-		url="jdbc:oracle:thin:@173.12.5.92:1521:xe"
+        url="jdbc:oracle:thin:@173.12.5.92:1521:xe"
         username="sqlid"
         password="sqlpw"
         defaultAutoCommit="true"
