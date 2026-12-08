@@ -6,7 +6,7 @@
         auth="Container"
         type="javax.sql.DataSource"
         driverClassName="oracle.jdbc.OracleDriver"
-		url="jdbc:oracle:thin:@localhost:1521:xe"
+		url="jdbc:oracle:thin:@173.12.5.92:1521:xe"
         username="sqlid"
         password="sqlpw"
         defaultAutoCommit="true"
