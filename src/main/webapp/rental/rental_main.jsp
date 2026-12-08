@@ -4,11 +4,11 @@
 <%@page import="rental.RentalBean"%>
 <%@page import="rental.RentalDao"%>
 <%@ page language="java" contentType="text/html; charset=UTF-8"
-    pageEncoding="UTF-8"%>
+	pageEncoding="UTF-8"%>
 <%
 	if(session.getAttribute("mem_num") == null){
 %>
-	<script type="text/javascript">
+<script type="text/javascript">
 		alert("로그인 후 이용 가능합니다.");
 		location.href="<%=request.getContextPath()%>/member/login.jsp";
 	</script>
@@ -32,7 +32,8 @@
 <head>
 <meta charset="UTF-8">
 <title>TechOn - 대여 신청</title>
-<link rel="stylesheet" href="<%=request.getContextPath()%>/rental/rental.css">
+<link rel="stylesheet"
+	href="<%=request.getContextPath()%>/rental/rental.css">
 <script type="text/javascript">
 	var f_sel = new Array();
 	var s_selText = new Array();
@@ -105,27 +106,30 @@
 
 		str = "";
 		if(s_selImage[fIndex-1][sIndex-1] != ""){
-			str += "<div class='product-image-box'><img src='<%=request.getContextPath()%>/images/rental/" + s_selImage[fIndex-1][sIndex-1] + "'></div>";
-		}else{
+			str += "<div class='product-image-box'><img src='<%=request.getContextPath()%>
+	/images/rental/"
+					+ s_selImage[fIndex - 1][sIndex - 1] + "'></div>";
+		} else {
 			str += "<div class='product-image-box'>제품 사진이 없습니다.</div>";
 		}
-		str += "<h3>" + s_selText[fIndex-1][sIndex-1] + "</h3>";
-		str += "<div class='rate-guide'>일일 대여료 " + s_selPrice[fIndex-1][sIndex-1] + "원</div>";
+		str += "<h3>" + s_selText[fIndex - 1][sIndex - 1] + "</h3>";
+		str += "<div class='rate-guide'>일일 대여료 "
+				+ s_selPrice[fIndex - 1][sIndex - 1] + "원</div>";
 		area.innerHTML = str;
 	}//secondChange
 
-	function rentalCheck(){
+	function rentalCheck() {
 		var f = document.rentalForm;
-		if(f.rental_prod_num.value == ""){
+		if (f.rental_prod_num.value == "") {
 			alert("대여할 제품을 선택하세요.");
 			return false;
 		}
-		if(f.start_date.value.length != 10 || f.end_date.value.length != 10){
+		if (f.start_date.value.length != 10 || f.end_date.value.length != 10) {
 			alert("시작일과 종료일을 2026-12-08 형식으로 입력하세요.");
 			f.start_date.focus();
 			return false;
 		}
-		if(f.start_date.value > f.end_date.value){
+		if (f.start_date.value > f.end_date.value) {
 			alert("종료일은 시작일보다 빠를 수 없습니다.");
 			f.end_date.focus();
 			return false;
@@ -135,91 +139,95 @@
 </script>
 </head>
 <body class="rental-page" onLoad="init(document.rentalForm)">
-<%@ include file="/common/header.jsp" %>
+	<%@ include file="/common/header.jsp"%>
 
-<div class="rental-container">
-	<div class="sub-tab">
-		<a class="on" href="rental_main.jsp">대여 신청</a>
-		<a href="list.jsp">내 대여 내역</a>
+	<div class="rental-container">
+		<div class="sub-tab">
+			<a class="on" href="rental_main.jsp">대여 신청</a> <a href="list.jsp">내
+				대여 내역</a>
+		</div>
+		<h1>대여 신청</h1>
+		<p class="page-desc">필요한 제품과 대여 기간을 선택해 주세요.</p>
+
+		<form name="rentalForm" method="post" action="rentalPro.jsp"
+			onsubmit="return rentalCheck()">
+			<div class="rental-card">
+				<h2>신청자 정보</h2>
+				<p class="section-desc">회원정보를 기준으로 신청됩니다.</p>
+				<table class="form-table applicant-table">
+					<tr>
+						<th>이름</th>
+						<td><input type="text" value="<%=mb.getName()%>" readonly></td>
+						<th>연락처</th>
+						<td><input type="text" value="<%=mb.getPhone()%>" readonly></td>
+					</tr>
+					<tr>
+						<th>이메일</th>
+						<td colspan="3"><input type="text" value="<%=mb.getEmail()%>"
+							readonly></td>
+					</tr>
+					<tr>
+						<th>주소</th>
+						<td colspan="3"><input type="text"
+							value="<%=mb.getAddress()%>" readonly></td>
+					</tr>
+				</table>
+			</div>
+
+			<div class="rental-card rental-choice-card">
+				<h2>대여 정보</h2>
+				<table class="product-layout">
+					<tr>
+						<td class="selection-column"><label class="field-label">제품
+								분류</label> <select name="category" onChange="firstChange(this.form)"></select>
+
+							<label class="field-label">제품 모델</label> <select
+							name="rental_prod_num" onChange="secondChange(this.form)"></select>
+
+							<label class="field-label">시작일</label> <input type="text"
+							name="start_date" maxlength="10" placeholder="2026-12-08">
+
+							<label class="field-label">종료일</label> <input type="text"
+							name="end_date" maxlength="10" placeholder="2026-12-10">
+
+							<p class="field-help">시작일과 종료일을 모두 포함해 계산합니다.</p> <%
+ if (plists.size() == 0) {
+ %>
+							<p class="field-help">등록된 대여 제품이 없습니다.</p> <%
+ }
+ %></td>
+
+						<td class="preview-column">
+							<div class="product-summary">
+								<div id="result">
+									<div class="product-empty">제품을 선택하면 사진과 요금이 표시됩니다.</div>
+								</div>
+								<p class="field-help">총 대여 비용은 일일 대여료 x 대여 일수로 신청할 때 계산됩니다.</p>
+							</div>
+						</td>
+					</tr>
+				</table>
+
+				<label class="field-label method-title">대여 방법</label>
+				<div class="method-row">
+					<label class="choice"><input type="radio"
+						name="rental_method" value="방문" checked> 방문</label> <label
+						class="choice"><input type="radio" name="rental_method"
+						value="출장"> 출장</label> <label class="choice"><input
+						type="radio" name="rental_method" value="배송"> 배송</label>
+				</div>
+
+				<label class="field-label">요청사항</label>
+				<textarea name="rental_note" rows="4" maxlength="160"
+					placeholder="필요한 요청사항을 적어 주세요. (선택)"></textarea>
+
+				<div class="button-row">
+					<input type="submit" class="rental-btn" value="대여 신청하기">
+				</div>
+			</div>
+		</form>
 	</div>
-	<h1>대여 신청</h1>
-	<p class="page-desc">필요한 제품과 대여 기간을 선택해 주세요.</p>
 
-	<form name="rentalForm" method="post" action="rentalPro.jsp" onsubmit="return rentalCheck()">
-		<div class="rental-card">
-			<h2>신청자 정보</h2>
-			<p class="section-desc">회원정보를 기준으로 신청됩니다.</p>
-			<table class="form-table applicant-table">
-				<tr>
-					<th>이름</th>
-					<td><input type="text" value="<%=mb.getName()%>" readonly></td>
-					<th>연락처</th>
-					<td><input type="text" value="<%=mb.getPhone()%>" readonly></td>
-				</tr>
-				<tr>
-					<th>이메일</th>
-					<td colspan="3"><input type="text" value="<%=mb.getEmail()%>" readonly></td>
-				</tr>
-				<tr>
-					<th>주소</th>
-					<td colspan="3"><input type="text" value="<%=mb.getAddress()%>" readonly></td>
-				</tr>
-			</table>
-		</div>
-
-		<div class="rental-card rental-choice-card">
-			<h2>대여 정보</h2>
-			<table class="product-layout">
-				<tr>
-					<td class="selection-column">
-						<label class="field-label">제품 분류</label>
-						<select name="category" onChange="firstChange(this.form)"></select>
-
-						<label class="field-label">제품 모델</label>
-						<select name="rental_prod_num" onChange="secondChange(this.form)"></select>
-
-						<label class="field-label">시작일</label>
-						<input type="text" name="start_date" maxlength="10" placeholder="2026-12-08">
-
-						<label class="field-label">종료일</label>
-						<input type="text" name="end_date" maxlength="10" placeholder="2026-12-10">
-
-						<p class="field-help">시작일과 종료일을 모두 포함해 계산합니다.</p>
-					<%
-						if(plists.size() == 0){
-					%>
-						<p class="field-help">등록된 대여 제품이 없습니다.</p>
-					<%
-						}
-					%>
-					</td>
-
-					<td class="preview-column">
-						<div class="product-summary">
-							<div id="result"><div class="product-empty">제품을 선택하면 사진과 요금이 표시됩니다.</div></div>
-							<p class="field-help">총 대여 비용은 일일 대여료 x 대여 일수로 신청할 때 계산됩니다.</p>
-						</div>
-					</td>
-				</tr>
-			</table>
-
-			<label class="field-label method-title">대여 방법</label>
-			<div class="method-row">
-				<label class="choice"><input type="radio" name="rental_method" value="방문" checked> 방문</label>
-				<label class="choice"><input type="radio" name="rental_method" value="출장"> 출장</label>
-				<label class="choice"><input type="radio" name="rental_method" value="배송"> 배송</label>
-			</div>
-
-			<label class="field-label">요청사항</label>
-			<textarea name="rental_note" rows="4" maxlength="160" placeholder="필요한 요청사항을 적어 주세요. (선택)"></textarea>
-
-			<div class="button-row">
-				<input type="submit" class="rental-btn" value="대여 신청하기">
-			</div>
-		</div>
-	</form>
-</div>
-
-<%@ include file="/common/footer.jsp" %>
+	<%@ include file="/common/footer.jsp"%>
 </body>
 </html>

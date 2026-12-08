@@ -31,7 +31,7 @@
 		pb = rdao.selectByProdNum(Integer.parseInt(num));
 	}
 	if(pb == null){
-		pb = new RentalBean(); // 빈 값 (새 상품)
+		pb = new RentalBean();
 		pb.setModel_name("");
 		pb.setCategory_code("NOTEBOOK");
 	}

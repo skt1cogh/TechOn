@@ -7,7 +7,6 @@
 <%
 	request.setCharacterEncoding("UTF-8");
 
-	// 관리자 확인 (수업 mall_top.jsp, 팀 loginPro.jsp 처럼 아이디가 admin인지)
 	String mem_id = (String)session.getAttribute("mem_id");
 	if(mem_id == null){
 %>
@@ -29,7 +28,6 @@
 	}
 	RentalDao rdao = RentalDao.getInstance();
 
-	// 상태 필터 (없으면 전체)
 	String status = request.getParameter("status");
 	if(status == null){
 		status = "";
@@ -81,7 +79,7 @@
 		%>
 			<a href="rentalList.jsp?status=<%=states[i]%>" <%if(status.equals(states[i])){%> class="on" <%}%>><%=states[i]%></a>
 		<%
-			}//for
+			}
 		%>
 		</div>
 
@@ -102,7 +100,7 @@
 					out.println("<tr><td colspan=6>대여 신청 내역이 없습니다.</td></tr>");
 				}else{
 					for(RentalBean rb : lists){
-						String statusClass = "completed"; // 반납완료, 취소
+						String statusClass = "completed";
 						if(rb.getRental_status().equals("신청완료")){
 							statusClass = "waiting";
 						}else if(rb.getRental_status().equals("대여중")){
