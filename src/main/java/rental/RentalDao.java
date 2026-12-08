@@ -1,0 +1,579 @@
+package rental;
+
+import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.util.ArrayList;
+
+import javax.naming.Context;
+import javax.naming.InitialContext;
+import javax.sql.DataSource;
+
+import com.oreilly.servlet.MultipartRequest;
+
+import member.MemberBean;
+
+public class RentalDao {
+
+	Connection conn = null;
+	PreparedStatement pstmt = null;
+	ResultSet rs = null;
+
+	private static RentalDao rdao;
+	Context initContext;
+
+	public static RentalDao getInstance() {
+		if(rdao == null) {
+			rdao = new RentalDao();
+		}
+		return rdao;
+	}//getInstance
+
+	private RentalDao() {
+		try {
+			initContext = new InitialContext();
+			Context envContext = (Context) initContext.lookup("java:comp/env");
+			DataSource ds = (DataSource) envContext.lookup("jdbc/OracleDB");
+			conn = ds.getConnection();
+
+		} catch (Exception e) {
+			e.printStackTrace();
+		}
+	}//RentalDao
+
+	public MemberBean getMember(int mem_num) {
+		MemberBean mb = null;
+		String sql = "select * from members where mem_num=?";
+		try {
+			pstmt = conn.prepareStatement(sql);
+			pstmt.setInt(1, mem_num);
+			rs = pstmt.executeQuery();
+			if(rs.next()) {
+				mb = new MemberBean();
+				mb.setMem_num(rs.getInt("mem_num"));
+				mb.setId(rs.getString("id"));
+				mb.setName(rs.getString("name"));
+				mb.setNickname(rs.getString("nickname"));
+				mb.setPhone(rs.getString("phone"));
+				mb.setEmail(rs.getString("email"));
+				mb.setAddress(rs.getString("address"));
+				mb.setRole(rs.getString("role"));
+			}
+		} catch (SQLException e) {
+			e.printStackTrace();
+		} finally {
+			try {
+				if(rs != null)
+					rs.close();
+				if(pstmt != null)
+					pstmt.close();
+			} catch (SQLException e) {
+				e.printStackTrace();
+			}
+		}
+		return mb;
+	}//getMember
+
+	public ArrayList<RentalBean> productAll() {
+		ArrayList<RentalBean> lists = new ArrayList<RentalBean>();
+		String sql = "select * from rental_product order by category_code, rental_prod_num";
+		try {
+			pstmt = conn.prepareStatement(sql);
+			rs = pstmt.executeQuery();
+			while(rs.next()) {
+				RentalBean pb = makeProductBean(rs);
+				lists.add(pb);
+			}
+		} catch (SQLException e) {
+			e.printStackTrace();
+		} finally {
+			try {
+				if(rs != null)
+					rs.close();
+				if(pstmt != null)
+					pstmt.close();
+			} catch (SQLException e) {
+				e.printStackTrace();
+			}
+		}
+		return lists;
+	}//productAll
+
+	public RentalBean selectByProdNum(int rental_prod_num) {
+		RentalBean pb = null;
+		String sql = "select * from rental_product where rental_prod_num=?";
+		try {
+			pstmt = conn.prepareStatement(sql);
+			pstmt.setInt(1, rental_prod_num);
+			rs = pstmt.executeQuery();
+			if(rs.next()) {
+				pb = makeProductBean(rs);
+			}
+		} catch (SQLException e) {
+			e.printStackTrace();
+		} finally {
+			try {
+				if(rs != null)
+					rs.close();
+				if(pstmt != null)
+					pstmt.close();
+			} catch (SQLException e) {
+				e.printStackTrace();
+			}
+		}
+		return pb;
+	}//selectByProdNum
+
+	public int getNextProdNum() {
+		int num = -1;
+		String sql = "select seq_rental_product.nextval as num from dual";
+		try {
+			pstmt = conn.prepareStatement(sql);
+			rs = pstmt.executeQuery();
+			if(rs.next()) {
+				num = rs.getInt("num");
+			}
+		} catch (SQLException e) {
+			e.printStackTrace();
+		} finally {
+			try {
+				if(rs != null)
+					rs.close();
+				if(pstmt != null)
+					pstmt.close();
+			} catch (SQLException e) {
+				e.printStackTrace();
+			}
+		}
+		return num;
+	}//getNextProdNum
+
+	public int insertProduct(int rental_prod_num, MultipartRequest mr) {
+		int cnt = -1;
+		String sql = "insert into rental_product(rental_prod_num, category_code, model_name, day_price) values(?,?,?,?)";
+		try {
+			pstmt = conn.prepareStatement(sql);
+			pstmt.setInt(1, rental_prod_num);
+			pstmt.setString(2, mr.getParameter("category_code"));
+			pstmt.setString(3, mr.getParameter("model_name"));
+			pstmt.setInt(4, Integer.parseInt(mr.getParameter("day_price")));
+
+			cnt = pstmt.executeUpdate();
+
+		} catch (Exception e) {
+			e.printStackTrace();
+		} finally {
+			try {
+				if(pstmt != null)
+					pstmt.close();
+			} catch (SQLException e) {
+				e.printStackTrace();
+			}
+		}
+		return cnt;
+	}//insertProduct
+
+	public int updateProduct(MultipartRequest mr) {
+		int cnt = -1;
+		String sql = "update rental_product set category_code=?, model_name=?, day_price=? where rental_prod_num=?";
+		try {
+			pstmt = conn.prepareStatement(sql);
+			pstmt.setString(1, mr.getParameter("category_code"));
+			pstmt.setString(2, mr.getParameter("model_name"));
+			pstmt.setInt(3, Integer.parseInt(mr.getParameter("day_price")));
+			pstmt.setInt(4, Integer.parseInt(mr.getParameter("rental_prod_num")));
+
+			cnt = pstmt.executeUpdate();
+
+		} catch (Exception e) {
+			e.printStackTrace();
+		} finally {
+			try {
+				if(pstmt != null)
+					pstmt.close();
+			} catch (SQLException e) {
+				e.printStackTrace();
+			}
+		}
+		return cnt;
+	}//updateProduct
+
+	public RentalBean makeProductBean(ResultSet rs) throws SQLException {
+		RentalBean pb = new RentalBean();
+		pb.setRental_prod_num(rs.getInt("rental_prod_num"));
+		pb.setCategory_code(rs.getString("category_code"));
+		pb.setModel_name(rs.getString("model_name"));
+		pb.setDay_price(rs.getInt("day_price"));
+		return pb;
+	}//makeProductBean
+
+	public int getDays(String start_date, String end_date) {
+		int days = -1;
+		String sql = "select to_date(?,'YYYY-MM-DD') - to_date(?,'YYYY-MM-DD') + 1 as days from dual";
+		try {
+			pstmt = conn.prepareStatement(sql);
+			pstmt.setString(1, end_date);
+			pstmt.setString(2, start_date);
+			rs = pstmt.executeQuery();
+			if(rs.next()) {
+				days = rs.getInt("days");
+			}
+		} catch (SQLException e) {
+			e.printStackTrace();
+		} finally {
+			try {
+				if(rs != null)
+					rs.close();
+				if(pstmt != null)
+					pstmt.close();
+			} catch (SQLException e) {
+				e.printStackTrace();
+			}
+		}
+		return days;
+	}//getDays
+
+	public int insertRental(RentalBean rb) {
+		int cnt = -1;
+		String sql = "insert into rental(rental_num, mem_num, rental_prod_num, rental_note, rental_cost, "
+				+ "rental_method, rental_status, start_date, end_date, reg_date) "
+				+ "values(seq_rental.nextval,?,?,?,?,?,'신청완료',to_date(?,'YYYY-MM-DD'),to_date(?,'YYYY-MM-DD'),sysdate)";
+		try {
+			pstmt = conn.prepareStatement(sql);
+			pstmt.setInt(1, rb.getMem_num());
+			pstmt.setInt(2, rb.getRental_prod_num());
+			pstmt.setString(3, rb.getRental_note());
+			pstmt.setInt(4, rb.getRental_cost());
+			pstmt.setString(5, rb.getRental_method());
+			pstmt.setString(6, rb.getStart_date());
+			pstmt.setString(7, rb.getEnd_date());
+
+			cnt = pstmt.executeUpdate();
+
+		} catch (SQLException e) {
+			e.printStackTrace();
+		} finally {
+			try {
+				if(pstmt != null)
+					pstmt.close();
+			} catch (SQLException e) {
+				e.printStackTrace();
+			}
+		}
+		return cnt;
+	}//insertRental
+
+	String listSql = "select r.*, p.model_name, p.category_code, m.name, m.phone, m.email, m.address, "
+			+ "to_char(r.start_date,'YYYY-MM-DD') as start_text, "
+			+ "to_char(r.end_date,'YYYY-MM-DD') as end_text, "
+			+ "to_char(r.reg_date,'YYYY-MM-DD HH24:MI') as reg_text "
+			+ "from rental r inner join rental_product p on r.rental_prod_num = p.rental_prod_num "
+			+ "left outer join members m on r.mem_num = m.mem_num ";
+
+	public ArrayList<RentalBean> getRentalList(int mem_num) {
+		ArrayList<RentalBean> lists = new ArrayList<RentalBean>();
+		String sql = listSql + "where r.mem_num=? order by r.rental_num desc";
+		try {
+			pstmt = conn.prepareStatement(sql);
+			pstmt.setInt(1, mem_num);
+			rs = pstmt.executeQuery();
+			while(rs.next()) {
+				RentalBean rb = makeRentalBean(rs);
+				lists.add(rb);
+			}
+		} catch (SQLException e) {
+			e.printStackTrace();
+		} finally {
+			try {
+				if(rs != null)
+					rs.close();
+				if(pstmt != null)
+					pstmt.close();
+			} catch (SQLException e) {
+				e.printStackTrace();
+			}
+		}
+		return lists;
+	}//getRentalList
+
+	public ArrayList<RentalBean> getAllRental(String status) {
+		ArrayList<RentalBean> lists = new ArrayList<RentalBean>();
+		String sql = listSql;
+		if(status != null && !status.equals("")) {
+			sql += "where r.rental_status=? ";
+		}
+		sql += "order by r.rental_num desc";
+		try {
+			pstmt = conn.prepareStatement(sql);
+			if(status != null && !status.equals("")) {
+				pstmt.setString(1, status);
+			}
+			rs = pstmt.executeQuery();
+			while(rs.next()) {
+				RentalBean rb = makeRentalBean(rs);
+				lists.add(rb);
+			}
+		} catch (SQLException e) {
+			e.printStackTrace();
+		} finally {
+			try {
+				if(rs != null)
+					rs.close();
+				if(pstmt != null)
+					pstmt.close();
+			} catch (SQLException e) {
+				e.printStackTrace();
+			}
+		}
+		return lists;
+	}//getAllRental
+
+	public RentalBean selectByRentalNum(int rental_num) {
+		RentalBean rb = null;
+		String sql = listSql + "where r.rental_num=?";
+		try {
+			pstmt = conn.prepareStatement(sql);
+			pstmt.setInt(1, rental_num);
+			rs = pstmt.executeQuery();
+			if(rs.next()) {
+				rb = makeRentalBean(rs);
+			}
+		} catch (SQLException e) {
+			e.printStackTrace();
+		} finally {
+			try {
+				if(rs != null)
+					rs.close();
+				if(pstmt != null)
+					pstmt.close();
+			} catch (SQLException e) {
+				e.printStackTrace();
+			}
+		}
+		return rb;
+	}//selectByRentalNum
+
+	public int getStatusCount(String status) {
+		int cnt = 0;
+		String sql = "select count(*) as cnt from rental where rental_status=?";
+		try {
+			pstmt = conn.prepareStatement(sql);
+			pstmt.setString(1, status);
+			rs = pstmt.executeQuery();
+			if(rs.next()) {
+				cnt = rs.getInt("cnt");
+			}
+		} catch (SQLException e) {
+			e.printStackTrace();
+		} finally {
+			try {
+				if(rs != null)
+					rs.close();
+				if(pstmt != null)
+					pstmt.close();
+			} catch (SQLException e) {
+				e.printStackTrace();
+			}
+		}
+		return cnt;
+	}//getStatusCount
+
+	public int cancelRental(int rental_num, int mem_num) {
+		int cnt = -1;
+		String sql = "update rental set rental_status='취소' "
+				+ "where rental_num=? and mem_num=? and rental_status='신청완료'";
+		try {
+			pstmt = conn.prepareStatement(sql);
+			pstmt.setInt(1, rental_num);
+			pstmt.setInt(2, mem_num);
+
+			cnt = pstmt.executeUpdate();
+
+		} catch (SQLException e) {
+			e.printStackTrace();
+		} finally {
+			try {
+				if(pstmt != null)
+					pstmt.close();
+			} catch (SQLException e) {
+				e.printStackTrace();
+			}
+		}
+		return cnt;
+	}//cancelRental
+
+	public int updateStatus(int rental_num, String rental_status) {
+		int cnt = -1;
+		String sql = "update rental set rental_status=? where rental_num=?";
+		try {
+			pstmt = conn.prepareStatement(sql);
+			pstmt.setString(1, rental_status);
+			pstmt.setInt(2, rental_num);
+
+			cnt = pstmt.executeUpdate();
+
+		} catch (SQLException e) {
+			e.printStackTrace();
+		} finally {
+			try {
+				if(pstmt != null)
+					pstmt.close();
+			} catch (SQLException e) {
+				e.printStackTrace();
+			}
+		}
+		return cnt;
+	}//updateStatus
+
+	public RentalBean makeRentalBean(ResultSet rs) throws SQLException {
+		RentalBean rb = new RentalBean();
+		rb.setRental_num(rs.getInt("rental_num"));
+		rb.setMem_num(rs.getInt("mem_num"));
+		rb.setRental_prod_num(rs.getInt("rental_prod_num"));
+		rb.setRental_note(rs.getString("rental_note"));
+		rb.setRental_cost(rs.getInt("rental_cost"));
+		rb.setRental_method(rs.getString("rental_method"));
+		rb.setRental_status(rs.getString("rental_status"));
+		rb.setStart_date(rs.getString("start_text"));
+		rb.setEnd_date(rs.getString("end_text"));
+		rb.setReg_date(rs.getString("reg_text"));
+		rb.setModel_name(rs.getString("model_name"));
+		rb.setCategory_code(rs.getString("category_code"));
+		rb.setName(rs.getString("name"));
+		rb.setPhone(rs.getString("phone"));
+		rb.setEmail(rs.getString("email"));
+		rb.setAddress(rs.getString("address"));
+		return rb;
+	}//makeRentalBean
+
+	public int countRental(String[] statuses, String deviceType, String keyword) {
+		int count = 0;
+
+		ArrayList<String> params = new ArrayList<String>();
+		String sql = "select count(*) from rental rn "
+				   + "join rental_product rp on rn.rental_prod_num = rp.rental_prod_num "
+				   + "where 1=1 ";
+
+		if(statuses != null && statuses.length > 0) {
+			sql += "and rn.rental_status in (";
+			for(int i = 0; i < statuses.length; i++) {
+				sql += (i == 0) ? "?" : ", ?";
+				params.add(statuses[i]);
+			}
+			sql += ") ";
+		}
+
+		if(deviceType != null && !deviceType.equals("") && !deviceType.equals("all")) {
+			sql += "and rp.category_code = ? ";
+			params.add(deviceType);
+		}
+
+		if(keyword != null && !keyword.equals("")) {
+			sql += "and (lower(rp.model_name) like lower(?) or lower(rn.rental_note) like lower(?) or to_char(rn.rental_num) like ?) ";
+			params.add("%" + keyword + "%");
+			params.add("%" + keyword + "%");
+			params.add("%" + keyword + "%");
+		}
+
+		try {
+			pstmt = conn.prepareStatement(sql);
+			for(int i = 0; i < params.size(); i++) {
+				pstmt.setString(i + 1, params.get(i));
+			}
+			rs = pstmt.executeQuery();
+			if(rs.next()) {
+				count = rs.getInt(1);
+			}
+		} catch (SQLException e) {
+			e.printStackTrace();
+		} finally {
+			try {
+				if(rs != null) {
+					rs.close();
+				}
+				if(pstmt != null) {
+					pstmt.close();
+				}
+			} catch (SQLException e) {
+				e.printStackTrace();
+			}
+		}
+		return count;
+	}
+
+	// 2. 대여 페이징 목록 조회
+	public ArrayList<RentalBean> selectRentalPaging(int startRow, int endRow, String[] statuses, String deviceType, String keyword) {
+		ArrayList<RentalBean> list = new ArrayList<RentalBean>();
+		ArrayList<String> params = new ArrayList<String>();
+
+		String innerSql = "select rn.* from rental rn "
+						+ "join rental_product rp on rn.rental_prod_num = rp.rental_prod_num "
+						+ "where 1=1 ";
+
+		if(statuses != null && statuses.length > 0) {
+			innerSql += "and rn.rental_status in (";
+			for(int i = 0; i < statuses.length; i++) {
+				innerSql += (i == 0) ? "?" : ", ?";
+				params.add(statuses[i]);
+			}
+			innerSql += ") ";
+		}
+
+		if(deviceType != null && !deviceType.equals("") && !deviceType.equals("all")) {
+			innerSql += "and rp.category_code = ? ";
+			params.add(deviceType);
+		}
+
+		if(keyword != null && !keyword.equals("")) {
+			innerSql += "and (lower(rp.model_name) like lower(?) or lower(rn.rental_note) like lower(?) or to_char(rn.rental_num) like ?) ";
+			params.add("%" + keyword + "%");
+			params.add("%" + keyword + "%");
+			params.add("%" + keyword + "%");
+		}
+
+		innerSql += "order by rn.rental_num desc";
+
+		String sql = "select * from ( "
+				   + "select rownum as rnum, a.* from (" + innerSql + ") a "
+				   + "where rownum <= ? "
+				   + ") where rnum >= ?";
+
+		try {
+			pstmt = conn.prepareStatement(sql);
+			int idx = 1;
+			for(int i = 0; i < params.size(); i++) {
+				pstmt.setString(idx++, params.get(i));
+			}
+			pstmt.setInt(idx++, endRow);
+			pstmt.setInt(idx, startRow);
+
+			rs = pstmt.executeQuery();
+			while(rs.next()) {
+				RentalBean rnb = new RentalBean();
+				rnb.setRental_num(rs.getInt("rental_num"));
+				rnb.setMem_num(rs.getInt("mem_num"));
+				rnb.setRental_prod_num(rs.getInt("rental_prod_num"));
+				rnb.setRental_note(rs.getString("rental_note"));
+				rnb.setRental_cost(rs.getInt("rental_cost"));
+				rnb.setRental_method(rs.getString("rental_method"));
+				rnb.setRental_status(rs.getString("rental_status"));
+				rnb.setStart_date(rs.getDate("start_date") != null ? rs.getDate("start_date").toString() : "-");
+				rnb.setEnd_date(rs.getDate("end_date") != null ? rs.getDate("end_date").toString() : "-");
+				rnb.setReg_date(rs.getDate("reg_date") != null ? rs.getDate("reg_date").toString() : "-");
+				list.add(rnb);
+			}
+		} catch (SQLException e) {
+			e.printStackTrace();
+		} finally {
+			try {
+				if(rs != null) rs.close();
+				if(pstmt != null) pstmt.close(); 
+			} catch (SQLException e) {
+				e.printStackTrace();
+			}
+		}
+		return list;
+	}
+
+}

@@ -58,7 +58,7 @@
         } 
     } else {
         RentalDao rentalDao = RentalDao.getInstance();
-        count = rentalDao.countRental(filterStatuses, searchType, keyword);
+        count = rentalDao.countRental(filterStatuses, searchType, keyword); 
         if (count > 0) {
             rentalList = rentalDao.selectRentalPaging(startRow, endRow, filterStatuses, searchType, keyword);
         }
@@ -120,7 +120,13 @@
 
             <div class="page-header">
                 <h1 class="page-title"><%= isRepair ? "수리 신청 관리" : "대여 신청 관리" %></h1>
-                <button type="button" class="btn-primary" onclick="location.href='<%=request.getContextPath()%>/rental/rental_main.jsp'">+ 대여상품 관리</button>
+                <% if(isRepair){
+                %>	
+              <%}else{
+				%>            	  
+                <button type="button" class="btn-primary" onclick="location.href='<%=request.getContextPath()%>/admin/rental_insert.jsp'">+ 대여상품 관리</button>
+              <%}
+                %>
             </div>
 
             <!-- 검색 필터 폼 -->
