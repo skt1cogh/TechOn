@@ -6,6 +6,12 @@
 <%
 	String mem_id = (String)session.getAttribute("mem_id");
 	if(mem_id == null){
+		// 로그인 후 이 페이지로 돌아오도록 주소를 세션에 저장
+		String returnUrl = "/admin/rentalProductForm.jsp";
+		if(request.getParameter("rental_prod_num") != null){
+			returnUrl += "?rental_prod_num=" + request.getParameter("rental_prod_num");
+		}
+		session.setAttribute("returnUrl", returnUrl);
 %>
 	<script type="text/javascript">
 		alert("로그인 후 이용 가능합니다.");
