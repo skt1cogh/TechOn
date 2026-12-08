@@ -81,7 +81,7 @@
 				<a href="<%=request.getContextPath() %>/repair/repair_main.jsp" class="btn-primary service-btn">수리 신청하러 가기 →</a>
 			</div>
 		</div>
-
+ 
 		<!-- 대여 -->
 		<div class="service-card"> 
 			<img src="<%=request.getContextPath() %>/images/main_rental.jpg" class="service-img" alt="대여">
@@ -90,10 +90,10 @@
 				<div class="service-name">대여</div>
 				<p class="service-desc">고사양 PC·노트북·모니터를<br>필요한 기간만큼 빌려 써요</p>
 				<a href="<%=request.getContextPath() %>/rental/rental_main.jsp" class="btn-primary service-btn">대여 상품 보러 가기 →</a>
-			</div>
+			</div> 
 		</div>
 
-	</div>
+	</div> 
 </div>
 
 <%@include file="/common/footer.jsp"%>
