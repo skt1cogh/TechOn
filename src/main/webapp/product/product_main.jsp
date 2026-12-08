@@ -4,7 +4,7 @@
 <%@page import="product.ProductDao"%>
 <%@ page language="java" contentType="text/html; charset=UTF-8"
     pageEncoding="UTF-8"%>
-<link rel="stylesheet" href="<%=request.getContextPath()%>/css/main.css?v=5">
+<link rel="stylesheet" href="<%=request.getContextPath()%>/css/main.css?v=9">
 
 <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
 <script type="text/javascript">
@@ -68,12 +68,33 @@ $(document).ready(function(){
 			url : "sortPro.jsp",
 			data : {sort : $(this).val()},
 			success : function(result){
-				
+				$("#allProduct").html(result);
 			},
 
 		});
 		
-	});
+	}); // 정렬
+	
+	$("input[name=keyword]").on("keyup", function(){
+		
+		var state = $(this).val();
+		
+		if(state == ""){
+			$("#searchResult").empty().hide();
+			return;
+		}
+		
+		$.ajax({
+			url : "searchKeyUp.jsp",
+			data : {search : $(this).val()},
+			success : function(result){
+				$("#searchResult").html(result).show();
+			},
+
+		});
+		
+		
+	}); // 검색창
 
 }); // document ready
 </script>
@@ -82,12 +103,17 @@ $(document).ready(function(){
     
   	<div class="em-page">                        
 
-	<div class="em-search">                  
+	<div class="em-search">     
+	 	<div class="em-search-box">             
 		<form action="searchProduct.jsp" method="get">    
 			<input type="search" name="keyword" placeholder="찾는 제품이나 모델명을 입력하세요">
 			<button type="submit" value="검색">검색</button>    
 		</form>
+		<div id="searchResult" class="search-result"></div> 
 	</div>
+	</div>
+	
+	 
 	
 	
 	<section class="cat-box">
@@ -158,6 +184,9 @@ $(document).ready(function(){
 	</div>
 </div>
 
+
+
+
 <div id="filterResult"></div>
 
 <%@ include file="newsBox.jsp" %>
@@ -203,6 +232,7 @@ $(document).ready(function(){
 				<option value="cheap">가격낮은순</option>
 			</select>
 		</caption>
+		<thead>
    		<tr>
    			<td>상품번호</td>
    			<td>카테고리코드</td>
@@ -214,8 +244,8 @@ $(document).ready(function(){
    			<td>이미지</td>
    			<td>장바구니</td>
    		</tr>
-   		
-   		
+   		</thead>
+   		<tbody id="allProduct">
    		<%for(int i=0; i<list.size(); i++){%>
    			<tr>
    			<td><%=list.get(i).getProd_num() %></td>	
@@ -234,6 +264,7 @@ $(document).ready(function(){
    			</td>	
    			</tr>
    		<%}%>
+   		</tbody>
    			
    		
    	</table>

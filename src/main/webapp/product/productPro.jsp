@@ -32,6 +32,8 @@
 	String prod_date = multi.getParameter("prod_date");
 	
 	
+	System.out.println(spec_detail);
+	
 	pb.setCategory_code(category_code);
 	pb.setProd_name(prod_name);
 	pb.setCompany(company);

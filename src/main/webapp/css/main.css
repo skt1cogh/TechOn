@@ -390,13 +390,12 @@ aside.em-cart a{text-decoration:none}
   padding:0 4px 12px;
 }
 
-/* 제목줄 (첫 번째 tr) */
-.prod-tbl tr:first-child td{
+/* 제목줄 (thead) */
+.prod-tbl thead td{
   background:#111; color:#fff;
   font-size:13px; font-weight:600;
   padding:12px 10px; text-align:center; white-space:nowrap;
 }
-
 /* 기본 칸 */
 .prod-tbl td{
   padding:14px 10px; text-align:center; vertical-align:middle;
@@ -406,14 +405,14 @@ aside.em-cart a{text-decoration:none}
 .prod-tbl tr:not(:first-child):hover td{ background:#f7f9ff; }
 
 /* 칸별 스타일 (순서: 번호, 카테고리, 상품명, 제조사, 가격, 재고, 스펙, 이미지, 장바구니) */
-.prod-tbl td:nth-child(1){ width:44px; color:#aaa; font-size:13px; }
-.prod-tbl td:nth-child(2){ color:#2f6bff; font-size:12px; font-weight:700; text-transform:uppercase; }
-.prod-tbl td:nth-child(3){ text-align:left; font-weight:700; color:#111; }
-.prod-tbl td:nth-child(4){ color:#666; }
-.prod-tbl td:nth-child(5){ text-align:right; font-weight:700; color:#111; white-space:nowrap; }
-.prod-tbl tr:not(:first-child) td:nth-child(5)::after{ content:"원"; font-weight:400; color:#888; margin-left:2px; }
-.prod-tbl td:nth-child(6){ color:#888; font-size:13px; }
-.prod-tbl td:nth-child(7){
+.prod-tbl tbody td:nth-child(1){ width:44px; color:#aaa; font-size:13px; }
+.prod-tbl tbody td:nth-child(2){ color:#2f6bff; font-size:12px; font-weight:700; text-transform:uppercase; }
+.prod-tbl tbody td:nth-child(3){ text-align:left; font-weight:700; color:#111; }
+.prod-tbl tbody td:nth-child(4){ color:#666; }
+.prod-tbl tbody td:nth-child(5){ text-align:right; font-weight:700; color:#111; white-space:nowrap; }
+.prod-tbl tbody td:nth-child(5)::after{ content:"원"; font-weight:400; color:#888; margin-left:2px; }
+.prod-tbl tbody td:nth-child(6){ color:#888; font-size:13px; }
+.prod-tbl tbody td:nth-child(7){
   text-align:left; font-size:12px; color:#666;
   max-width:230px; word-break:keep-all; line-height:1.6;
 }
@@ -578,3 +577,37 @@ aside.em-cart a{text-decoration:none}
 }
 .prod-sort:hover{ border-color:#2f6bff; }
 .prod-sort:focus{ outline:none; border-color:#2f6bff; box-shadow:0 0 0 3px rgba(47,107,255,.12); }
+
+/* ===== 검색창 아래 결과창 ===== */
+.em-search-box{
+  position:relative;
+  width:min(640px,100%);
+}
+.em-search-box form{ width:100%; }
+
+#searchResult{
+  display:none;
+  position:absolute;
+  top:calc(100% + 6px);
+  left:0; right:0;
+  max-height:320px; overflow-y:auto;
+  background:#fff;
+  border:1px solid #e5e7eb; border-radius:16px;
+  box-shadow:0 10px 28px rgba(0,0,0,.10);
+  z-index:100;
+  font:14px/1.5 "Pretendard","Noto Sans KR",sans-serif; color:#111;
+}
+#searchResult .search-item{
+  display:flex; align-items:center; gap:10px;
+  padding:10px 18px; text-decoration:none; color:inherit;
+  border-bottom:1px solid #f1f2f4;
+}
+#searchResult .search-item:last-child{ border-bottom:0; }
+#searchResult .search-item:hover{ background:#f5f8ff; }
+#searchResult .search-item img{
+  width:36px !important; height:36px !important; flex:none;
+  object-fit:contain; border:1px solid #eee; border-radius:8px; background:#fafafa;
+}
+#searchResult .search-item .name{ flex:1; min-width:0; font-weight:700; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+#searchResult .search-item .price{ flex:none; font-size:13px; color:#2f6bff; font-weight:700; }
+#searchResult .search-empty{ padding:16px 18px; color:#9ca3af; font-size:13px; }

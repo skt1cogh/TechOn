@@ -229,11 +229,138 @@ public class ProductDao {
 	return plist;
 	} // 상품 필터 검색
 	
-	public void sortProduct(String order) {
+	public ArrayList<ProductBean> sortProduct(String order) {
+		
+		ArrayList<ProductBean> plist = new ArrayList<ProductBean>();
+		
+		String sql="";
+		
+		if(order.equals("new")) {
+			sql += "select * from product order by prod_num desc";
+		}else if(order.equals("expensive")) {
+			sql += "select * from product order by price desc";
+		}else if(order.equals("cheap")) {
+			sql += "select * from product order by price asc";
+		}
 		
 		
+		
+		try {
+			pstmt = conn.prepareStatement(sql);
+			
+			rs = pstmt.executeQuery();
+			
+			while(rs.next()) {
+				
+				ProductBean pb = new ProductBean();
+				
+				pb.setProd_num(rs.getInt("prod_num"));
+				pb.setCategory_code(rs.getString("category_code")); 
+				pb.setProd_name(rs.getString("prod_name")); 
+				pb.setCompany(rs.getString("company")); 
+				pb.setPrice(rs.getInt("price")); 
+				pb.setStock(rs.getInt("stock")); 
+				pb.setSpec_detail(rs.getString("spec_detail")); 
+				pb.setProd_img(rs.getString("prod_img")); 
+				pb.setProd_stat(rs.getString("prod_stat")); 
+				pb.setProd_date(rs.getString("prod_date")); 
+				
+				plist.add(pb);
+				
+			}
+		} catch (SQLException e) {
+			e.printStackTrace();
+		}finally {
+			try {
+				if(rs!=null)
+					rs.close();
+				if(pstmt!=null)
+					pstmt.close();
+			} catch (SQLException e) {
+				e.printStackTrace();
+			}
+	}
+	
+	return plist;
 		
 	} // 상품 정렬
+	
+	public ArrayList<ProductBean> searchProductKeyUp(String search) {
+		
+		String searchUpper = search.toUpperCase();
+		
+		ArrayList<ProductBean> plist = new ArrayList<ProductBean>();
+		
+		String sql = "select * from product where upper(prod_name) like ?";
+		
+		try {
+			pstmt = conn.prepareStatement(sql);
+			
+			pstmt.setString(1, searchUpper+"%");
+			
+			rs = pstmt.executeQuery();
+			
+			while(rs.next()) {
+				
+				ProductBean pb = new ProductBean();
+				
+				pb.setProd_num(rs.getInt("prod_num"));
+				pb.setCategory_code(rs.getString("category_code")); 
+				pb.setProd_name(rs.getString("prod_name")); 
+				pb.setCompany(rs.getString("company")); 
+				pb.setPrice(rs.getInt("price")); 
+				pb.setStock(rs.getInt("stock")); 
+				pb.setSpec_detail(rs.getString("spec_detail")); 
+				pb.setProd_img(rs.getString("prod_img")); 
+				pb.setProd_stat(rs.getString("prod_stat")); 
+				pb.setProd_date(rs.getString("prod_date")); 
+				
+				plist.add(pb);
+				
+			}
+		} catch (SQLException e) {
+			e.printStackTrace();
+		}finally {
+			try {
+				if(rs!=null)
+					rs.close();
+				if(pstmt!=null)
+					pstmt.close();
+			} catch (SQLException e) {
+				e.printStackTrace();
+			}
+	}
+	
+	return plist;
+	} // 검색 키보드 뗄때마다 조회
+	
+	public int deleteProduct(int prod_num) {
+		
+		String sql = "delete from product where prod_num=?";
+		
+		try {
+			pstmt = conn.prepareStatement(sql);
+			
+			pstmt.setInt(1, prod_num);
+			
+			cnt = pstmt.executeUpdate();
+		} catch (SQLException e) {
+			e.printStackTrace();
+		}finally {
+			try {
+				if(pstmt!=null)
+					pstmt.close();
+			} catch (SQLException e) {
+				e.printStackTrace();
+			}
+	}
+	
+	return cnt;
+	} // 상품 삭제
+	
+	
+	
+
 	
 	
 	
