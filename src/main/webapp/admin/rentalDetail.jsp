@@ -41,7 +41,7 @@
 <head>
 <meta charset="UTF-8">
 <title>TechOn - 대여 신청 상세</title>
-<link rel="stylesheet" href="<%=request.getContextPath()%>/rental/rental_admin.css">
+<link rel="stylesheet" href="<%=request.getContextPath()%>/rental/rental.css">
 <script type="text/javascript">
 	function changeStatus(rental_status){
 		var answer = confirm("대여 상태를 '" + rental_status + "'(으)로 변경하시겠습니까?");

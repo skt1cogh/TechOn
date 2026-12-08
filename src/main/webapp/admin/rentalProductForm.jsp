@@ -52,7 +52,7 @@
 <head>
 <meta charset="UTF-8">
 <title>TechOn - <%=title%></title>
-<link rel="stylesheet" href="<%=request.getContextPath()%>/rental/rental_admin.css">
+<link rel="stylesheet" href="<%=request.getContextPath()%>/rental/rental.css">
 <script type="text/javascript">
 	function productCheck(){
 		var f = document.productForm;
