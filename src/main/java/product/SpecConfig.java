@@ -230,8 +230,8 @@ public class SpecConfig {
 		valueMap.put("ram_클럭", spec_ram_clock);
 		
 		// 그래픽카드
-		valueMap.put("vga_칩셋", spec_gpu_chipset);
-		valueMap.put("vga_권장파워", spec_gpu_power);
+		valueMap.put("gpu_칩셋", spec_gpu_chipset);
+		valueMap.put("gpu_권장파워", spec_gpu_power);
 		
 		// SSD
 		valueMap.put("ssd_인터페이스", spec_ssd_interface);
@@ -256,7 +256,7 @@ public class SpecConfig {
 		
 		// 키보드
 		valueMap.put("keyboard_연결방식", spec_keyboard_wired);
-		valueMap.put("keyboard_형식", spec_keyboard_type);
+		valueMap.put("keyboard_키보드형식", spec_keyboard_type);
 		valueMap.put("keyboard_접점방식", spec_keyboard_switch);
 		valueMap.put("keyboard_키압", spec_keyboard_force);
 		
@@ -267,27 +267,27 @@ public class SpecConfig {
 		valueMap.put("mouse_센서방식", spec_mouse_sensor);
 		
 		// 세탁기
-		valueMap.put("세탁기_종류", spec_washer_type);
-		valueMap.put("세탁기_용량", spec_washer_capacity);
-		valueMap.put("세탁기_건조", spec_washer_dry);
-		valueMap.put("세탁기_에너지효율", spec_washer_energy);
+		valueMap.put("washer_종류", spec_washer_type);
+		valueMap.put("washer_용량", spec_washer_capacity);
+		valueMap.put("washer_건조", spec_washer_dry);
+		valueMap.put("washer_에너지효율", spec_washer_energy);
 		
 		
 		// 청소기
-		valueMap.put("청소기_종류", spec_vacuum_type);
-		valueMap.put("청소기_흡입력", spec_vacuum_suction);
-		valueMap.put("청소기_무게", spec_vacuum_weight);
+		valueMap.put("vacuum_종류", spec_vacuum_type);
+		valueMap.put("vacuum_흡입력", spec_vacuum_suction);
+		valueMap.put("vacuum_무게", spec_vacuum_weight);
 		
 		// 냉장고
-		valueMap.put("냉장고_종류", spec_fridge_type);
-		valueMap.put("냉장고_도어수", spec_fridge_door);
-		valueMap.put("냉장고_용량", spec_fridge_capacity);
-		valueMap.put("냉장고_에너지효율", spec_fridge_energy);
+		valueMap.put("fridge_종류", spec_fridge_type);
+		valueMap.put("fridge_도어수", spec_fridge_door);
+		valueMap.put("fridge_용량", spec_fridge_capacity);
+		valueMap.put("fridge_에너지효율", spec_fridge_energy);
 		
 		// 전자레인지
-		valueMap.put("전자레인지_종류", spec_microwave_type);
-		valueMap.put("전자레인지_용량", spec_microwave_capacity);
-		valueMap.put("전자레인지_출력", spec_microwave_output);  
+		valueMap.put("microwave_종류", spec_microwave_type);
+		valueMap.put("microwave_용량", spec_microwave_capacity);
+		valueMap.put("microwave_출력", spec_microwave_output);  
 		
 		// TV
 		valueMap.put("tv_화면크기", spec_tv_size);
@@ -296,8 +296,8 @@ public class SpecConfig {
 		valueMap.put("tv_주사율", spec_tv_rate);
 		
 		// 밥솥
-		valueMap.put("밥솥_용량", spec_ricecooker_capacity);
-		valueMap.put("밥솥_종류", spec_ricecooker_type);
+		valueMap.put("ricecooker_용량", spec_ricecooker_capacity);
+		valueMap.put("ricecooker_종류", spec_ricecooker_type);
 		
 		
 		/*-----------------------------------------------*/

@@ -3,7 +3,9 @@
 <link rel="stylesheet" href="<%=request.getContextPath()%>/css/form.css">
 <%
 	request.setCharacterEncoding("UTF-8");
+	String[] top = SpecConfig.getTop();
   String[] m = SpecConfig.getMiddle("PC부품");    // {"cpu", "mainboard", ...}
+  String[] app = SpecConfig.getMiddle("가전제품"); // {"청소기", "냉장고"}
 %>
 <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
 <script type="text/javascript">
@@ -217,6 +219,17 @@
 	
 
 	<tr>
+		<td>스펙 대분류</td>
+		
+		<td>
+		<div class="opts wide">
+		<% for(int i=0; i<top.length; i++){ %>
+			<label><input type="radio" name="top" value="<%=top[i]%>"><%=top[i]%></label>
+		<% } %>
+		</div>
+		</td>
+	</tr>
+	<tr>
 		<td>스펙 중분류</td>
 		
 		<td>
@@ -225,7 +238,7 @@
 			<label><input type="radio" name="middle" value="<%=m[i]%>"><%=m[i]%></label>
 		<% } %>
 		</div>
-</td>
+		</td>
 	</tr>
 	<tr>
 		<td>스펙 소분류</td>
