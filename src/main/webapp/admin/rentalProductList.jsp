@@ -39,7 +39,7 @@
 <head>
 <meta charset="UTF-8">
 <title>TechOn - 대여 상품 관리</title>
-<link rel="stylesheet" href="<%=request.getContextPath()%>/rental/rental.css">
+<link rel="stylesheet" href="<%=request.getContextPath()%>/rental/rental_admin.css">
 </head>
 <body>
 	<table class="rental-admin-header" cellspacing="0">
