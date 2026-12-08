@@ -23,6 +23,9 @@
        class="<%= currentUri.contains("community") ? "active" : "" %>">커뮤니티</a>
     <a href="<%=request.getContextPath()%>/admin/member_list.jsp"
        class="<%= currentUri.contains("member") ? "active" : "" %>">회원관리</a>
+    <%-- [파트 3] 견적·주문 통계 --%>
+    <a href="<%=request.getContextPath()%>/admin/estimateStats.jsp"
+       class="<%= currentUri.contains("estimateStats") ? "active" : "" %>">통계</a>
 </nav>
     </div>
 
@@ -36,7 +39,7 @@
             </div>
         </div>
         <!-- 로그아웃 경로 연결 -->
-        <button type="button" class="btn-logout" onclick="location.href='<%=request.getContextPath()%>/member/login.jsp'">로그아웃</button>
+        <button type="button" class="btn-logout" onclick="location.href='<%=request.getContextPath()%>/member/logout.jsp'">로그아웃</button><%-- [파트 3] 세션 지우는 logout.jsp로 연결 --%>
 
 
         <!-- 알림 아이콘 -->

@@ -26,7 +26,7 @@ public class EstimateDao {
 			edao = new EstimateDao();
 		}
 		return edao;
-	}//getInstance
+	}
 
 	private EstimateDao() {
 		try {
@@ -37,137 +37,18 @@ public class EstimateDao {
 		} catch (Exception e) {
 			e.printStackTrace();
 		}
-	}//EstimateDao
-
-	// 장바구니에 담을 상품 정보 가져오기
-	public CartItem getProduct(String prod_num) {
-		CartItem item = null;
-		String sql = "select * from product where prod_num=?";
-		try {
-			pstmt = conn.prepareStatement(sql);
-			pstmt.setInt(1, Integer.parseInt(prod_num));
-			rs = pstmt.executeQuery();
-			if (rs.next()) {
-				item = new CartItem();
-				item.setProd_num(rs.getInt("prod_num"));
-				item.setCategory_code(rs.getString("category_code"));
-				item.setProd_name(rs.getString("prod_name"));
-				item.setCompany(rs.getString("company"));
-				item.setPrice(rs.getInt("price"));
-				item.setStock(rs.getInt("stock"));
-				item.setProd_img(rs.getString("prod_img"));
-				item.setSpec_detail(rs.getString("spec_detail"));
-			}
-		} catch (SQLException e) {
-			e.printStackTrace();
-		} finally {
-			try {
-				if (rs != null)
-					rs.close();
-				if (pstmt != null)
-					pstmt.close();
-			} catch (SQLException e) {
-				e.printStackTrace();
-			}
-		}
-		return item;
-	}//getProduct
-
-
-	// 카테고리 + 검색어에 맞는 상품 개수 (페이지 나누기용, 게시판 getArticleCount와 같은 역할)
-	public int getProductCount(String category_code, String keyword) {
-		int cnt = 0;
-		String sql = "select count(*) as cnt from product where category_code=? and prod_name like ?";
-		try {
-			pstmt = conn.prepareStatement(sql);
-			pstmt.setString(1, category_code);
-			pstmt.setString(2, "%" + keyword + "%");
-			rs = pstmt.executeQuery();
-			if (rs.next()) {
-				cnt = rs.getInt("cnt");
-			}
-		} catch (SQLException e) {
-			e.printStackTrace();
-		} finally {
-			try {
-				if (rs != null)
-					rs.close();
-				if (pstmt != null)
-					pstmt.close();
-			} catch (SQLException e) {
-				e.printStackTrace();
-			}
-		}
-		return cnt;
-	}//getProductCount
-
-	// 카테고리 + 검색어 + 정렬 + 페이지에 맞는 상품 목록
-	// 게시판 getArticles(start, end)와 같은 rownum 방법으로 start~end번째만 가져옴
-	// sort : new(신상품순), low(낮은가격순), high(높은가격순), name(이름순)
-	public ArrayList<CartItem> getProductList(String category_code, String keyword, String sort, int start, int end) {
-		ArrayList<CartItem> lists = new ArrayList<CartItem>();
-
-		String order = "prod_num desc"; // 기본: 신상품순
-		if (sort.equals("low")) {
-			order = "price asc";
-		} else if (sort.equals("high")) {
-			order = "price desc";
-		} else if (sort.equals("name")) {
-			order = "prod_name asc";
-		}
-
-		String sql = "select * from "
-				+ "(select rownum as rank, p.* from "
-				+ "(select * from product where category_code=? and prod_name like ? order by " + order + ") p) "
-				+ "where rank between ? and ?";
-		try {
-			pstmt = conn.prepareStatement(sql);
-			pstmt.setString(1, category_code);
-			pstmt.setString(2, "%" + keyword + "%");
-			pstmt.setInt(3, start);
-			pstmt.setInt(4, end);
-			rs = pstmt.executeQuery();
-			while (rs.next()) {
-				CartItem item = new CartItem();
-				item.setProd_num(rs.getInt("prod_num"));
-				item.setCategory_code(rs.getString("category_code"));
-				item.setProd_name(rs.getString("prod_name"));
-				item.setCompany(rs.getString("company"));
-				item.setPrice(rs.getInt("price"));
-				item.setStock(rs.getInt("stock"));
-				item.setProd_img(rs.getString("prod_img"));
-				item.setSpec_detail(rs.getString("spec_detail"));
-				lists.add(item);
-			}
-		} catch (SQLException e) {
-			e.printStackTrace();
-		} finally {
-			try {
-				if (rs != null)
-					rs.close();
-				if (pstmt != null)
-					pstmt.close();
-			} catch (SQLException e) {
-				e.printStackTrace();
-			}
-		}
-		return lists;
-	}//getProductList
+	}
 
 	// 견적서 저장
-	// 1) ESTIMATE에 견적서 1개 insert (seq_estimate.nextval)
-	// 2) 장바구니 상품 수만큼 ESTIMATE_ITEM에 insert
 	public int insertEstimate(int mem_num, String est_title, Vector<CartItem> clist) {
 
 		int cnt = -1;
 
-		// 총 금액 계산
 		int total_price = 0;
 		for (CartItem item : clist) {
 			total_price += item.getTotalPrice();
 		}
 
-		// 1) 견적서
 		String sql = "insert into estimate(est_num, mem_num, est_title, total_price, reg_date) "
 				+ "values(seq_estimate.nextval, ?, ?, ?, sysdate)";
 		try {
@@ -187,11 +68,10 @@ public class EstimateDao {
 			}
 		}
 
-		if (cnt == -1) { // 견적서 저장이 실패하면 품목은 저장하지 않음
+		if (cnt == -1) {
 			return cnt;
 		}
 
-		// 2) 품목 (OrdersDao.insertOrder처럼 for문으로 한 줄씩)
 		sql = "insert into estimate_item(item_num, est_num, prod_num, qty, unit_price) "
 				+ "values(seq_estimate_item.nextval, seq_estimate.currval, ?, ?, ?)";
 		for (CartItem item : clist) {
@@ -211,12 +91,12 @@ public class EstimateDao {
 					e.printStackTrace();
 				}
 			}
-		}//for
+		}
 
 		return cnt;
-	}//insertEstimate
+	}
 
-	// 내 견적서 목록 (최신순)
+	// 내 견적서 목록
 	public ArrayList<EstimateBean> getEstimateList(int mem_num) {
 		ArrayList<EstimateBean> lists = new ArrayList<EstimateBean>();
 		String sql = "select * from estimate where mem_num=? order by est_num desc";
@@ -240,9 +120,68 @@ public class EstimateDao {
 			}
 		}
 		return lists;
-	}//getEstimateList
+	}
 
-	// 견적서 1개 (상세보기 위쪽 제목, 금액, 날짜)
+	// 내 견적서 개수 (페이징용)
+	public int getMyEstimateCount(int mem_num) {
+		int count = 0;
+		String sql = "select count(*) as cnt from estimate where mem_num=?";
+		try {
+			pstmt = conn.prepareStatement(sql);
+			pstmt.setInt(1, mem_num);
+			rs = pstmt.executeQuery();
+			if (rs.next()) {
+				count = rs.getInt("cnt");
+			}
+		} catch (SQLException e) {
+			e.printStackTrace();
+		} finally {
+			try {
+				if (rs != null)
+					rs.close();
+				if (pstmt != null)
+					pstmt.close();
+			} catch (SQLException e) {
+				e.printStackTrace();
+			}
+		}
+		return count;
+	}
+
+	// 내 견적서 목록 (페이징)
+	public ArrayList<EstimateBean> getMyEstimateList(int mem_num, int start, int end) {
+		ArrayList<EstimateBean> lists = new ArrayList<EstimateBean>();
+		String sql = "select est_num, mem_num, est_title, total_price, reg_date ";
+		sql += "from (select rownum as rank, est_num, mem_num, est_title, total_price, reg_date ";
+		sql += "from (select est_num, mem_num, est_title, total_price, reg_date ";
+		sql += "from estimate where mem_num=? ";
+		sql += "order by est_num desc)) ";
+		sql += "where rank between ? and ? ";
+		try {
+			pstmt = conn.prepareStatement(sql);
+			pstmt.setInt(1, mem_num);
+			pstmt.setInt(2, start);
+			pstmt.setInt(3, end);
+			rs = pstmt.executeQuery();
+			while (rs.next()) {
+				lists.add(makeEstimateBean(rs));
+			}
+		} catch (SQLException e) {
+			e.printStackTrace();
+		} finally {
+			try {
+				if (rs != null)
+					rs.close();
+				if (pstmt != null)
+					pstmt.close();
+			} catch (SQLException e) {
+				e.printStackTrace();
+			}
+		}
+		return lists;
+	}
+
+	// 견적서 1개 정보
 	public EstimateBean getEstimate(int est_num) {
 		EstimateBean eb = null;
 		String sql = "select * from estimate where est_num=?";
@@ -266,10 +205,9 @@ public class EstimateDao {
 			}
 		}
 		return eb;
-	}//getEstimate
+	}
 
-	// 견적서에 들어 있는 품목들 (상세보기 표)
-	// estimate_item과 product를 join해서 상품명, 제조사도 같이 가져옴
+	// 견적서에 담긴 품목 목록
 	public ArrayList<EstimateItemBean> getEstimateDetail(int est_num) {
 		ArrayList<EstimateItemBean> lists = new ArrayList<EstimateItemBean>();
 		String sql = "select i.item_num, i.est_num, i.prod_num, i.qty, i.unit_price, "
@@ -306,9 +244,9 @@ public class EstimateDao {
 			}
 		}
 		return lists;
-	}//getEstimateDetail
+	}
 
-	// 견적서 삭제 (본인 것만 지워지도록 mem_num도 같이 확인)
+	// 견적서 삭제
 	public int deleteEstimate(int est_num, int mem_num) {
 		int cnt = -1;
 		String sql = "delete from estimate where est_num=? and mem_num=?";
@@ -328,12 +266,9 @@ public class EstimateDao {
 			}
 		}
 		return cnt;
-	}//deleteEstimate
+	}
 
-	// ===== 관리자 통계 =====
-
-	// 인기 부품 TOP 10: 견적서에 많이 들어간 부품 (조립 옵션은 빼고)
-	// 게시판 목록의 rownum과 같은 방법으로 위에서 10개만 자름
+	// 통계: 인기 부품 TOP 10
 	public ArrayList<StatBean> getTopProducts() {
 		ArrayList<StatBean> lists = new ArrayList<StatBean>();
 		String sql = "select prod_name, cnt from "
@@ -365,9 +300,9 @@ public class EstimateDao {
 			}
 		}
 		return lists;
-	}//getTopProducts
+	}
 
-	// 카테고리별 견적 금액 합계 (단가 * 수량을 카테고리별로 더함)
+	// 통계: 카테고리별 견적 금액
 	public ArrayList<StatBean> getCategoryAmount() {
 		ArrayList<StatBean> lists = new ArrayList<StatBean>();
 		String sql = "select p.category_code, sum(i.unit_price * i.qty) as amount "
@@ -396,9 +331,9 @@ public class EstimateDao {
 			}
 		}
 		return lists;
-	}//getCategoryAmount
+	}
 
-	// 전체 견적서 수, 전체 견적 금액 (통계 화면 위쪽 숫자)
+	// 통계: 전체 견적서 수
 	public int getEstimateCount() {
 		int cnt = 0;
 		String sql = "select count(*) as cnt from estimate";
@@ -421,8 +356,9 @@ public class EstimateDao {
 			}
 		}
 		return cnt;
-	}//getEstimateCount
+	}
 
+	// 통계: 전체 견적 금액
 	public int getEstimateTotal() {
 		int total = 0;
 		String sql = "select nvl(sum(total_price), 0) as total from estimate";
@@ -445,9 +381,9 @@ public class EstimateDao {
 			}
 		}
 		return total;
-	}//getEstimateTotal
+	}
 
-	// ResultSet 한 줄 → EstimateBean (ProductDao의 makeProductBean과 같은 방법)
+	// ResultSet 한 줄을 EstimateBean으로
 	public EstimateBean makeEstimateBean(ResultSet rs) throws SQLException {
 		EstimateBean eb = new EstimateBean();
 		eb.setEst_num(rs.getInt("est_num"));
@@ -456,5 +392,5 @@ public class EstimateDao {
 		eb.setTotal_price(rs.getInt("total_price"));
 		eb.setReg_date(rs.getTimestamp("reg_date"));
 		return eb;
-	}//makeEstimateBean
+	}
 }

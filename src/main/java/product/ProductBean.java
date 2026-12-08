@@ -12,6 +12,7 @@ public class ProductBean {
 	private String prod_stat;
 	private String prod_date;
 	
+	
 	public String getProd_stat() {
 		return prod_stat;
 	}
