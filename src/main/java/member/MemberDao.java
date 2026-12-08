@@ -27,14 +27,14 @@ public class MemberDao {
 		} catch (Exception e) {
 			e.printStackTrace();
 		}
-	} 
- 
+	}
+
 	private static MemberDao m;
 
 	public static MemberDao getInstance() {
 		if(m == null) {
 			m = new MemberDao();
-		} 
+		}
 		return m;
 	}
 	

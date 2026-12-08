@@ -143,7 +143,7 @@ body {
     align-items: center;
     text-align: center;
     color: #8c8c8c;
-    font-size: 12px; 
+    font-size: 12px;
     margin: 34px 0 14px;
 }
 .signup-divider::before,
@@ -154,7 +154,7 @@ body {
 }
 
 .signup-divider span {
-    padding: 0 12px;  
+    padding: 0 12px;
     text-align: center;
 }
 
@@ -191,7 +191,7 @@ String savedId = "";
 
 <div class="login-wrapper">
     <div class="logo-area">
-        <a href="<%=request.getContextPath()%>/common/product_main.jsp">
+        <a href="<%=request.getContextPath()%>/product/product_main.jsp">
             <img src="<%=request.getContextPath()%>/images/techon_dark.png" alt="TechOn">
         </a>
     </div>
@@ -225,10 +225,10 @@ String savedId = "";
     </form>
 
     <div class="signup-divider" >
-        <span >회원가입하면 더 많은 혜택을 받으실 수 있어요!</span> 
+        <span >회원가입하면 더 많은 혜택을 받으실 수 있어요!</span>
     </div>
 
-    <button type="button" class="btn-signup" 
+    <button type="button" class="btn-signup"
             onclick="location.href='<%=request.getContextPath()%>/member/register.jsp'">
         회원가입
     </button>

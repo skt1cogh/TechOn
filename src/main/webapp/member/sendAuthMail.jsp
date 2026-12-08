@@ -26,9 +26,9 @@
         Session mailSession = Session.getInstance(prop, new Authenticator() {
             protected PasswordAuthentication getPasswordAuthentication() {
                 return new PasswordAuthentication(user, password);
-            } 
-        }); 
- 
+            }
+        });
+
         MimeMessage message = new MimeMessage(mailSession);
         message.setFrom(new InternetAddress(user, "TechOn 관리자", "UTF-8"));
         message.addRecipient(Message.RecipientType.TO, new InternetAddress(toEmail));
