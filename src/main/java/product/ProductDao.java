@@ -353,4 +353,40 @@ public class ProductDao {
 		return pb;
 		
 	}
+	
+	public int updateProduct(ProductBean pb) {
+		int cnt = -1;
+		
+String sql = "update product set category_code = ? , prod_stat = ? , prod_name = ?, company = ? , price = ? , stock = ? , prod_img = ? where prod_num = ?";
+		
+		try {
+			pstmt = conn.prepareStatement(sql);
+			pstmt.setString(1, pb.getCategory_code());
+			pstmt.setString(2, pb.getProd_stat());
+			pstmt.setString(3, pb.getProd_name());
+			pstmt.setString(4, pb.getCompany());
+			pstmt.setInt(5, pb.getPrice());
+			pstmt.setInt(6, pb.getStock());
+			pstmt.setString(7, pb.getProd_img());
+			
+			pstmt.setInt(8, pb.getProd_num());
+			
+			cnt = pstmt.executeUpdate();
+			
+		} catch (SQLException e) {
+			e.printStackTrace();
+		}finally {
+			try {
+				if(pstmt != null) {
+					pstmt.close();
+				}
+			} catch (SQLException e) {
+				e.printStackTrace();
+			}
+		}
+		
+		return cnt;
+	}
+	
+	
 }
