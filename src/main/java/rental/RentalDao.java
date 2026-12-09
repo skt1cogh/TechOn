@@ -151,13 +151,15 @@ public class RentalDao {
 
 	public int insertProduct(int rental_prod_num, MultipartRequest mr) {
 		int cnt = -1;
-		String sql = "insert into rental_product(rental_prod_num, category_code, model_name, day_price) values(?,?,?,?)";
+		String sql = "insert into rental_product(rental_prod_num, category_code, model_name, day_price, rental_img, rental_detail) values(?,?,?,?,?,?)";
 		try {
 			pstmt = conn.prepareStatement(sql);
 			pstmt.setInt(1, rental_prod_num);
 			pstmt.setString(2, mr.getParameter("category_code"));
 			pstmt.setString(3, mr.getParameter("model_name"));
 			pstmt.setInt(4, Integer.parseInt(mr.getParameter("day_price")));
+			pstmt.setString(5, mr.getFilesystemName("rental_img"));
+			pstmt.setString(6, mr.getParameter("rental_detail"));
 
 			cnt = pstmt.executeUpdate();
 
@@ -199,12 +201,64 @@ public class RentalDao {
 		return cnt;
 	}//updateProduct
 
+	public int updateProduct(MultipartRequest mr, String img) {
+		int cnt = -1;
+		String sql = "update rental_product set category_code=?, model_name=?, day_price=?, rental_img=?, rental_detail=? where rental_prod_num=?";
+		try {
+			pstmt = conn.prepareStatement(sql);
+			pstmt.setString(1, mr.getParameter("category_code"));
+			pstmt.setString(2, mr.getParameter("model_name"));
+			pstmt.setInt(3, Integer.parseInt(mr.getParameter("day_price")));
+			pstmt.setString(4, img);
+			pstmt.setString(5, mr.getParameter("rental_detail"));
+			pstmt.setInt(6, Integer.parseInt(mr.getParameter("rental_prod_num")));
+
+			cnt = pstmt.executeUpdate();
+
+		} catch (Exception e) {
+			e.printStackTrace();
+		} finally {
+			try {
+				if(pstmt != null)
+					pstmt.close();
+			} catch (SQLException e) {
+				e.printStackTrace();
+			}
+		}
+		return cnt;
+	}//updateProduct(mr, img)
+
+	public int deleteProduct(int rental_prod_num) {
+		int cnt = -1;
+		String sql = "delete from rental_product where rental_prod_num=?";
+		try {
+			pstmt = conn.prepareStatement(sql);
+			pstmt.setInt(1, rental_prod_num);
+
+			cnt = pstmt.executeUpdate();
+
+		} catch (SQLException e) {
+			// 대여 신청(RENTAL)이 이 상품을 참조하고 있으면 지울 수 없어서 여기로 옴
+			e.printStackTrace();
+		} finally {
+			try {
+				if(pstmt != null)
+					pstmt.close();
+			} catch (SQLException e) {
+				e.printStackTrace();
+			}
+		}
+		return cnt;
+	}//deleteProduct
+
 	public RentalBean makeProductBean(ResultSet rs) throws SQLException {
 		RentalBean pb = new RentalBean();
 		pb.setRental_prod_num(rs.getInt("rental_prod_num"));
 		pb.setCategory_code(rs.getString("category_code"));
 		pb.setModel_name(rs.getString("model_name"));
 		pb.setDay_price(rs.getInt("day_price"));
+		pb.setRental_img(rs.getString("rental_img"));
+		pb.setRental_detail(rs.getString("rental_detail"));
 		return pb;
 	}//makeProductBean
 
@@ -299,13 +353,15 @@ public class RentalDao {
 
 	public int insertProduct(RentalBean rb) {
 		int cnt = -1;
-		String sql = "insert into rental_product(rental_prod_num, category_code, model_name, day_price) "
-				+ "values(seq_rental_product.nextval,?,?,?)";
+		String sql = "insert into rental_product(rental_prod_num, category_code, model_name, day_price, rental_img, rental_detail) "
+				+ "values(seq_rental_product.nextval,?,?,?,?,?)";
 		try {
 			pstmt = conn.prepareStatement(sql);
 			pstmt.setString(1, rb.getCategory_code());
 			pstmt.setString(2, rb.getModel_name());
 			pstmt.setInt(3, rb.getDay_price());
+			pstmt.setString(4, rb.getRental_img());
+			pstmt.setString(5, rb.getRental_detail());
 
 			cnt = pstmt.executeUpdate();
 
@@ -528,8 +584,7 @@ public class RentalDao {
 		return count;
 	}
 
-	// 2. 대여 페이징 목록 조회
-	public ArrayList<RentalBean> selectRentalPaging(int startRow, int endRow, String[] statuses, String deviceType, String keyword) {
+7	public ArrayList<RentalBean> selectRentalPaging(int startRow, int endRow, String[] statuses, String deviceType, String keyword) {
 		ArrayList<RentalBean> list = new ArrayList<RentalBean>();
 		ArrayList<String> params = new ArrayList<String>();
 
