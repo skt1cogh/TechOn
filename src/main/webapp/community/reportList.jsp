@@ -32,6 +32,7 @@
 
 .report-list-box {
     width: 1200px;
+    max-width: 95%;
     margin: 40px auto;
 }
 
@@ -101,6 +102,10 @@
     font-weight: bold;
 }
 
+.report-status-block { color: #b45309; font-weight: bold; }
+.report-status-delete { color: #dc2626; font-weight: bold; }
+.report-status-restore { color: #15803d; font-weight: bold; }
+
 .report-detail {
     white-space: pre-wrap;
     overflow-wrap: anywhere;
@@ -154,7 +159,7 @@
 
             <td><%=rb.getReport_num()%></td>
 
-            <td style="text-align: center;">
+            <td style="text-align: left;">
 
                 <a href="content.jsp?board_num=<%=rb.getBoard_num()%>">
 
@@ -184,7 +189,13 @@
 
             <td>
 
-                <% if("처리대기".equals(rb.getStatus())){ %>
+                <% if("차단".equals(rb.getStatus())){ %>
+                    <span class="report-status-block">차단</span>
+                <% }else if("삭제".equals(rb.getStatus())){ %>
+                    <span class="report-status-delete">삭제</span>
+                <% }else if("복구".equals(rb.getStatus())){ %>
+                    <span class="report-status-restore">복구</span>
+                <% }else if("처리대기".equals(rb.getStatus())){ %>
 
                     <span class="report-status-wait">
                         처리대기
@@ -221,23 +232,16 @@
                     <input type="hidden" name="csrf"
                         value="<%=csrf%>">
 
-                    <select name="status">
-
-                        <option value="처리대기"
-                            <%="처리대기".equals(rb.getStatus()) ? "selected" : ""%>>
-                            처리대기
-                        </option>
-
-                        <option value="처리완료"
-                            <%="처리완료".equals(rb.getStatus()) ? "selected" : ""%>>
-                            처리완료
-                        </option>
-
-                        <option value="반려"
-                            <%="반려".equals(rb.getStatus()) ? "selected" : ""%>>
-                            반려
-                        </option>
-
+                    <select name="status" required>
+                        <option value="">선택</option>
+                        <option value="차단"
+                            <%="차단".equals(rb.getStatus()) ? "selected" : ""%>>차단</option>
+                        <option value="삭제"
+                            <%="삭제".equals(rb.getStatus()) ? "selected" : ""%>>삭제</option>
+                        <% if("차단".equals(rb.getStatus())
+                            || "삭제".equals(rb.getStatus())){ %>
+                            <option value="복구">복구</option>
+                        <% } %>
                     </select>
 
                     <input type="submit" value="변경"

@@ -4,22 +4,25 @@
 <%@page import="product.ProductDao"%>
 <%@ page language="java" contentType="text/html; charset=UTF-8"
     pageEncoding="UTF-8"%>
-<link rel="stylesheet" href="<%=request.getContextPath()%>/css/main.css?v=12">
+<link rel="stylesheet" href="<%=request.getContextPath()%>/css/main.css?v=14">
 
 <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
 <script type="text/javascript">
 $(document).ready(function(){
 	
 	var middle = "";
+	var middleName = "";
 
 	$(".cate_btn").click(function(){
 		
 		middle = $(this).val();
+		middleName = $(this).text();
 
 
 		$.ajax({
 			url : "mainFilterPro.jsp",
-			data : {middle : $(this).val()},
+			data : {middle : $(this).val(),
+				middleName : $(this).text()},
 			success : function(result){
 				$("#mainFilterBody").html(result);
 				$("#mainFilter").show();
@@ -131,7 +134,7 @@ $(document).ready(function(){
 				<button value="ram" class="cate_btn">메모리</button>
 				<button value="ssd" class="cate_btn">SSD</button>
 				<button value="hdd" class="cate_btn">HDD</button>
-				<button value="vga" class="cate_btn">그래픽카드</button>
+				<button value="gpu" class="cate_btn">그래픽카드</button>
 				<button value="power" class="cate_btn">파워</button>
 				<button value="monitor" class="cate_btn">모니터</button>
 				<button value="keyboard" class="cate_btn">키보드</button> 
@@ -227,12 +230,10 @@ $(document).ready(function(){
 		</caption>
 		<thead>
    		<tr>
-   			<td>상품번호</td>
    			<td>카테고리코드</td>
    			<td>상품명</td>
    			<td>제조사</td>
    			<td>가격</td>
-   			<td>재고수량</td>
    			<td>세부스펙</td>
    			<td>이미지</td>
    			<td>구매</td>
@@ -251,12 +252,10 @@ $(document).ready(function(){
    			}
    		%>
    			<tr>
-   			<td><%=list.get(i).getProd_num() %></td>	
    			<td><%=list.get(i).getCategory_code() %></td>	
    			<td><%=list.get(i).getProd_name() %></td>	
    			<td><%=list.get(i).getCompany() %></td>	
    			<td><%=df.format(list.get(i).getPrice())%></td>	
-   			<td><%=list.get(i).getStock() %></td>	
    			<td><%=list.get(i).getSpec_detail() %></td>
    			<td>
 				<% if(list.get(i).getProd_img() != null){ %>

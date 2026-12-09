@@ -14,6 +14,7 @@ public class CommunityBean {
     private int like_count;
     private Date reg_date;
     private String nickname;
+    private String board_status;
 
     public int getBoard_num() {
         return board_num;
@@ -95,4 +96,11 @@ public class CommunityBean {
         this.nickname = nickname;
     }
 
+    public String getBoard_status() {
+        return board_status;
+    }
+
+    public void setBoard_status(String board_status) {
+        this.board_status = board_status;
+    }
 }

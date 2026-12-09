@@ -404,15 +404,13 @@ aside.em-cart a{text-decoration:none}
 .prod-tbl tr:last-child td{ border-bottom:0; }
 .prod-tbl tr:not(:first-child):hover td{ background:#f7f9ff; }
 
-/* 칸별 스타일 (순서: 번호, 카테고리, 상품명, 제조사, 가격, 재고, 스펙, 이미지, 장바구니) */
-.prod-tbl tbody td:nth-child(1){ width:44px; color:#aaa; font-size:13px; }
-.prod-tbl tbody td:nth-child(2){ color:#2f6bff; font-size:12px; font-weight:700; text-transform:uppercase; }
-.prod-tbl tbody td:nth-child(3){ text-align:left; font-weight:700; color:#111; }
-.prod-tbl tbody td:nth-child(4){ color:#666; }
-.prod-tbl tbody td:nth-child(5){ text-align:right; font-weight:700; color:#111; white-space:nowrap; }
-.prod-tbl tbody td:nth-child(5)::after{ content:"원"; font-weight:400; color:#888; margin-left:2px; }
-.prod-tbl tbody td:nth-child(6){ color:#888; font-size:13px; }
-.prod-tbl tbody td:nth-child(7){
+/* 칸별 스타일 (순서: 카테고리, 상품명, 제조사, 가격, 스펙, 이미지, 구매) */
+.prod-tbl tbody td:nth-child(1){ color:#2f6bff; font-size:12px; font-weight:700; text-transform:uppercase; }
+.prod-tbl tbody td:nth-child(2){ text-align:left; font-weight:700; color:#111; }
+.prod-tbl tbody td:nth-child(3){ color:#666; }
+.prod-tbl tbody td:nth-child(4){ text-align:right; font-weight:700; color:#111; white-space:nowrap; }
+.prod-tbl tbody td:nth-child(4)::after{ content:"원"; font-weight:400; color:#888; margin-left:2px; }
+.prod-tbl tbody td:nth-child(5){
   text-align:left; font-size:12px; color:#666;
   max-width:230px; word-break:keep-all; line-height:1.6;
 }
@@ -489,28 +487,25 @@ aside.em-cart a{text-decoration:none}
   padding:11px 10px; white-space:nowrap;
   border-bottom:1px solid #e3eaff;
 }
-
-/* 칸별 (번호, 카테고리, 상품명, 제조사, 가격, 재고, 스펙, 이미지, 장바구니) */
-#filterResult tr:not(:first-child) td:nth-child(1){ width:44px; color:#aaa; font-size:13px; }
-#filterResult tr:not(:first-child) td:nth-child(2){
+/* 칸별 (카테고리, 상품명, 제조사, 가격, 스펙, 이미지, 장바구니) */
+#filterResult tr:not(:first-child) td:nth-child(1){
   font-size:11px; font-weight:700; color:#2f6bff; text-transform:uppercase;
 }
-#filterResult tr:not(:first-child) td:nth-child(3){ text-align:left; font-weight:700; color:#111; }
-#filterResult tr:not(:first-child) td:nth-child(4){ color:#666; }
-#filterResult tr:not(:first-child) td:nth-child(5){
+#filterResult tr:not(:first-child) td:nth-child(2){ text-align:left; font-weight:700; color:#111; }
+#filterResult tr:not(:first-child) td:nth-child(3){ color:#666; }
+#filterResult tr:not(:first-child) td:nth-child(4){
   text-align:right; font-weight:800; color:#111; white-space:nowrap; font-size:15px;
 }
-#filterResult tr:not(:first-child) td:nth-child(5)::after{
+#filterResult tr:not(:first-child) td:nth-child(4)::after{
   content:"원"; font-weight:400; font-size:12px; color:#888; margin-left:2px;
 }
-#filterResult tr:not(:first-child) td:nth-child(6){ color:#888; font-size:13px; }
-#filterResult tr:not(:first-child) td:nth-child(7){
+#filterResult tr:not(:first-child) td:nth-child(5){
   text-align:left; font-size:12px; color:#666;
   max-width:240px; word-break:keep-all; line-height:1.7;
 }
 
 /* 이미지 */
-#filterResult td:nth-child(8){ width:110px; }
+#filterResult td:nth-child(6){ width:110px; }
 #filterResult img{
   width:88px; height:88px; object-fit:contain;
   background:#fafbfc; border:1px solid #eef0f3; border-radius:12px; padding:5px;
@@ -671,3 +666,66 @@ aside.em-cart a{text-decoration:none}
   background:#111; color:#fff; border:1px solid #111;
 }
 .prod-actions .btn-buy:hover{ background:#2f6bff; border-color:#2f6bff; }
+/* ==========================================================
+   검색 결과 페이지(searchProduct.jsp) 표: 7칸 전용
+   순서: 1 카테고리 / 2 상품명 / 3 제조사 / 4 가격 / 5 세부스펙 / 6 이미지 / 7 구매
+   .sp-main 안의 표에만 적용 → 메인(product_main.jsp)의 9칸 표는 그대로
+   ========================================================== */
+
+/* 위의 9칸용 칸별 스타일 초기화 */
+.sp-main .prod-tbl tbody td:nth-child(n){
+  width:auto; max-width:none;
+  font-size:14px; font-weight:400; color:#666;
+  text-align:center; text-transform:none; white-space:normal;
+}
+.sp-main .prod-tbl tbody td:nth-child(n)::after{ content:none; }
+
+/* 1 카테고리 */
+.sp-main .prod-tbl tbody td:nth-child(1){
+  width:90px; color:#2f6bff; font-size:12px; font-weight:700; text-transform:uppercase;
+}
+/* 2 상품명 */
+.sp-main .prod-tbl tbody td:nth-child(2){
+  width:180px; font-weight:700; color:#111;
+}
+/* 3 제조사 */
+.sp-main .prod-tbl tbody td:nth-child(3){
+  width:100px; color:#666;
+}
+/* 4 가격 + "원" */
+.sp-main .prod-tbl tbody td:nth-child(4){
+  width:120px; text-align:right; font-weight:700; color:#111; white-space:nowrap;
+}
+.sp-main .prod-tbl tbody td:nth-child(4)::after{
+  content:"원"; font-weight:400; color:#888; margin-left:2px;
+}
+/* 5 세부스펙 (남는 폭 전부) */
+.sp-main .prod-tbl tbody td:nth-child(5){
+  text-align:left; font-size:12px; color:#666;
+  word-break:keep-all; line-height:1.6;
+}
+/* 6 이미지 */
+.sp-main .prod-tbl tbody td:nth-child(6){ width:110px; }
+/* 7 구매 */
+.sp-main .prod-tbl tbody td:nth-child(7){ width:190px; }
+
+/* ===== 구매 칸: [수량][장바구니][구매] 한 줄로 ===== */
+.prod-tbl tbody td:nth-child(7),
+#filterResult td:nth-child(7){
+  width:190px;
+}
+.prod-actions{
+  display:flex; flex-wrap:nowrap; gap:6px;
+  justify-content:center; align-items:center;
+}
+.prod-actions form{
+  display:flex; align-items:center; gap:6px; margin:0;
+}
+.prod-actions input[name="qty"]{
+  width:52px !important; height:36px; margin:0 !important;   /* 인라인 margin-bottom 덮어쓰기 */
+  padding:0 4px !important; box-sizing:border-box; text-align:center;
+}
+.prod-actions .btn-buy{
+  white-space:nowrap;   /* "구매" 세로 쪼개짐 방지 */
+  min-width:52px;
+}
