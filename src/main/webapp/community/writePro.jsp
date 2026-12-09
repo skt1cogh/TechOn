@@ -1,7 +1,6 @@
 <%@page import="java.io.File"%>
 <%@page import="java.nio.file.Files"%>
 <%@page import="java.nio.file.Path"%>
-<%@page import="java.util.UUID"%>
 <%@page import="community.CommunityDao"%>
 <%@page import="community.CommunityUtilDao"%>
 <%@page import="community.CommunityImageServletDao"%>
@@ -15,14 +14,12 @@
 <%
     int mem_num = CommunityUtilDao.memberNum(session);
 
-    if(mem_num == 0){
+    if(mem_num <= 0){
 %>
-
     <script>
         alert("게시물 작성은 로그인 후 작성 가능합니다.");
         history.back();
     </script>
-
 <%
         return;
     }
@@ -33,10 +30,8 @@
     }
 
     int cnt = -1;
-
     String category = "";
     String image_name = null;
-    byte[] image_data = null;
     String message = "게시글 등록에 실패했습니다.";
 
     Path tempDir = null;
@@ -45,21 +40,20 @@
 
         tempDir = Files.createTempDirectory("techon_");
 
-        int maxSize = 10 * 1024 * 1024;
-
         MultipartRequest mr = new MultipartRequest(
             request,
             tempDir.toString(),
-            maxSize,
+            10 * 1024 * 1024,
             "UTF-8",
             new DefaultFileRenamePolicy()
         );
 
         category = mr.getParameter("category");
-
         String title = mr.getParameter("title");
         String content = mr.getParameter("content");
         String csrf = mr.getParameter("csrf");
+
+        CommunityDao dao = CommunityDao.getInstance();
 
         if(!CommunityUtilDao.validToken(session, csrf)){
 
@@ -69,8 +63,8 @@
 
             message = "게시판을 선택해주세요.";
 
-        }else if(CommunityDao.getInstance().isAdminCategory(category)
-            && !CommunityDao.getInstance().isAdmin(mem_num)){
+        }else if(dao.isAdminCategory(category)
+                && !dao.isAdmin(mem_num)){
 
             message = "관리자만 작성할 수 있는 게시판입니다.";
 
@@ -85,29 +79,19 @@
         }else{
 
             File image = mr.getFile("image");
-
             boolean imageCheck = true;
 
             if(image != null){
 
-                image_data = Files.readAllBytes(image.toPath());
-
-                String type =
-                    CommunityImageServletDao.imageType(image_data);
-
-                if(type == null){
+                if(CommunityImageServletDao.imageType(image.toPath()) == null){
 
                     message = "지원하지 않는 사진 형식입니다.";
-
                     imageCheck = false;
 
                 }else{
 
-                    String ext = "image/jpeg".equals(type)
-                        ? "jpg" : type.substring(6);
-
-                    image_name =
-                        UUID.randomUUID().toString() + "." + ext;
+                    image_name = CommunityImageServletDao.saveImage(
+                        image.toPath());
                 }
             }
 
@@ -118,46 +102,46 @@
                 cb.setTitle(title);
                 cb.setContent(content);
 
-                CommunityDao dao = CommunityDao.getInstance();
-
-                cnt = dao.insertArticle(
-                    cb, image_name, image_data);
+                cnt = dao.insertArticle(cb, image_name);
             }
         }
 
     }catch(Exception e){
 
         e.printStackTrace();
-
         message = "게시글 등록 중 오류가 발생했습니다.";
 
     }finally{
 
+        // 게시글 등록 실패 시 업로드된 이미지 삭제
+        if(cnt <= 0 && image_name != null){
+
+            try{
+                Files.deleteIfExists(
+                    CommunityImageServletDao.uploadPath().resolve(image_name));
+            }catch(Exception e){
+                e.printStackTrace();
+            }
+        }
+
+        // 임시 파일 및 폴더 삭제
         if(tempDir != null){
 
             File[] files = tempDir.toFile().listFiles();
 
             if(files != null){
-
                 for(File file : files){
-
-                    try {
-
+                    try{
                         Files.deleteIfExists(file.toPath());
-
                     }catch(Exception e){
-
                         e.printStackTrace();
                     }
                 }
             }
 
-            try {
-
+            try{
                 Files.deleteIfExists(tempDir);
-
             }catch(Exception e){
-
                 e.printStackTrace();
             }
         }
@@ -165,21 +149,17 @@
 
     if(cnt > 0){
 %>
-
     <script>
         alert("게시글이 등록되었습니다.");
         location.href="boardList.jsp?category=<%=CommunityUtilDao.url(category)%>";
     </script>
-
 <%
     }else{
 %>
-
     <script>
         alert("<%=message%>");
         history.back();
     </script>
-
 <%
     }
 %>
