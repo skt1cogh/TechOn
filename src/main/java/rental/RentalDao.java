@@ -238,7 +238,6 @@ public class RentalDao {
 			cnt = pstmt.executeUpdate();
 
 		} catch (SQLException e) {
-			// 대여 신청(RENTAL)이 이 상품을 참조하고 있으면 지울 수 없어서 여기로 옴
 			e.printStackTrace();
 		} finally {
 			try {

@@ -43,7 +43,7 @@
 		String rental_img = multi.getFilesystemName("rental_img");
 		if(rental_img != null){
 			File delFile = new File(configFd, rental_img);
-			delFile.delete();	
+			delFile.delete();
 		}
 		msg = "대여 상품 등록에 실패했습니다.";
 		url = "rental_insert.jsp";
@@ -52,8 +52,4 @@
 <script type="text/javascript">
 	alert("<%=msg%>");
 	location.href="<%=url%>";
-<<<<<<< HEAD
 </script>
-=======
-</script>
->>>>>>> branch 'public' of https://github.com/skt1cogh/TechOn.git
