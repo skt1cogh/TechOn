@@ -518,16 +518,9 @@ aside.em-cart a{text-decoration:none}
 }
 #filterResult tr:hover img{ transform:scale(1.06); }
 
-/* 장바구니 버튼 */
-#filterResult input[type="submit"], #filterResult button{
-  border:0; border-radius:999px; cursor:pointer;
-  background:#111; color:#fff;
-  font-size:13px; font-weight:600; padding:8px 14px; white-space:nowrap;
-  transition:background .15s, transform .15s;
-}
-#filterResult input[type="submit"]:hover, #filterResult button:hover{
-  background:#2f6bff; transform:translateY(-1px);
-}
+/* 필터 결과: 구매 버튼만 파란색 */
+#filterResult .btn-buy{ background:#2f6bff; border-color:#2f6bff; }
+#filterResult .btn-buy:hover{ background:#1f55d6; border-color:#1f55d6; }
 /* ===== 뉴스 박스 ===== */
 /* ===== 뉴스 영역 (티커 + 리스트) ===== */
 .news-wrap{max-width:1000px;margin:0 auto 32px;font:14px/1.5 "Pretendard","Noto Sans KR",sans-serif}
@@ -611,3 +604,70 @@ aside.em-cart a{text-decoration:none}
 #searchResult .search-item .name{ flex:1; min-width:0; font-weight:700; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 #searchResult .search-item .price{ flex:none; font-size:13px; color:#2f6bff; font-weight:700; }
 #searchResult .search-empty{ padding:16px 18px; color:#9ca3af; font-size:13px; }
+
+/* ===== 장바구니 / 즉시구매 버튼 ===== */
+.prod-tbl tbody td:nth-child(9){ width:120px; }
+
+.prod-actions{
+  display:flex; flex-direction:column; gap:6px;   /* 세로로 나란히 */
+}
+.prod-actions form{ margin:0; }
+
+.prod-tbl .prod-actions input[type="submit"]{
+  width:100%; padding:8px 12px;
+  border-radius:999px; font-size:13px; font-weight:600;
+  cursor:pointer; transition:all .15s;
+}
+
+/* ===== 장바구니 / 구매 버튼 (C2) ===== */
+.prod-tbl tbody td:nth-child(9){ width:110px; }
+
+.prod-actions{
+  display:flex; gap:6px;
+  justify-content:center; align-items:center;    /* 가로로 나란히 */
+}
+.prod-actions form{ margin:0; }
+
+.prod-actions button{
+  height:36px; border-radius:8px; cursor:pointer;
+  font:600 13px "Pretendard","Noto Sans KR",sans-serif;
+  display:inline-flex; align-items:center; justify-content:center;
+  transition:background .15s, border-color .15s, color .15s;
+}
+
+/* ===== 장바구니 / 구매 버튼 (C2) ===== */
+.prod-tbl tbody td:nth-child(9){ width:120px; }
+
+.prod-actions{
+  display:flex; flex-direction:row; flex-wrap:nowrap; gap:6px;
+  justify-content:center; align-items:center;
+}
+.prod-actions form{ margin:0; }
+
+.prod-actions button{
+  height:36px; border-radius:8px; cursor:pointer;
+  font:600 13px "Pretendard","Noto Sans KR",sans-serif;
+  display:inline-flex; align-items:center; justify-content:center;
+  transition:background .15s, border-color .15s, color .15s;
+}
+
+/* 장바구니: 흰 바탕 + 회색 테두리 + 카트 아이콘 */
+.prod-actions .btn-cart{
+  width:36px; padding:0;
+  background:#fff; color:#111; border:1px solid #d1d5db;
+}
+.prod-actions .btn-cart::before{
+  content:"";
+  width:18px; height:18px;
+  background-color:currentColor;
+  -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='9' cy='20' r='1.5'/%3E%3Ccircle cx='18' cy='20' r='1.5'/%3E%3Cpath d='M3 4h2l2.4 11.2a1 1 0 0 0 1 .8h9.2a1 1 0 0 0 1-.8L21 8H6.2'/%3E%3C/svg%3E") no-repeat center / contain;
+          mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='9' cy='20' r='1.5'/%3E%3Ccircle cx='18' cy='20' r='1.5'/%3E%3Cpath d='M3 4h2l2.4 11.2a1 1 0 0 0 1 .8h9.2a1 1 0 0 0 1-.8L21 8H6.2'/%3E%3C/svg%3E") no-repeat center / contain;
+}
+.prod-actions .btn-cart:hover{ color:#2f6bff; border-color:#2f6bff; background:#f5f8ff; }
+
+/* 구매: 블랙 (강조) */
+.prod-actions .btn-buy{
+  padding:0 14px;
+  background:#111; color:#fff; border:1px solid #111;
+}
+.prod-actions .btn-buy:hover{ background:#2f6bff; border-color:#2f6bff; }

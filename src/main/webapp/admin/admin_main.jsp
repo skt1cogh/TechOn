@@ -1,8 +1,11 @@
+<%@page import="java.util.HashMap"%>
+<%@page import="java.util.Map"%>
 <%@page import="java.net.URLEncoder"%>
 <%@page import="java.text.DecimalFormat"%>
 <%@page import="java.util.Arrays"%>
 <%@page import="java.util.List"%>
 <%@page import="java.util.ArrayList"%>
+<%@page import="product.SpecConfig"%>
 <%@page import="product.ProductBean"%>
 <%@page import="product.ProductDao"%>
 <%@ page language="java" contentType="text/html; charset=UTF-8"
@@ -10,48 +13,46 @@
 <%
     request.setCharacterEncoding("UTF-8");
 
-    /* 관리자 권한 체크 (테스트 완료 후 주석 해제해서 사용하세요)
-    String mem_id = (String) session.getAttribute("mem_id");
-    if (!"admin".equals(mem_id)) {
-%>
-<script>
-const statusAll = document.getElementById("statusAll");
-const statusItems = document.querySelectorAll(".statusItem");
+    
 
-statusAll.addEventListener("change", function() {
-    if (this.checked) {
-        statusItems.forEach(item => item.checked = false);
-    }
-});
+    // 1. 코드 -> 한글 표시명 매핑 (SpecConfig에 새 코드가 추가돼도 기본값으로 코드명 그대로 출력)
+    Map<String, String> cateLabelMap = new HashMap<String, String>();
+    cateLabelMap.put("cpu", "CPU");
+    cateLabelMap.put("mainboard", "메인보드");
+    cateLabelMap.put("ram", "메모리");
+    cateLabelMap.put("ssd", "SSD");
+    cateLabelMap.put("hdd", "HDD");
+    cateLabelMap.put("gpu", "그래픽카드");
+    cateLabelMap.put("power", "파워");
+    cateLabelMap.put("monitor", "모니터");
+    cateLabelMap.put("keyboard", "키보드");
+    cateLabelMap.put("mouse", "마우스");
+    cateLabelMap.put("washer", "세탁기");
+    cateLabelMap.put("vacuum", "청소기");
+    cateLabelMap.put("fridge", "냉장고");
+    cateLabelMap.put("microwave", "전자레인지");
+    cateLabelMap.put("tv", "TV");
+    cateLabelMap.put("ricecooker", "밥솥");
 
-statusItems.forEach(item => {
-    item.addEventListener("change", function() {
-        if (this.checked) {
-            statusAll.checked = false;
-        } else {
-            const anyChecked = Array.from(statusItems).some(el => el.checked);
-            if (!anyChecked) statusAll.checked = true;
-        }
-    });
-});
-</script>
-        <script>
-            alert("관리자만 접근할 수 있습니다.");
-            location.href = "<%=request.getContextPath()%>/member/login.jsp";
-        </script>
-<%
-        return;
-    }
-    */
+    // 2. SpecConfig에서 대분류 / 중분류 가져오기
+    String[] topCategories = SpecConfig.getTop(); // {"PC부품", "가전제품", "모바일"}
 
-    // 1. 검색 및 필터 파라미터 수신
     String category = request.getParameter("category");
     if (category == null) category = "";
 
+    String[] midCategories = category.isEmpty() ? new String[0] : SpecConfig.getMiddle(category);
+
+    // 3. 중분류 체크박스 파라미터 수신
+    String[] subCategories = request.getParameterValues("subCategory");
+    List<String> subCatList = (subCategories != null) ? Arrays.asList(subCategories) : new ArrayList<String>();
+    boolean isAllSubCat = subCatList.isEmpty() || subCatList.contains("ALL");
+
+    // 4. 상태 체크박스 파라미터 수신
     String[] statuses = request.getParameterValues("status");
     List<String> statusList = (statuses != null) ? Arrays.asList(statuses) : new ArrayList<String>();
     boolean isAllStatus = statusList.isEmpty() || statusList.contains("ALL");
 
+    // 5. 검색어 파라미터 수신
     String searchType = request.getParameter("searchType");
     if (searchType == null) searchType = "all";
 
@@ -59,7 +60,18 @@ statusItems.forEach(item => {
     if (keyword == null) keyword = "";
     keyword = keyword.trim();
 
-    // 2. 페이징 계산
+    // 6. DAO로 넘길 최종 카테고리 배열 결정
+    // - 대분류가 전체("")면 null (전체 조회)
+    // - 대분류를 골랐는데 중분류 배열이 비어있으면(예: 아직 비어있는 '모바일') 결과 0건 처리
+    // - 대분류 선택 + 중분류 '전체'면 해당 대분류의 중분류 전체(midCategories) 전달
+    // - 특정 중분류를 체크했으면 체크된 값(subCategories)만 전달
+    boolean emptyTopCategory = !category.isEmpty() && midCategories.length == 0;
+    String[] filterCategories = null;
+    if (!category.isEmpty() && midCategories.length > 0) {
+        filterCategories = isAllSubCat ? midCategories : subCategories;
+    }
+
+    // 7. 페이징 계산
     int pageSize = 10;
     String pageNum = request.getParameter("pageNum");
     int currentPage = 1;
@@ -75,19 +87,27 @@ statusItems.forEach(item => {
     int startRow = (currentPage - 1) * pageSize + 1;
     int endRow = currentPage * pageSize;
 
-    // 3. DAO 조회 (필터 + 페이징 적용)
-    ProductDao pdao = ProductDao.getInstance();
-    String[] filterStatuses = isAllStatus ? null : statuses;
-    int count = pdao.countProduct(category, filterStatuses, searchType, keyword);
+    // 8. DAO 조회
+    int count = 0;
     ArrayList<ProductBean> pbar = new ArrayList<ProductBean>();
-    if (count > 0) {
-        pbar = pdao.selectProductPaging(startRow, endRow, category, filterStatuses, searchType, keyword); 
+    if (!emptyTopCategory) {
+        ProductDao pdao = ProductDao.getInstance();
+        String[] filterStatuses = isAllStatus ? null : statuses;
+        count = pdao.countProduct(filterCategories, filterStatuses, searchType, keyword);
+        if (count > 0) {
+            pbar = pdao.selectProductPaging(startRow, endRow, filterCategories, filterStatuses, searchType, keyword);
+        }
     }
 
-    // 4. 페이지 이동 시 검색 조건 유지를 위한 쿼리스트링 생성
+    // 9. 페이지 이동 시 검색 조건 유지용 쿼리스트링 생성
     StringBuilder qs = new StringBuilder();
     if (!category.isEmpty()) {
         qs.append("&category=").append(URLEncoder.encode(category, "UTF-8"));
+    }
+    if (!isAllSubCat) {
+        for (String sc : subCatList) {
+            qs.append("&subCategory=").append(URLEncoder.encode(sc, "UTF-8"));
+        }
     }
     if (!isAllStatus) {
         for (String st : statusList) {
@@ -109,8 +129,6 @@ statusItems.forEach(item => {
 
 <%@ include file="admin_header.jsp" %>
 
-
-
 <body>
 
 <div class="admin-container">
@@ -118,7 +136,7 @@ statusItems.forEach(item => {
     <!-- 우측 메인 영역 -->
     <main class="admin-main">
 
-        <!-- 상단 카테고리 빠른 선택 바 -->
+        <!-- 상단 대분류 빠른 선택 바 (SpecConfig.getTop() 연동) -->
         <div class="sub-select-bar">
             <form action="admin_main.jsp" method="get" class="sub-select-wrap">
                 <span class="sub-select-icon">
@@ -129,14 +147,9 @@ statusItems.forEach(item => {
                 </span>
                 <select name="category" onchange="this.form.submit()">
                     <option value="" <%= "".equals(category) ? "selected" : "" %>>전체 카테고리 선택</option>
-                    <option value="cpu" <%= "cpu".equals(category) ? "selected" : "" %>>CPU</option>
-                    <option value="gpu" <%= "gpu".equals(category) ? "selected" : "" %>>그래픽카드</option>
-                    <option value="ram" <%= "ram".equals(category) ? "selected" : "" %>>SSD메모리</option>
-                    <option value="hdd" <%= "hdd".equals(category) ? "selected" : "" %>>HDD메모리</option>
-                    <option value="mainboard" <%= "mainboard".equals(category) ? "selected" : "" %>>메인보드</option>
-                    <option value="ssd" <%= "ssd".equals(category) ? "selected" : "" %>>SSD / 저장장치</option>
-                    <option value="power" <%= "power".equals(category) ? "selected" : "" %>>파워</option>
-                    <option value="case" <%= "case".equals(category) ? "selected" : "" %>>케이스 / 쿨러</option>
+                    <% for (String top : topCategories) { %>
+                        <option value="<%=top%>" <%= top.equals(category) ? "selected" : "" %>><%=top%></option>
+                    <% } %>
                 </select>
                 <button type="submit" class="sub-select-btn" aria-label="카테고리 이동">
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
@@ -152,16 +165,35 @@ statusItems.forEach(item => {
             <!-- 제목 & 신규등록 버튼 -->
             <div class="page-header">
                 <h1 class="page-title">상품 관리</h1>
-                <button type="button" class="btn-primary" onclick="location.href='<%=request.getContextPath()%>/product/productForm.jsp'">+ 신규등록</button>
+                <button type="button" class="btn-primary" onclick="location.href='<%=request.getContextPath()%>/product/productForm.jsp?pageNum=<%=pageNum%>'">+ 신규등록</button>
             </div>
 
             <!-- 검색 필터 폼 -->
             <form action="admin_main.jsp" method="get" class="search-box">
-                <!-- 상단에서 선택한 카테고리 유지 -->
                 <input type="hidden" name="category" value="<%=category%>">
 
+                <!-- 중분류 체크박스 (SpecConfig.getMiddle() 연동) -->
+                <% if (midCategories.length > 0) { %>
                 <div class="search-row">
-                    <div class="search-label">검색옵션</div>
+                    <div class="search-label">세부 분류</div>
+                    <div class="checkbox-group">
+                        <label class="checkbox-item">
+                            <input type="checkbox" id="subCatAll" name="subCategory" value="ALL" <%= isAllSubCat ? "checked" : "" %>> 전체
+                        </label>
+                        <% for (String code : midCategories) {
+                            String label = cateLabelMap.getOrDefault(code, code);
+                        %>
+                        <label class="checkbox-item">
+                            <input type="checkbox" class="subCatItem" name="subCategory" value="<%=code%>" <%= (!isAllSubCat && subCatList.contains(code)) ? "checked" : "" %>> <%=label%>
+                        </label>
+                        <% } %>
+                    </div>
+                </div>
+                <% } %>
+
+                <!-- 판매상태 체크박스 -->
+                <div class="search-row">
+                    <div class="search-label">판매상태</div>
                     <div class="checkbox-group">
                         <label class="checkbox-item">
                             <input type="checkbox" id="statusAll" name="status" value="ALL" <%= isAllStatus ? "checked" : "" %>> 전체
@@ -181,6 +213,7 @@ statusItems.forEach(item => {
                     </div>
                 </div>
 
+                <!-- 검색어 입력 -->
                 <div class="search-row">
                     <div class="search-label">검색명</div>
                     <div class="search-input-wrap">
@@ -234,11 +267,13 @@ statusItems.forEach(item => {
                                 } else if ("숨김".equals(stat)) {
                                     badgeClass = "status-gray";
                                 }
+                                String codeKey = (pb.getCategory_code() != null) ? pb.getCategory_code().toLowerCase() : "";
+                                String cateDisplay = cateLabelMap.getOrDefault(codeKey, pb.getCategory_code());
                     %>
                         <tr>
                             <td><%=pb.getProd_num()%></td>
                             <td><span class="status-badge <%=badgeClass%>"><%=stat%></span></td>
-                            <td><%=pb.getCategory_code()%></td>
+                            <td><%=cateDisplay%></td>
                             <td class="td-left"><%=pb.getProd_name()%></td>
                             <td><%=pb.getCompany()%></td>
                             <td><%=df.format(pb.getPrice())%>원</td>
@@ -295,7 +330,33 @@ statusItems.forEach(item => {
     </main>
 </div>
 
+<script>
+function bindCheckboxGroup(allId, itemClass) {
+    const allBox = document.getElementById(allId);
+    const items = document.querySelectorAll("." + itemClass);
+    if (!allBox) return;
 
+    allBox.addEventListener("change", function() {
+        if (this.checked) {
+            items.forEach(item => item.checked = false);
+        }
+    });
+
+    items.forEach(item => {
+        item.addEventListener("change", function() {
+            if (this.checked) {
+                allBox.checked = false;
+            } else {
+                const anyChecked = Array.from(items).some(el => el.checked);
+                if (!anyChecked) allBox.checked = true;
+            }
+        });
+    });
+}
+
+bindCheckboxGroup("subCatAll", "subCatItem");
+bindCheckboxGroup("statusAll", "statusItem");
+</script>
 
 </body>
 </html>

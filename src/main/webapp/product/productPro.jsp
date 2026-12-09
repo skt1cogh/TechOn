@@ -30,6 +30,7 @@
 	String prod_img = multi.getFilesystemName("prod_img");
 	String prod_stat = multi.getParameter("prod_stat");
 	String prod_date = multi.getParameter("prod_date");
+	String pageNum = multi.getParameter("pageNum");
 	
 	
 	System.out.println(spec_detail);
@@ -50,9 +51,9 @@
 	
 	String msg, url;
 	
-	if(cnt>0){
+	if(cnt>0){ 
 		msg = "삽입성공";
-		url = "product_main.jsp";
+		url = request.getContextPath()+"/admin/admin_main.jsp?pageNum="+pageNum;
 	}else{
 		msg = "삽입실패";
 		url = "productForm.jsp";
