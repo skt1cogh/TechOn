@@ -149,17 +149,17 @@ public class RentalDao {
 		return num;
 	}//getNextProdNum
 
-	public int insertProduct(int rental_prod_num, MultipartRequest mr) {
+	public int insertProduct(MultipartRequest mr) {
 		int cnt = -1;
-		String sql = "insert into rental_product(rental_prod_num, category_code, model_name, day_price, rental_img, rental_detail) values(?,?,?,?,?,?)";
+		String sql = "insert into rental_product(rental_prod_num, category_code, model_name, day_price, rental_img, rental_detail) "
+				   + "values(seq_rental_product.nextval,?,?,?,?,?)";
 		try {
 			pstmt = conn.prepareStatement(sql);
-			pstmt.setInt(1, rental_prod_num);
-			pstmt.setString(2, mr.getParameter("category_code"));
-			pstmt.setString(3, mr.getParameter("model_name"));
-			pstmt.setInt(4, Integer.parseInt(mr.getParameter("day_price")));
-			pstmt.setString(5, mr.getFilesystemName("rental_img"));
-			pstmt.setString(6, mr.getParameter("rental_detail"));
+			pstmt.setString(1, mr.getParameter("category_code"));
+			pstmt.setString(2, mr.getParameter("model_name"));
+			pstmt.setInt(3, Integer.parseInt(mr.getParameter("day_price")));
+			pstmt.setString(4, mr.getFilesystemName("rental_img"));
+			pstmt.setString(5, mr.getParameter("rental_detail"));
 
 			cnt = pstmt.executeUpdate();
 
