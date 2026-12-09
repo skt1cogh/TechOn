@@ -22,11 +22,11 @@
 	File dir = new File(configFd);
 	if(!dir.exists()){
 		dir.mkdir();
-	}
+	}	
 	System.out.println("configFd:" + configFd);
 
 	int maxSize = 1024 * 1024 * 5;
-	String encoding = "UTF-8";
+	String encoding = "UTF-8"	;
 	MultipartRequest multi = null;
 
 	multi = new MultipartRequest(request, configFd, maxSize, encoding, new DefaultFileRenamePolicy());
@@ -62,4 +62,4 @@
 <script type="text/javascript">
 	alert("<%=msg%>");
 	location.href="<%=url%>";
-</script>
+</script>	
