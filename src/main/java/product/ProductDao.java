@@ -155,14 +155,18 @@ public class ProductDao {
 		return count;
 	}
 	
-	public int countProduct(String category, String[] statuses, String searchType, String keyword) {
+	public int countProduct(String[] categories, String[] statuses, String searchType, String keyword) {
 		int count = 0;
 		ArrayList<String> params = new ArrayList<String>();
 		String sql = "select count(*) from product where 1=1 ";
 
-		if(category != null && !category.equals("")) {
-			sql += "and category_code = ? ";
-			params.add(category);
+		if(categories != null && categories.length > 0) {
+			sql += "and lower(category_code) in (";
+			for(int i = 0; i < categories.length; i++) {
+				sql += (i == 0) ? "lower(?)" : ", lower(?)";
+				params.add(categories[i]);
+			}
+			sql += ") ";
 		}
 
 		if(statuses != null && statuses.length > 0) {
@@ -194,45 +198,38 @@ public class ProductDao {
 
 		try {
 			pstmt = conn.prepareStatement(sql);
-
 			for(int i = 0; i < params.size(); i++) {
 				pstmt.setString(i + 1, params.get(i));
 			}
-
 			rs = pstmt.executeQuery();
-
 			if(rs.next()) {
 				count = rs.getInt(1);
 			}
-
 		} catch (SQLException e) {
 			e.printStackTrace();
 		} finally {
 			try {
-				if(rs != null)
-					rs.close();
-				if(pstmt != null)
-					pstmt.close();
+				if(rs != null) rs.close();
+				if(pstmt != null) pstmt.close();
 			} catch (SQLException e) {
 				e.printStackTrace();
 			}
 		}
-
 		return count;
-	} // countProduct (조건 검색용 오버로딩)
+	}
 
-	public ArrayList<ProductBean> selectProductPaging(int startRow, int endRow, String category, String[] statuses, String searchType, String keyword) {
-
+	public ArrayList<ProductBean> selectProductPaging(int startRow, int endRow, String[] categories, String[] statuses, String searchType, String keyword) {
 		ArrayList<ProductBean> plist = new ArrayList<ProductBean>();
 		ArrayList<String> params = new ArrayList<String>();
+		String innerSql = "select * from product where 1=1 ";
 
-		String innerSql = "select prod_num, category_code, prod_name, company, price, stock, "
-				+ "spec_detail, prod_img, prod_stat, to_char(prod_date, 'YYYY.MM.DD') as prod_date "
-				+ "from product where 1=1 ";
-
-		if(category != null && !category.equals("")) {
-			innerSql += "and category_code = ? ";
-			params.add(category);
+		if(categories != null && categories.length > 0) {
+			innerSql += "and lower(category_code) in (";
+			for(int i = 0; i < categories.length; i++) {
+				innerSql += (i == 0) ? "lower(?)" : ", lower(?)";
+				params.add(categories[i]);
+			}
+			innerSql += ") ";
 		}
 
 		if(statuses != null && statuses.length > 0) {
@@ -265,13 +262,12 @@ public class ProductDao {
 		innerSql += "order by prod_num desc";
 
 		String sql = "select * from ( "
-				+ "select rownum as rnum, a.* from (" + innerSql + ") a "
-				+ "where rownum <= ? "
-				+ ") where rnum >= ?";
+				   + "select rownum as rnum, a.* from (" + innerSql + ") a "
+				   + "where rownum <= ? "
+				   + ") where rnum >= ?";
 
 		try {
 			pstmt = conn.prepareStatement(sql);
-
 			int idx = 1;
 			for(int i = 0; i < params.size(); i++) {
 				pstmt.setString(idx++, params.get(i));
@@ -280,10 +276,8 @@ public class ProductDao {
 			pstmt.setInt(idx, startRow);
 
 			rs = pstmt.executeQuery();
-
 			while(rs.next()) {
 				ProductBean pb = new ProductBean();
-
 				pb.setProd_num(rs.getInt("prod_num"));
 				pb.setCategory_code(rs.getString("category_code"));
 				pb.setProd_name(rs.getString("prod_name"));
@@ -293,24 +287,19 @@ public class ProductDao {
 				pb.setSpec_detail(rs.getString("spec_detail"));
 				pb.setProd_img(rs.getString("prod_img"));
 				pb.setProd_stat(rs.getString("prod_stat"));
-				pb.setProd_date(rs.getString("prod_date"));
-
+				pb.setProd_date(rs.getDate("prod_date") != null ? rs.getDate("prod_date").toString() : "-");
 				plist.add(pb);
 			}
-
 		} catch (SQLException e) {
 			e.printStackTrace();
 		} finally {
 			try {
-				if(rs != null)
-					rs.close();
-				if(pstmt != null)
-					pstmt.close();
+				if(rs != null) rs.close();
+				if(pstmt != null) pstmt.close();
 			} catch (SQLException e) {
 				e.printStackTrace();
 			}
 		}
-
 		return plist;
 	}
 	
@@ -600,7 +589,7 @@ String sql = "update product set category_code = ? , prod_stat = ? , prod_name =
 	} // 검색 키보드 뗄때마다 조회
 	
 	public int deleteProduct(int prod_num) {
-		
+		int cnt = -1;
 		String sql = "delete from product where prod_num=?";
 		
 		try {
@@ -622,5 +611,55 @@ String sql = "update product set category_code = ? , prod_stat = ? , prod_name =
 	
 	return cnt;
 	} // 상품 삭제
+	
+	public ArrayList<ProductBean> searchProductButton(String keyword) {
+		
+		ArrayList<ProductBean> plist = new ArrayList<ProductBean>();
+		
+		String keywordUpper = keyword.toUpperCase();
+		
+		String sql = "select * from product where upper(prod_name) like ?";
+		
+		try {
+			pstmt = conn.prepareStatement(sql);
+			
+			pstmt.setString(1, "%"+keywordUpper+"%");
+			
+			rs = pstmt.executeQuery();
+			
+			while(rs.next()) {
+				
+				ProductBean pb = new ProductBean();
+				
+				pb.setProd_num(rs.getInt("prod_num"));
+				pb.setCategory_code(rs.getString("category_code")); 
+				pb.setProd_name(rs.getString("prod_name")); 
+				pb.setCompany(rs.getString("company")); 
+				pb.setPrice(rs.getInt("price")); 
+				pb.setStock(rs.getInt("stock")); 
+				pb.setSpec_detail(rs.getString("spec_detail")); 
+				pb.setProd_img(rs.getString("prod_img")); 
+				pb.setProd_stat(rs.getString("prod_stat")); 
+				pb.setProd_date(rs.getString("prod_date")); 
+				
+				plist.add(pb);
+				
+			}
+		} catch (SQLException e) {
+			e.printStackTrace();
+		}finally {
+			try {
+				if(rs!=null) {
+					rs.close();
+				}
+				if(pstmt!=null)
+					pstmt.close();
+			} catch (SQLException e) {
+				e.printStackTrace();
+			}
+	}
+	
+	return plist;
+	} // 검색창 버튼 눌렀을때
 	
 }
