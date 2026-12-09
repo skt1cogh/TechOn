@@ -1,72 +1,104 @@
+<%@page import="community.CommunityDao"%>
+<%@page import="community.CommunityUtilDao"%>
 <%@ page language="java" contentType="text/html; charset=UTF-8"
     pageEncoding="UTF-8"%>
+
+<%
+    int left_mem_num = CommunityUtilDao.memberNum(session);
+
+    boolean leftAdmin =
+        CommunityDao.getInstance().isAdmin(left_mem_num);
+%>
 
 <style>
 
 .mypage-left {
     width: 220px;
     flex-shrink: 0;
-    border: 1px solid #ddd;
-    border-radius: 8px;
-    overflow: hidden;
+    font-family: 'Pretendard', 'Noto Sans KR', sans-serif;
 }
 
-.left-main-title {
-    font-size: 23px;
-    font-weight: bold;
+.mypage-left-title {
     background-color: black;
     color: white;
-    padding: 22px;
+    font-size: 20px;
+    font-weight: bold;
+    text-align: center;
+    padding: 20px 10px;
 }
 
-.left-main-title a {
+.mypage-left-title a {
     color: white;
     text-decoration: none;
 }
 
-.left-menu-box {
-    padding: 20px;
+.mypage-left-menu {
+    border: 1px solid #ddd;
+    padding: 15px;
+}
+
+.mypage-menu-group {
+    margin-bottom: 20px;
+    padding-bottom: 15px;
     border-bottom: 1px solid #ddd;
 }
 
-.left-menu-title {
-    font-size: 16px;
+.mypage-menu-title {
+    font-size: 15px;
     font-weight: bold;
-    margin-bottom: 15px;
+    color: black;
+    margin-bottom: 10px;
 }
 
-.left-menu-box a {
+.mypage-menu-group a {
     display: block;
     font-size: 14px;
     color: #555;
     text-decoration: none;
-    padding: 9px 0;
+    padding: 10px 5px;
 }
 
-.left-menu-box a:hover {
+.mypage-menu-group a:hover {
+    background-color: #f5f5f5;
+    color: #3b82f6;
+}
+
+/* 관리자 메뉴 */
+
+.admin-menu-title {
     color: #2563eb;
+    font-size: 15px;
     font-weight: bold;
+    margin-bottom: 10px;
 }
 
-.left-delete {
-    padding: 20px;
+.admin-menu a {
+    color: #2563eb;
+    font-weight: 600;
 }
 
-.left-delete a {
-    color: #999;
-    font-size: 14px;
-    text-decoration: none;
+.admin-menu a:hover {
+    background-color: #eff6ff;
+    color: #1d4ed8;
 }
 
-.left-delete a:hover {
+.member-delete {
+    display: block;
     color: red;
+    text-decoration: none;
+    font-size: 14px;
+    padding: 10px 5px;
+}
+
+.member-delete:hover {
+    text-decoration: underline;
 }
 
 </style>
 
 <div class="mypage-left">
 
-    <div class="left-main-title">
+    <div class="mypage-left-title">
 
         <a href="mypage_main.jsp">
             마이페이지
@@ -74,70 +106,113 @@
 
     </div>
 
-    <div class="left-menu-box">
+    <div class="mypage-left-menu">
 
-        <div class="left-menu-title">
-            나의 정보
+        <!-- 회원정보 관리 -->
+
+        <div class="mypage-menu-group">
+
+            <div class="mypage-menu-title">
+                회원정보 관리
+            </div>
+
+            <a href="memberUpdateForm.jsp">
+                회원정보 수정
+            </a>
+
+            <a href="passwordForm.jsp">
+                비밀번호 변경
+            </a>
+
         </div>
 
-        <a href="memberUpdateForm.jsp">
-            회원정보 수정
-        </a>
+        <% if(leftAdmin){ %>
 
-    </div>
+            <!-- 관리자 요청 관리 -->
 
-    <div class="left-menu-box">
+            <div class="mypage-menu-group admin-menu">
 
-        <div class="left-menu-title">
-            서비스 이용 내역
+                <div class="admin-menu-title">
+                    관리자 요청 관리
+                </div>
+
+                <a href="reportList.jsp">
+                    신고 요청
+                </a>
+
+                <a href="boardList.jsp?category=inquiry">
+                    문의 요청
+                </a>
+
+                <a href="boardList.jsp?category=suggestion">
+                    요구 요청
+                </a>
+
+            </div>
+
+        <% }else{ %>
+
+            <!-- 일반 회원 서비스 이용내역 -->
+
+            <div class="mypage-menu-group">
+
+                <div class="mypage-menu-title">
+                    서비스 이용내역
+                </div>
+
+                <a href="myEstimate.jsp">
+                    나의 견적
+                </a>
+
+                <a href="myRepair.jsp">
+                    수리 신청 내역
+                </a>
+
+                <a href="myRental.jsp">
+                    대여 신청 내역
+                </a>
+
+            </div>
+
+        <% } %>
+
+        <!-- 커뮤니티 활동 -->
+
+        <div class="mypage-menu-group">
+
+            <div class="mypage-menu-title">
+                커뮤니티 활동
+            </div>
+
+            <a href="myBoard.jsp">
+                내가 작성한 게시글
+            </a>
+
+            <a href="myComment.jsp">
+                내가 작성한 댓글
+            </a>
+
+            <a href="myLike.jsp">
+                좋아요한 게시글
+            </a>
+
+            <a href="myInquiry.jsp">
+                나의 문의 내역
+            </a>
+
+            <a href="myReport.jsp">
+                나의 신고 내역
+            </a>
+
         </div>
 
-        <a href="myEstimate.jsp">
-            나의 견적
-        </a>
+        <!-- 회원탈퇴 -->
 
-        <a href="myRepair.jsp">
-            수리 신청 내역
-        </a>
+        <a href="memberDeleteForm.jsp"
+            class="member-delete">
 
-        <a href="myRental.jsp">
-            대여 신청 내역
-        </a>
+            회원탈퇴
 
-    </div>
-
-    <div class="left-menu-box">
-
-        <div class="left-menu-title">
-            커뮤니티
-        </div>
-
-        <a href="myBoard.jsp">
-            내가 작성한 글
-        </a>
-
-        <a href="myComment.jsp">
-            내가 작성한 댓글
-        </a>
-
-        <a href="myLike.jsp">
-            좋아요한 게시글
-        </a>
-
-        <a href="myInquiry.jsp">
-            나의 문의 내역
-        </a>
-
-        <a href="myReport.jsp">
-            나의 신고 내역
-        </a>
-
-    </div>
-
-    <div class="left-delete">
-
-        <a href="memberDeleteForm.jsp">
-            회원 탈퇴
         </a>
 
     </div>

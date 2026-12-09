@@ -93,6 +93,56 @@ public class CommunityImageServletDao extends HttpServlet {
     }
 
 
+    // 사진 내용(byte[])으로 사진 종류 확인
+    public static String imageType(byte[] data) {
+
+        if (data == null) {
+
+            return null;
+        }
+
+        byte[] b = data;
+
+        int n = data.length;
+
+        if (n >= 8 && (b[0] & 255) == 137
+            && b[1] == 80 && b[2] == 78
+            && b[3] == 71 && b[4] == 13
+            && b[5] == 10 && b[6] == 26
+            && b[7] == 10) {
+
+            return "image/png";
+        }
+
+        if (n >= 3 && (b[0] & 255) == 255
+            && (b[1] & 255) == 216
+            && (b[2] & 255) == 255) {
+
+            return "image/jpeg";
+        }
+
+        if (n >= 6 && b[0] == 'G'
+            && b[1] == 'I' && b[2] == 'F'
+            && b[3] == '8'
+            && (b[4] == '7' || b[4] == '9')
+            && b[5] == 'a') {
+
+            return "image/gif";
+        }
+
+        if (n >= 12 && b[0] == 'R'
+            && b[1] == 'I' && b[2] == 'F'
+            && b[3] == 'F' && b[8] == 'W'
+            && b[9] == 'E' && b[10] == 'B'
+            && b[11] == 'P') {
+
+            return "image/webp";
+        }
+
+        return null;
+    }
+
+
     public static String saveImage(Path tempFile) throws IOException {
 
         String type = imageType(tempFile);

@@ -1,5 +1,7 @@
 package estimate;
 
+import product.ProductBean;
+
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
@@ -267,6 +269,112 @@ public class OrderDao {
 		}
 
 		return cnt;
+	}
+
+
+	// 통계: 최근 7일 날짜별 매출 (취소 주문 제외, 주문 없는 날은 0)
+	public ArrayList<StatBean> getDailySales() {
+		ArrayList<StatBean> lists = new ArrayList<StatBean>();
+		String sql = "select to_char(trunc(sysdate) - ?, 'MM/DD') as day, nvl(sum(total_price), 0) as amount "
+				+ "from orders "
+				+ "where order_status != '주문취소' and trunc(order_date) = trunc(sysdate) - ?";
+		for (int i = 6; i >= 0; i--) {
+			try {
+				pstmt = conn.prepareStatement(sql);
+				pstmt.setInt(1, i);
+				pstmt.setInt(2, i);
+				rs = pstmt.executeQuery();
+				if (rs.next()) {
+					StatBean sb = new StatBean();
+					sb.setLabel(rs.getString("day"));
+					sb.setValue(rs.getInt("amount"));
+					lists.add(sb);
+				}
+			} catch (SQLException e) {
+				e.printStackTrace();
+			} finally {
+				try {
+					if (rs != null)
+						rs.close();
+					if (pstmt != null)
+						pstmt.close();
+				} catch (SQLException e) {
+					e.printStackTrace();
+				}
+			}
+		}
+		return lists;
+	}
+
+	// 통계: 실제 주문된 수량 TOP 10 (취소 주문 제외)
+	public ArrayList<StatBean> getTopSales() {
+		ArrayList<StatBean> lists = new ArrayList<StatBean>();
+		String sql = "select prod_name, total_qty "
+				+ "from (select p.prod_name, sum(i.qty) as total_qty "
+				+ "from orders_item i inner join product p on i.prod_num = p.prod_num "
+				+ "inner join orders o on i.order_num = o.order_num "
+				+ "where o.order_status != '주문취소' "
+				+ "group by p.prod_name "
+				+ "order by total_qty desc) "
+				+ "where rownum <= 10";
+		try {
+			pstmt = conn.prepareStatement(sql);
+			rs = pstmt.executeQuery();
+			while (rs.next()) {
+				StatBean sb = new StatBean();
+				sb.setLabel(rs.getString("prod_name"));
+				sb.setValue(rs.getInt("total_qty"));
+				lists.add(sb);
+			}
+		} catch (SQLException e) {
+			e.printStackTrace();
+		} finally {
+			try {
+				if (rs != null)
+					rs.close();
+				if (pstmt != null)
+					pstmt.close();
+			} catch (SQLException e) {
+				e.printStackTrace();
+			}
+		}
+		return lists;
+	}
+
+	// 통계: 재고 부족 상품 (판매중이면서 재고가 limit개 이하)
+	public ArrayList<ProductBean> getLowStock(int limit) {
+		ArrayList<ProductBean> lists = new ArrayList<ProductBean>();
+		String sql = "select prod_num, category_code, prod_name, company, stock, prod_stat "
+				+ "from product "
+				+ "where stock <= ? and (prod_stat is null or prod_stat = '판매중') "
+				+ "order by stock asc, prod_num asc";
+		try {
+			pstmt = conn.prepareStatement(sql);
+			pstmt.setInt(1, limit);
+			rs = pstmt.executeQuery();
+			while (rs.next()) {
+				ProductBean pb = new ProductBean();
+				pb.setProd_num(rs.getInt("prod_num"));
+				pb.setCategory_code(rs.getString("category_code"));
+				pb.setProd_name(rs.getString("prod_name"));
+				pb.setCompany(rs.getString("company"));
+				pb.setStock(rs.getInt("stock"));
+				pb.setProd_stat(rs.getString("prod_stat"));
+				lists.add(pb);
+			}
+		} catch (SQLException e) {
+			e.printStackTrace();
+		} finally {
+			try {
+				if (rs != null)
+					rs.close();
+				if (pstmt != null)
+					pstmt.close();
+			} catch (SQLException e) {
+				e.printStackTrace();
+			}
+		}
+		return lists;
 	}
 
 	// 주문 1건 정보

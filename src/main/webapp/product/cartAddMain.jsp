@@ -45,6 +45,18 @@ product_main.jsp(prod_num) => cartAddMain.jsp<br>
 		return;
 	}
 
+	// 판매중인 상품만 담기
+	String prodStat = pb.getProd_stat();
+	if(prodStat != null && !prodStat.equals("판매중")){
+%>
+		<script type="text/javascript">
+			alert('지금은 구매할 수 없는 상품입니다. (상태: <%=prodStat%>)');
+			history.back();
+		</script>
+<%
+		return;
+	}
+
 	if(pb.getStock() < already + Integer.parseInt(qty)){
 %>
 		<script type="text/javascript">
@@ -57,5 +69,10 @@ product_main.jsp(prod_num) => cartAddMain.jsp<br>
 
 	cart.addProduct(prod_num + "", qty);
 
-	response.sendRedirect("product_main.jsp");
+	// 구매 버튼이면 바로 주문서로, 아니면 상품 메인으로
+	if("yes".equals(request.getParameter("buy"))){
+		response.sendRedirect(request.getContextPath() + "/estimate/orderForm.jsp");
+	}else{
+		response.sendRedirect("product_main.jsp");
+	}
 %>

@@ -2,6 +2,8 @@
 <%@page import="java.nio.file.Files"%>
 <%@page import="java.nio.file.Path"%>
 <%@page import="community.CommunityDao"%>
+<%@page import="estimate.EstimateBean"%>
+<%@page import="estimate.EstimateDao"%>
 <%@page import="community.CommunityUtilDao"%>
 <%@page import="community.CommunityImageServletDao"%>
 <%@page import="com.oreilly.servlet.MultipartRequest"%>
@@ -101,6 +103,20 @@
                 cb.setCategory(category);
                 cb.setTitle(title);
                 cb.setContent(content);
+
+                // [파트 3] 견적서 공유 : 내 견적서일 때만 연결
+                int est_num = CommunityUtilDao.positiveInt(
+                    mr.getParameter("est_num"));
+
+                if(est_num > 0){
+
+                    EstimateBean eb =
+                        EstimateDao.getInstance().getEstimate(est_num);
+
+                    if(eb != null && eb.getMem_num() == mem_num){
+                        cb.setEst_num(est_num);
+                    }
+                }
 
                 cnt = dao.insertArticle(cb, image_name);
             }

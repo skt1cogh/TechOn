@@ -18,6 +18,8 @@ public class RentalBean {
 	private String phone;
 	private String email;
 	private String address;
+	private String rental_img;
+	private String rental_detail;
 
 	public int getRental_num() {
 		return rental_num;
@@ -120,5 +122,17 @@ public class RentalBean {
 	}
 	public void setAddress(String address) {
 		this.address = address;
+	}
+	public String getRental_img() {
+		return rental_img;
+	}
+	public void setRental_img(String rental_img) {
+		this.rental_img = rental_img;
+	}
+	public String getRental_detail() {
+		return rental_detail;
+	}
+	public void setRental_detail(String rental_detail) {
+		this.rental_detail = rental_detail;
 	}
 }
