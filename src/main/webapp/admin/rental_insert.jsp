@@ -70,7 +70,7 @@ return;
 				class="hint">하루 대여료를 숫자만 입력하세요. (예: 15000)</span></td>
 		</tr>
 		<tr>
-			<td>상세 스펙</td>
+			<td>상세 스펙</td>"src/main/webapp/rental/productList.jsp"
 			<td><textarea name="rental_detail" rows="5" cols="50"
 					maxlength="1000"></textarea> <span class="hint">CPU, 메모리, 화면
 					크기 등 상품 스펙을 적어 주세요. (선택)</span></td>
