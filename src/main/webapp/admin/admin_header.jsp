@@ -8,18 +8,18 @@
 
 <header class="admin-header">
     <div class="header-left">
-        <a href="<%=request.getContextPath()%>/admin/admin_main.jsp" class="header-logo">
+        <a href="<%=request.getContextPath()%>/main.jsp" class="header-logo">
             <img src="<%=request.getContextPath()%>/images/techon_dark.png" alt="TechOn">
-        </a>
+        </a> 
         <%
     String currentUri = request.getRequestURI();
 %>
 <nav class="top-nav">
-    <a href="<%=request.getContextPath()%>/admin/admin_main.jsp"
+<a href="<%=request.getContextPath()%>/admin/admin_main.jsp"
        class="<%= (currentUri.contains("admin_main") || currentUri.contains("product")) ? "active" : "" %>">상품</a>
     <a href="<%=request.getContextPath()%>/admin/rental_repair.jsp"
        class="<%= (currentUri.contains("rental") || currentUri.contains("repair")) ? "active" : "" %>">수리/렌탈</a>
-    <a href="<%=request.getContextPath()%>/admin/community.jsp"
+    <a href="<%=request.getContextPath()%>/community/mypage_main.jsp"
        class="<%= currentUri.contains("community") ? "active" : "" %>">커뮤니티</a>
     <a href="<%=request.getContextPath()%>/admin/member_list.jsp"
        class="<%= currentUri.contains("member") ? "active" : "" %>">회원관리</a>
