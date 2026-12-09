@@ -1,21 +1,19 @@
 package estimate;
 
 // 장바구니에 담긴 상품 한 개
-// (Minimall의 ProductBean + totalPrice 역할)
 public class CartItem {
 
-	// PRODUCT 테이블에서 가져오는 값
-	private int prod_num;          // 상품 번호
-	private String category_code;  // 카테고리 (CPU, RAM, OPTION ...)
-	private String prod_name;      // 상품명
-	private String company;        // 제조사
-	private int price;             // 단가
-	private int stock;             // 재고
-	private String prod_img;       // 이미지 파일명
+	private int prod_num;
+	private String category_code;
+	private String prod_name;
+	private String company;
+	private int price;
+	private int stock;
+	private String prod_img;
+	private String spec_detail;
 
-	// 장바구니에서 쓰는 값
-	private int qty;               // 담은 수량
-	private int totalPrice;        // 금액 = 단가 * 수량
+	private int qty;
+	private int totalPrice;
 
 	public int getProd_num() {
 		return prod_num;
@@ -58,6 +56,12 @@ public class CartItem {
 	}
 	public void setProd_img(String prod_img) {
 		this.prod_img = prod_img;
+	}
+	public String getSpec_detail() {
+		return spec_detail;
+	}
+	public void setSpec_detail(String spec_detail) {
+		this.spec_detail = spec_detail;
 	}
 	public int getQty() {
 		return qty;

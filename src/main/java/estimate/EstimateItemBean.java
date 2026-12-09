@@ -3,13 +3,12 @@ package estimate;
 // 견적서 품목 (ESTIMATE_ITEM 테이블)
 public class EstimateItemBean {
 
-	private int item_num;      // 품목 번호
-	private int est_num;       // 견적서 번호
-	private int prod_num;      // 상품 번호
-	private int qty;           // 수량
-	private int unit_price;    // 저장할 때의 단가
+	private int item_num;
+	private int est_num;
+	private int prod_num;
+	private int qty;
+	private int unit_price;
 
-	// 화면에 보여줄 상품 정보 (PRODUCT와 join해서 채움)
 	private String category_code;
 	private String prod_name;
 	private String company;

@@ -61,7 +61,6 @@ $(document).ready(function(){
 		$("#filterResult").empty();
 		
 	}); // 필터 초기화
-	
 	$("select[name=sort]").on("change", function(){
 		
 		$.ajax({
@@ -149,12 +148,14 @@ $(document).ready(function(){
 				<h3>가전제품<small>10개 분류</small></h3>
 				
 				<div class="em-sub-grid">                    <!-- 버튼 격자 -->
+
 				<button value="washer" class="cate_btn">세탁기</button>
 				<button value="vacuum" class="cate_btn">청소기</button>
 				<button value="fridge" class="cate_btn">냉장고</button>
 				<button value="microwave" class="cate_btn">전자레인지</button>
 				<button value="tv" class="cate_btn">TV</button>
 				<button value="ricecooker" class="cate_btn">밥솥</button>
+
 				
 				
 			</div>
@@ -189,26 +190,14 @@ $(document).ready(function(){
 	</div>
 </div>
 
-
-
-
 <div id="filterResult"></div>
 
 <%@ include file="newsBox.jsp" %>
 	
 </div>
 	<!-- 나머지 내용 -->
-<aside class="em-card em-cart">
-			<h2 class="em-title">장바구니 <span id="cartCount">0</span></h2>
-
-			<div class="em-cart-empty" id="cartEmpty">담은 상품이 없어요</div>
-			<ul class="em-cart-list" id="cartList"></ul>
-
-			<div class="em-cart-total"><span>합계</span><b id="cartTotal">0원</b></div>
-
-			<a href="<%=request.getContextPath()%>/estimate/cartList.jsp" class="em-cart-btn">견적서 만들기</a>
-			<a href="<%=request.getContextPath()%>/estimate/cartList.jsp" class="em-cart-btn ghost">장바구니 보기</a>
-</aside>
+	<%-- [파트 3] 오른쪽 장바구니 칸 --%>
+	<jsp:include page="/estimate/cartAside.jsp"/>
     
     <div style="min-height: 600px;"> 
    
@@ -224,7 +213,6 @@ $(document).ready(function(){
    	
    	
    	%>
-   	
    	
    	
    	<table class="prod-tbl">
@@ -260,19 +248,31 @@ $(document).ready(function(){
    			<td><%=df.format(list.get(i).getPrice())%></td>	
    			<td><%=list.get(i).getStock() %></td>	
    			<td><%=list.get(i).getSpec_detail() %></td>
-   			<td><img src="<%=requestFd%>/images/<%=list.get(i).getProd_img()%>" width="200" height="200"></td>
    			<td>
-			<div class="prod-actions">
-				<form method="post" action="cartAddMain.jsp">
-					<input type="hidden" name="prod_num" value="<%=list.get(i).getProd_num()%>">
-					<button type="submit" class="btn-cart" title="장바구니 담기" aria-label="장바구니 담기"></button>
-				</form>
-				<form method="post" action="#">
-					<input type="hidden" name="prod_num" value="<%=list.get(i).getProd_num()%>">
-					<button type="submit" class="btn-buy">구매</button>
-				</form>
-			</div>
-			</td> 
+				<% if(list.get(i).getProd_img() != null){ %>
+					<img src="<%=requestFd%>/images/<%=list.get(i).getProd_img()%>" width="200" height="200">
+				<% }else{ %>
+					이미지 없음
+				<% } %>
+				</td>
+				<td>
+				<% if(list.get(i).getStock() > 0){ %>
+					<div class="prod-actions">
+						<form method="post" action="cartAddMain.jsp">
+							<input type="number" name="qty" value="1" min="1" max="<%=list.get(i).getStock()%>"
+								style="width:56px; padding:5px; margin-bottom:6px; border:1px solid #e5e7eb; border-radius:6px; text-align:center;">
+							<input type="hidden" name="prod_num" value="<%=list.get(i).getProd_num()%>">
+							<button type="submit" class="btn-cart" title="장바구니 담기" aria-label="장바구니 담기"></button>
+						</form>
+						<form method="post" action="#">
+							<input type="hidden" name="prod_num" value="<%=list.get(i).getProd_num()%>">
+							<button type="submit" class="btn-buy">구매</button>
+						</form>
+					</div>
+				<% }else{ %>
+					<span style="color:#9ca3af; font-weight:700;">품절</span>
+				<% } %>
+				</td>
    			</tr>
    		<%}%>
    		</tbody>

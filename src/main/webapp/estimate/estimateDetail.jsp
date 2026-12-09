@@ -6,21 +6,43 @@
 <%@page import="estimate.EstimateDao"%>
 <%@ page language="java" contentType="text/html; charset=UTF-8"
     pageEncoding="UTF-8"%>
-<%@include file="estimate_top.jsp"%>
+<%-- 견적서 상세 --%>
+<%@include file="mypage_top.jsp"%>
 <%
 	int est_num = Integer.parseInt(request.getParameter("est_num"));
 
 	EstimateDao edao = EstimateDao.getInstance();
-	EstimateBean eb = edao.getEstimate(est_num);                       // 견적서 정보
-	ArrayList<EstimateItemBean> items = edao.getEstimateDetail(est_num); // 품목들
+	EstimateBean eb = edao.getEstimate(est_num);
+	ArrayList<EstimateItemBean> items = edao.getEstimateDetail(est_num);
 
 	DecimalFormat df = new DecimalFormat("###,###");
 	SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd HH:mm");
 
-	if(eb == null){ // 없는 견적서 번호
+	if(eb == null){
 %>
 		<script type="text/javascript">
 			alert('없는 견적서입니다.');
+			location.href = "estimateList.jsp";
+		</script>
+<%
+		return;
+	}
+
+	// 로그인 확인
+	if(session.getAttribute("mem_num") == null){
+%>
+		<script type="text/javascript">
+			alert('로그인이 필요합니다.');
+			location.href = "<%=request.getContextPath()%>/member/login.jsp";
+		</script>
+<%
+		return;
+	}
+	int mem_num = (Integer)session.getAttribute("mem_num");
+	if(eb.getMem_num() != mem_num){
+%>
+		<script type="text/javascript">
+			alert('본인의 견적서만 볼 수 있습니다.');
 			location.href = "estimateList.jsp";
 		</script>
 <%
@@ -31,10 +53,19 @@
 	int optionTotal = 0;
 %>
 <script type="text/javascript">
+	// 삭제 확인
 	function checkDel(est_num){
 		var answer = confirm('이 견적서를 삭제할까요?');
 		if(answer){
 			location.href = "estimateDelPro.jsp?est_num=" + est_num;
+		}
+	}
+
+	// 장바구니에 다시 담기 확인
+	function checkToCart(est_num){
+		var answer = confirm('이 견적서의 상품을 장바구니에 다시 담을까요?\n지금 장바구니에 있는 상품에 더해서 담기고, 가격은 현재 가격으로 바뀝니다.');
+		if(answer){
+			location.href = "estimateToCart.jsp?est_num=" + est_num;
 		}
 	}
 </script>
@@ -54,7 +85,7 @@
 			</tr>
 <%
 	for(EstimateItemBean ib : items){
-		int price = ib.getUnit_price() * ib.getQty(); // 금액 = 저장할 때의 단가 * 수량
+		int price = ib.getUnit_price() * ib.getQty();
 %>
 			<tr>
 				<td>
@@ -82,12 +113,11 @@
 		}else{
 			partsTotal += price;
 		}
-	}//for
+	}
 %>
 		</table>
 	</div>
 
-	<!-- 합계 -->
 	<div class="card total-box">
 		<table width="100%">
 			<tr>
@@ -105,9 +135,19 @@
 		</table>
 	</div>
 
+<style>
+	/* 인쇄할 때 견적서만 보이게 */
+	@media print {
+		.header_table, .footer-wrap, .mypage-menu, .btn-area { display: none !important; }
+		.mypage { display: block; }
+		body { background: white; }
+	}
+</style>
 	<div class="btn-area">
 		<a href="estimateList.jsp" class="btn-outline">목록으로</a>
+		<input type="button" value="인쇄" class="btn-outline" onclick="window.print()">
 		<input type="button" value="삭제" class="btn-outline" onclick="checkDel('<%=eb.getEst_num() %>')">
+		<input type="button" value="장바구니에 다시 담기" class="btn-primary" onclick="checkToCart('<%=eb.getEst_num() %>')">
 	</div>
 
-<%@include file="estimate_bottom.jsp"%>
+<%@include file="mypage_bottom.jsp"%>

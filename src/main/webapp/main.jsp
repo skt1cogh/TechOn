@@ -1,6 +1,7 @@
 <%@ page language="java" contentType="text/html; charset=UTF-8"
     pageEncoding="UTF-8"%>
-<%-- TechOn 메인 화면: 견적 / 수리 / 대여 중 하나를 골라 시작 --%>
+<%-- 메인 화면 (견적, 수리, 대여 선택) --%>
+
 <!DOCTYPE html>
 <html>
 <head>
@@ -8,32 +9,29 @@
 <title>TechOn</title>
 <link rel="stylesheet" href="<%=request.getContextPath() %>/style.css">
 <style>
-	/* 푸터를 항상 화면 맨 아래에 붙이기 */
+
 	body { display: flex; flex-direction: column; min-height: 100vh; }
 	.container { flex: 1; width: 100%; }
 
-	/* 제목 */
 	.main-title { text-align: center; margin: 30px 0 40px; }
 	.main-title h2 { font-size: 34px; font-weight: 800; letter-spacing: -1px; }
 	.main-title p { color: #6c757d; font-size: 15px; margin-top: 6px; }
 
-	/* 카드 3개를 가로로 나란히 */
 	.service-list { display: flex; gap: 28px; }
 
 	.service-card {
-		flex: 1;                           /* 3개가 같은 너비 */
+		flex: 1;
 		background-color: var(--bg-light);
 		border: 1px solid var(--border-light);
 		border-radius: 16px;
-		overflow: hidden;                  /* 사진 모서리도 둥글게 잘림 */
+		overflow: hidden;
 		transition: 0.2s;
 	}
 	.service-card:hover {
-		transform: translateY(-6px);       /* 마우스 올리면 살짝 떠오름 */
+		transform: translateY(-6px);
 		box-shadow: 0 12px 28px rgba(0, 0, 0, 0.12);
 	}
 
-	/* 사진: 크기가 달라도 같은 크기로 보이게 (넘치는 부분은 잘라냄) */
 	.service-img {
 		width: 100%;
 		height: 220px;
@@ -51,7 +49,6 @@
 </head>
 <body>
 
-<!-- 팀 공통 헤더 -->
 <%@include file="/common/header.jsp"%>
 
 <div class="container">
@@ -63,7 +60,7 @@
 
 	<div class="service-list">
 
-		<!-- 01 견적 -->
+		<!-- 견적 -->
 		<div class="service-card">
 			<img src="<%=request.getContextPath() %>/images/main_estimate.jpg" class="service-img" alt="PC 견적">
 			<div class="service-body">
@@ -74,7 +71,7 @@
 			</div>
 		</div>
 
-		<!-- 02 수리 -->
+		<!-- 수리 -->
 		<div class="service-card">
 			<img src="<%=request.getContextPath() %>/images/main_repair.jpg" class="service-img" alt="수리">
 			<div class="service-body">
@@ -84,22 +81,21 @@
 				<a href="<%=request.getContextPath() %>/repair/repair_main.jsp" class="btn-primary service-btn">수리 신청하러 가기 →</a>
 			</div>
 		</div>
-
-		<!-- 03 대여 -->
-		<div class="service-card">
+ 
+		<!-- 대여 -->
+		<div class="service-card"> 
 			<img src="<%=request.getContextPath() %>/images/main_rental.jpg" class="service-img" alt="대여">
 			<div class="service-body">
 				<div class="service-num">03</div>
 				<div class="service-name">대여</div>
 				<p class="service-desc">고사양 PC·노트북·모니터를<br>필요한 기간만큼 빌려 써요</p>
 				<a href="<%=request.getContextPath() %>/rental/rental_main.jsp" class="btn-primary service-btn">대여 상품 보러 가기 →</a>
-			</div>
+			</div> 
 		</div>
 
-	</div>
+	</div> 
 </div>
 
-<!-- 팀 공통 푸터 -->
 <%@include file="/common/footer.jsp"%>
 
 </body>

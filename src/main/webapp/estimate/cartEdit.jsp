@@ -1,6 +1,7 @@
 <%@page import="estimate.CartItem"%>
 <%@ page language="java" contentType="text/html; charset=UTF-8"
     pageEncoding="UTF-8"%>
+<%-- 장바구니 수량 수정 --%>
 cartList.jsp(prod_num, qty) => cartEdit.jsp<br>
 
 <jsp:useBean id="cart" class="estimate.CartBean" scope="session"/>
@@ -8,7 +9,6 @@ cartList.jsp(prod_num, qty) => cartEdit.jsp<br>
 	String prod_num = request.getParameter("prod_num");
 	String qty = request.getParameter("qty");
 
-	// 수량은 1개 이상
 	if(Integer.parseInt(qty) < 1){
 %>
 		<script type="text/javascript">
@@ -19,7 +19,6 @@ cartList.jsp(prod_num, qty) => cartEdit.jsp<br>
 		return;
 	}
 
-	// 재고보다 많이 담을 수 없음
 	for(CartItem item : cart.getAllProducts()){
 		if(item.getProd_num() == Integer.parseInt(prod_num) && item.getStock() < Integer.parseInt(qty)){
 %>
