@@ -501,7 +501,7 @@
                         value="<%=csrf%>">
 
                     <textarea name="content"
-                        maxlength="1000"
+                        maxlength="1000" 
                         placeholder="댓글을 입력하세요"></textarea>
 
                     <input type="submit" value="댓글 등록"

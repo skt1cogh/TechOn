@@ -81,7 +81,7 @@
 				<a href="<%=request.getContextPath() %>/repair/repair_main.jsp" class="btn-primary service-btn">수리 신청하러 가기 →</a>
 			</div>
 		</div>
- 
+  
 		<!-- 대여 -->
 		<div class="service-card"> 
 			<img src="<%=request.getContextPath() %>/images/main_rental.jpg" class="service-img" alt="대여">
