@@ -601,5 +601,33 @@ public class RentalDao {
 		}
 		return list;
 	}
+	
+	public RentalBean selectRentalProductByNum(int rental_prod_num) {
+		RentalBean rb = new RentalBean();
+		
+		String sql = "select * from rental_product where rental_prod_num = ?";
+		
+		try {
+			pstmt=conn.prepareStatement(sql);
+			
+			pstmt.setInt(1, rental_prod_num);
+			
+			rs = pstmt.executeQuery();
+			
+			if(rs.next()) {
+				
+			rb.setRental_prod_num(rs.getInt("rental_prod_num"));
+			rb.setCategory_code(rs.getString("category_code"));
+			rb.setDay_price(rs.getInt("day_price"));
+			rb.setRental_img(rs.getInt("rental_img"));
+			rb.setRental_detail(rs.getInt("rental_detail"));
+			
+			}
+		} catch (SQLException e) {
+			e.printStackTrace();
+		}
+		
+		return rb;
+	}
 
 }
