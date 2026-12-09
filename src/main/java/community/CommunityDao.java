@@ -1,8 +1,5 @@
 package community;
 
-import java.io.ByteArrayInputStream;
-import java.io.InputStream;
-
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
@@ -46,6 +43,7 @@ public class CommunityDao {
         cb.setMem_num(rs.getInt("mem_num"));
         cb.setNickname(rs.getString("nickname"));
         cb.setCategory(rs.getString("category"));
+        cb.setBoard_status(rs.getString("board_status"));
 
         int est_num = rs.getInt("est_num");
 
@@ -67,8 +65,7 @@ public class CommunityDao {
         + "on c.mem_num=m.mem_num ";
 
 
-    public int insertArticle(CommunityBean cb, String image_name,
-                             byte[] image_data) {
+    public int insertArticle(CommunityBean cb, String image_name) {
 
         try (Connection conn = getConnection()) {
 
@@ -118,25 +115,16 @@ public class CommunityDao {
                     throw new SQLException("게시글 저장 실패");
                 }
 
-                if (image_name != null) {
+                if (image_name != null && !image_name.isEmpty()) {
 
                     sql = "insert into board_image "
-                        + "(image_num, board_num, image_name, image_data) "
-                        + "values(seq_board_image.nextval,?,?,?)";
+                        + "(image_num, board_num, image_name) "
+                        + "values(seq_board_image.nextval,?,?)";
 
                     try (PreparedStatement pstmt = conn.prepareStatement(sql)) {
 
                         pstmt.setInt(1, board_num);
                         pstmt.setString(2, image_name);
-
-                        if (image_data != null && image_data.length > 0) {
-                            pstmt.setBlob(3,
-                                new ByteArrayInputStream(image_data),
-                                image_data.length);
-                        } else {
-                            // 사진 파일은 폴더에 저장하고 이름만 남기는 경우
-                            pstmt.setNull(3, Types.BLOB);
-                        }
 
                         pstmt.executeUpdate();
                     }
@@ -165,14 +153,7 @@ public class CommunityDao {
 
     public int insertArticle(CommunityBean cb) {
 
-        return insertArticle(cb, null, null);
-    }
-
-
-    // 사진 파일 이름만 저장 (writePro.jsp에서 사용)
-    public int insertArticle(CommunityBean cb, String image_name) {
-
-        return insertArticle(cb, image_name, null);
+        return insertArticle(cb, null);
     }
 
 
@@ -195,7 +176,7 @@ public class CommunityDao {
         boolean keyword = search != null
             && !search.trim().isEmpty();
 
-        String sql = SELECT_BOARD + "where 1=1 ";
+        String sql = SELECT_BOARD + "where c.board_status='정상' ";
 
         if (filter) {
             sql += "and c.category=? ";
@@ -245,12 +226,22 @@ public class CommunityDao {
 
     public CommunityBean getArticle(int board_num) {
 
-        String sql = SELECT_BOARD + "where c.board_num=?";
+        return getArticle(board_num, 0);
+    }
+
+    // 관리자는 차단·삭제된 게시글도 조회 가능
+    public CommunityBean getArticle(int board_num, int mem_num) {
+
+        String sql = SELECT_BOARD + "where c.board_num=? "
+            + "and (c.board_status='정상' or exists "
+            + "(select 1 from members a where a.mem_num=? "
+            + "and upper(a.role)='ADMIN'))";
 
         try (Connection conn = getConnection();
              PreparedStatement pstmt = conn.prepareStatement(sql)) {
 
             pstmt.setInt(1, board_num);
+            pstmt.setInt(2, mem_num);
 
             try (ResultSet rs = pstmt.executeQuery()) {
 
@@ -268,7 +259,7 @@ public class CommunityDao {
 
         String sql = "update community "
             + "set view_count=nvl(view_count,0)+1 "
-            + "where board_num=?";
+            + "where board_num=? and board_status='정상'";
 
         try (Connection conn = getConnection();
              PreparedStatement pstmt = conn.prepareStatement(sql)) {
@@ -288,7 +279,7 @@ public class CommunityDao {
 
         String sql = "update community "
             + "set title=?, content=? "
-            + "where board_num=? and mem_num=?";
+            + "where board_num=? and mem_num=? and board_status='정상'";
 
         try (Connection conn = getConnection();
              PreparedStatement pstmt = conn.prepareStatement(sql)) {
@@ -311,8 +302,8 @@ public class CommunityDao {
 
     public int deleteArticle(int board_num, int mem_num) {
 
-        String sql = "delete from community "
-            + "where board_num=? "
+        String sql = "update community set board_status='삭제' "
+            + "where board_num=? and board_status='정상' "
             + "and (mem_num=? or exists "
             + "(select 1 from members m "
             + "where m.mem_num=? and upper(m.role)='ADMIN'))";
@@ -366,13 +357,23 @@ public class CommunityDao {
 
     public String getImageName(int image_num) {
 
-        String sql = "select image_name from board_image "
-            + "where image_num=?";
+        return getImageName(image_num, 0);
+    }
+
+    // 차단·삭제 게시글의 첨부 이미지도 관리자만 열람
+    public String getImageName(int image_num, int mem_num) {
+
+        String sql = "select i.image_name from board_image i "
+            + "join community c on i.board_num=c.board_num "
+            + "where i.image_num=? and (c.board_status='정상' "
+            + "or exists (select 1 from members a "
+            + "where a.mem_num=? and upper(a.role)='ADMIN'))";
 
         try (Connection conn = getConnection();
              PreparedStatement pstmt = conn.prepareStatement(sql)) {
 
             pstmt.setInt(1, image_num);
+            pstmt.setInt(2, mem_num);
 
             try (ResultSet rs = pstmt.executeQuery()) {
 
@@ -382,40 +383,6 @@ public class CommunityDao {
         } catch (Exception e) {
 
             throw new IllegalStateException("사진 파일명 조회 실패", e);
-        }
-    }
-
-
-    public byte[] getImageData(int image_num) {
-
-        String sql = "select image_data from board_image "
-            + "where image_num=?";
-
-        try (Connection conn = getConnection();
-             PreparedStatement pstmt = conn.prepareStatement(sql)) {
-
-            pstmt.setInt(1, image_num);
-
-            try (ResultSet rs = pstmt.executeQuery()) {
-
-                if (rs.next()) {
-
-                    try (InputStream in =
-                             rs.getBinaryStream("image_data")) {
-
-                        if (in != null) {
-
-                            return in.readAllBytes();
-                        }
-                    }
-                }
-
-                return null;
-            }
-
-        } catch (Exception e) {
-
-            throw new IllegalStateException("사진 조회 실패", e);
         }
     }
 
@@ -452,7 +419,7 @@ public class CommunityDao {
             try {
 
                 String sql = "select board_num from community "
-                    + "where board_num=? for update";
+                    + "where board_num=? and board_status='정상' for update";
 
                 try (PreparedStatement pstmt = conn.prepareStatement(sql)) {
 
@@ -534,17 +501,19 @@ public class CommunityDao {
 
         String sql = "insert into board_report "
             + "(report_num, board_num, mem_num, reason, content) "
-            + "values(seq_board_report.nextval,?,?,?,?)";
+            + "select seq_board_report.nextval, board_num, ?, ?, ? "
+            + "from community where board_num=? and board_status='정상'";
 
         try (Connection conn = getConnection();
              PreparedStatement pstmt = conn.prepareStatement(sql)) {
 
-            pstmt.setInt(1, board_num);
-            pstmt.setInt(2, mem_num);
-            pstmt.setString(3, reason);
-            pstmt.setString(4, content);
+            pstmt.setInt(1, mem_num);
+            pstmt.setString(2, reason);
+            pstmt.setString(3, content);
+            pstmt.setInt(4, board_num);
 
-            return pstmt.executeUpdate();
+            int cnt = pstmt.executeUpdate();
+            return cnt == 0 ? -1 : cnt;
 
         } catch (SQLException e) {
 
@@ -611,14 +580,15 @@ public class CommunityDao {
 
         String sql = "insert into board_comment "
             + "(comment_num, board_num, mem_num, content) "
-            + "values(seq_board_comment.nextval,?,?,?)";
+            + "select seq_board_comment.nextval, board_num, ?, ? "
+            + "from community where board_num=? and board_status='정상'";
 
         try (Connection conn = getConnection();
              PreparedStatement pstmt = conn.prepareStatement(sql)) {
 
-            pstmt.setInt(1, board_num);
-            pstmt.setInt(2, mem_num);
-            pstmt.setString(3, content);
+            pstmt.setInt(1, mem_num);
+            pstmt.setString(2, content);
+            pstmt.setInt(3, board_num);
 
             return pstmt.executeUpdate();
 
@@ -665,41 +635,44 @@ public class CommunityDao {
     }
 
 
-    // 신고 목록 (관리자)
     public ArrayList<BoardReportBean> getReports(int mem_num) {
 
         ArrayList<BoardReportBean> lists =
             new ArrayList<BoardReportBean>();
 
-        if (!isAdmin(mem_num)) {
-            return lists;
-        }
-
-        String sql = "select r.*, m.nickname, c.title "
+        String sql = "select r.*, m.nickname, c.title, "
+            + "case when c.board_status in ('차단','삭제') "
+            + "then c.board_status else r.status end display_status "
             + "from board_report r "
             + "join members m on r.mem_num=m.mem_num "
             + "join community c on r.board_num=c.board_num "
+            + "where exists (select 1 from members a "
+            + "where a.mem_num=? and upper(a.role)='ADMIN') "
             + "order by r.report_num desc";
 
         try (Connection conn = getConnection();
-             PreparedStatement pstmt = conn.prepareStatement(sql);
-             ResultSet rs = pstmt.executeQuery()) {
+             PreparedStatement pstmt = conn.prepareStatement(sql)) {
 
-            while (rs.next()) {
+            pstmt.setInt(1, mem_num);
 
-                BoardReportBean rb = new BoardReportBean();
+            try (ResultSet rs = pstmt.executeQuery()) {
 
-                rb.setReport_num(rs.getInt("report_num"));
-                rb.setBoard_num(rs.getInt("board_num"));
-                rb.setMem_num(rs.getInt("mem_num"));
-                rb.setNickname(rs.getString("nickname"));
-                rb.setTitle(rs.getString("title"));
-                rb.setReason(rs.getString("reason"));
-                rb.setContent(rs.getString("content"));
-                rb.setStatus(rs.getString("status"));
-                rb.setReg_date(rs.getDate("reg_date"));
+                while (rs.next()) {
 
-                lists.add(rb);
+                    BoardReportBean rb = new BoardReportBean();
+
+                    rb.setReport_num(rs.getInt("report_num"));
+                    rb.setBoard_num(rs.getInt("board_num"));
+                    rb.setMem_num(rs.getInt("mem_num"));
+                    rb.setNickname(rs.getString("nickname"));
+                    rb.setTitle(rs.getString("title"));
+                    rb.setReason(rs.getString("reason"));
+                    rb.setContent(rs.getString("content"));
+                    rb.setStatus(rs.getString("display_status"));
+                    rb.setReg_date(rs.getDate("reg_date"));
+
+                    lists.add(rb);
+                }
             }
 
             return lists;
@@ -711,33 +684,77 @@ public class CommunityDao {
     }
 
 
-    // 신고 처리 상태 변경 (관리자)
-    public int updateReportStatus(int report_num, int mem_num,
-                                  String status) {
+    // 신고 처리: 실제 삭제하지 않고 게시글 상태 및 신고 상태를 함께 변경
+    public int updateReportStatus(int report_num, int mem_num, String status) {
 
-        if (!isAdmin(mem_num)) {
-            return 0;
+        if (!"차단".equals(status) && !"삭제".equals(status)
+            && !"복구".equals(status)) {
+            return -1;
         }
 
-        String sql = "update board_report "
-            + "set status=? "
-            + "where report_num=?";
+        String board_status = "복구".equals(status) ? "정상" : status;
 
-        try (Connection conn = getConnection();
-             PreparedStatement pstmt = conn.prepareStatement(sql)) {
+        try (Connection conn = getConnection()) {
+            conn.setAutoCommit(false);
 
-            pstmt.setString(1, status);
-            pstmt.setInt(2, report_num);
+            try {
+                int board_num;
+                String sql = "select r.board_num from board_report r "
+                    + "where r.report_num=? and exists "
+                    + "(select 1 from members a where a.mem_num=? "
+                    + "and upper(a.role)='ADMIN')";
 
-            return pstmt.executeUpdate();
+                try (PreparedStatement pstmt = conn.prepareStatement(sql)) {
+                    pstmt.setInt(1, report_num);
+                    pstmt.setInt(2, mem_num);
+                    try (ResultSet rs = pstmt.executeQuery()) {
+                        if (!rs.next()) {
+                            conn.rollback();
+                            return 0;
+                        }
+                        board_num = rs.getInt(1);
+                    }
+                }
 
+                sql = "update community set board_status=? "
+                    + "where board_num=? and exists "
+                    + "(select 1 from members a where a.mem_num=? "
+                    + "and upper(a.role)='ADMIN')";
+
+                if ("복구".equals(status)) {
+                    sql += " and board_status in ('차단','삭제')";
+                }
+
+                try (PreparedStatement pstmt = conn.prepareStatement(sql)) {
+                    pstmt.setString(1, board_status);
+                    pstmt.setInt(2, board_num);
+                    pstmt.setInt(3, mem_num);
+                    if (pstmt.executeUpdate() != 1) {
+                        conn.rollback();
+                        return 0;
+                    }
+                }
+
+                // 동일 게시글에 접수된 신고의 상태를 동일하게 반영
+                sql = "update board_report set status=? where board_num=?";
+                try (PreparedStatement pstmt = conn.prepareStatement(sql)) {
+                    pstmt.setString(1, status);
+                    pstmt.setInt(2, board_num);
+                    int cnt = pstmt.executeUpdate();
+                    if (cnt == 0) {
+                        conn.rollback();
+                        return 0;
+                    }
+                    conn.commit();
+                    return cnt;
+                }
+            } catch (Exception e) {
+                conn.rollback();
+                throw e;
+            }
         } catch (Exception e) {
-
             e.printStackTrace();
-
             return -1;
         }
     }
-
-
 }

@@ -1,3 +1,4 @@
+<%@page import="java.text.DecimalFormat"%>
 <%@page import="product.ProductBean"%>
 <%@page import="java.util.ArrayList"%>
 <%@page import="product.ProductDao"%>
@@ -14,18 +15,16 @@
 	ProductDao pdao = ProductDao.getInstance();
 
 	ArrayList<ProductBean> plist = pdao.filterSearchProduct(category, spec);
-
-
+	DecimalFormat df = new DecimalFormat("###,###");
 %>
 
 	<table border="1" width="1000" align="center">
    		<tr>
-   			<td>상품번호</td>
+   		
    			<td>카테고리코드</td>
    			<td>상품명</td>
    			<td>제조사</td>
    			<td>가격</td>
-   			<td>재고수량</td>
    			<td>세부스펙</td>
    			<td>이미지</td>
    			<td>장바구니</td>
@@ -44,12 +43,10 @@
    			}
    		%>
    			<tr>
-   			<td><%=plist.get(i).getProd_num() %></td>
-   			<td><%=plist.get(i).getCategory_code() %></td>
-   			<td><%=plist.get(i).getProd_name() %></td>
-   			<td><%=plist.get(i).getCompany() %></td>
-   			<td><%=plist.get(i).getPrice() %></td>
-   			<td><%=plist.get(i).getStock() %></td>
+				<td><%=plist.get(i).getCategory_code() %></td>
+				<td><%=plist.get(i).getProd_name() %></td>
+				<td><%=plist.get(i).getCompany() %></td>
+				<td><%=df.format(plist.get(i).getPrice())%></td>
    			<td><%=plist.get(i).getSpec_detail() %></td>
    			<td>
 				<% if(plist.get(i).getProd_img() != null){ %>

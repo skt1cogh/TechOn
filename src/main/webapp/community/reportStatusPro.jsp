@@ -46,9 +46,8 @@
         return;
     }
 
-    if(!"처리대기".equals(status)
-        && !"처리완료".equals(status)
-        && !"반려".equals(status)){
+    if(!"차단".equals(status) && !"삭제".equals(status)
+        && !"복구".equals(status)){
 %>
 
     <script>
@@ -67,7 +66,7 @@
 %>
 
     <script>
-        alert("신고 처리 상태가 변경되었습니다.");
+        alert("<%="복구".equals(status) ? "게시글이 복구되었습니다." : "신고 처리 상태가 변경되었습니다."%>");
         location.href="reportList.jsp";
     </script>
 
@@ -76,7 +75,7 @@
 %>
 
     <script>
-        alert("존재하지 않는 신고이거나 처리 권한이 없습니다.");
+        alert("존재하지 않는 신고이거나 처리 권한이 없거나 이미 정상 상태입니다.");
         location.href="reportList.jsp";
     </script>
 
