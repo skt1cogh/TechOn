@@ -52,6 +52,7 @@
 	int partsTotal = 0;
 	int optionTotal = 0;
 %>
+<script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
 <script type="text/javascript">
 	// 삭제 확인
 	function checkDel(est_num){
@@ -59,6 +60,16 @@
 		if(answer){
 			location.href = "estimateDelPro.jsp?est_num=" + est_num;
 		}
+	}
+
+	// 견적서를 PNG 이미지로 저장
+	function saveImage(est_num){
+		html2canvas(document.getElementById("estimateArea")).then(function(canvas){
+			var link = document.createElement("a");
+			link.href = canvas.toDataURL("image/png");
+			link.download = "견적서_" + est_num + ".png";
+			link.click();
+		});
 	}
 
 	// 장바구니에 다시 담기 확인
@@ -70,6 +81,8 @@
 	}
 </script>
 
+	<!-- 이미지로 저장할 부분 -->
+	<div id="estimateArea" style="background-color: white; padding: 20px;">
 	<h2 class="page-title"><%=eb.getEst_title() %></h2>
 	<p class="page-desc">견적서 번호 <%=eb.getEst_num() %> · 저장일 <%=sdf.format(eb.getReg_date()) %></p>
 
@@ -134,6 +147,7 @@
 			</tr>
 		</table>
 	</div>
+	</div>
 
 <style>
 	/* 인쇄할 때 견적서만 보이게 */
@@ -146,6 +160,7 @@
 	<div class="btn-area">
 		<a href="estimateList.jsp" class="btn-outline">목록으로</a>
 		<input type="button" value="인쇄" class="btn-outline" onclick="window.print()">
+		<input type="button" value="이미지 저장" class="btn-outline" onclick="saveImage('<%=eb.getEst_num() %>')">
 		<input type="button" value="삭제" class="btn-outline" onclick="checkDel('<%=eb.getEst_num() %>')">
 		<input type="button" value="장바구니에 다시 담기" class="btn-primary" onclick="checkToCart('<%=eb.getEst_num() %>')">
 	</div>

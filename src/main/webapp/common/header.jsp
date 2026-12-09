@@ -105,7 +105,10 @@ html, body {
 <table width="100%" cellspacing="0" class="header_table">
 	<tr height="50" bgcolor="black">
 		<td width="20%" style="padding-left: 20px;">
-			<img src="<%=request.getContextPath()%>/images/techon_white.png" width="90" height="30">
+			<%-- [추가] 로고 누르면 메인 화면으로 --%>
+			<a href="<%=request.getContextPath()%>/main.jsp">
+				<img src="<%=request.getContextPath()%>/images/techon_white.png" width="90" height="30" border="0">
+			</a>
 		</td>
 
 		<td width="60%" align="center" class="header">
