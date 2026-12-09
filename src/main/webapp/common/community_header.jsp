@@ -160,7 +160,7 @@ html, body {
                     </a>
 
                     <a href="<%=request.getContextPath()%>/community/boardList.jsp?category=assembly">
-                        조립 게시판
+                        수리 게시판
                     </a>
 
                     <a href="<%=request.getContextPath()%>/community/boardList.jsp?category=rental">
