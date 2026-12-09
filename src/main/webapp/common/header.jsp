@@ -1,8 +1,15 @@
+<%@page import="community.CommunityDao"%>
+<%@page import="community.CommunityUtilDao"%>
 <%@ page language="java" contentType="text/html; charset=UTF-8"
     pageEncoding="UTF-8"%>
 <%
     String uri = request.getRequestURI();
 
+
+	int header_mem_num = CommunityUtilDao.memberNum(session);
+
+	boolean headerAdmin =
+    CommunityDao.getInstance().isAdmin(header_mem_num);
     // [추가] 장바구니 개수
     estimate.CartBean headerCart = (estimate.CartBean)session.getAttribute("cart");
     int headerCartCount = 0;
@@ -100,6 +107,22 @@ html, body {
     padding: 0;
     width: 100%;
 }
+
+/* 관리자 버튼 */
+
+.admin-name {
+    color: #3b82f6;
+    font-size: 14px;
+    font-weight: 700;
+    margin-right: 4px;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.admin-name:hover {
+    color: #60a5fa;
+    text-decoration: underline;
+}
 </style>
 
 <table width="100%" cellspacing="0" class="header_table">
@@ -138,6 +161,14 @@ html, body {
 			<% if(session.getAttribute("mem_num") == null){ %>
 				<a href="<%=request.getContextPath()%>/member/login.jsp" class="btn-login">로그인</a>
 			<% }else{ %>
+			
+			<% if(headerAdmin){ %>
+
+                        <a href="<%=request.getContextPath()%>/admin/admin_main.jsp"
+                            class="admin-name">[관리자]</a>
+
+                    <% } %>
+			
 				<span class="header-user"><%=session.getAttribute("mem_nickname") %>님</span>
 				<a href="<%=request.getContextPath()%>/member/logout.jsp" class="btn-login">로그아웃</a>
 			<% } %>
