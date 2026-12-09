@@ -1,5 +1,7 @@
 <%@page import="community.CommunityUtilDao"%>
 <%@page import="community.CommunityDao"%>
+<%@page import="estimate.EstimateBean"%>
+<%@page import="estimate.EstimateDao"%>
 <%@ page language="java" contentType="text/html; charset=UTF-8"
     pageEncoding="UTF-8"%>
 
@@ -27,6 +29,21 @@
     if(!CommunityUtilDao.validCategory(category)
         || (dao.isAdminCategory(category) && !admin)){
         category = "";
+    }
+
+    // [파트 3] 견적서 공유로 들어왔을 때 (내 견적서만)
+    int est_num = CommunityUtilDao.positiveInt(
+        request.getParameter("est_num"));
+
+    if(est_num > 0){
+
+        EstimateBean eb = EstimateDao.getInstance().getEstimate(est_num);
+
+        if(eb == null || eb.getMem_num() != mem_num){
+            est_num = 0;
+        }else if(category.equals("")){
+            category = "estimate";
+        }
     }
 %>
 
@@ -148,6 +165,10 @@
         <input type="hidden" name="csrf"
             value="<%=CommunityUtilDao.csrf(session)%>">
 
+        <%-- [파트 3] 공유할 견적서 번호 --%>
+        <input type="hidden" name="est_num"
+            value="<%=est_num > 0 ? est_num + "" : ""%>">
+
         <table class="write-table">
 
             <tr>
@@ -251,6 +272,21 @@
                         placeholder="내용을 입력하세요"></textarea>
                 </td>
             </tr>
+
+            <%-- [파트 3] 공유할 견적서 미리보기 --%>
+            <% if(est_num > 0){ %>
+
+            <tr>
+                <th>첨부 견적서</th>
+
+                <td>
+                    <jsp:include page="/estimate/estimateBox.jsp">
+                        <jsp:param name="est_num" value="<%=est_num%>"/>
+                    </jsp:include>
+                </td>
+            </tr>
+
+            <% } %>
 
             <tr>
                 <th>사진 첨부</th>

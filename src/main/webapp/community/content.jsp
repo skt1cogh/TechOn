@@ -303,6 +303,15 @@
 
     </div>
 
+    <%-- [파트 3] 공유된 견적서 보여주기 --%>
+    <% if(cb.getEst_num() != null){ %>
+
+        <jsp:include page="/estimate/estimateBox.jsp">
+            <jsp:param name="est_num" value="<%=cb.getEst_num()%>"/>
+        </jsp:include>
+
+    <% } %>
+
     <div class="like-box">
 
         <% if(mem_num == 0){ %>
@@ -497,7 +506,7 @@
 
                     <input type="submit" value="댓글 등록"
                         class="content-btn">
-
+ 
                 </form>
 
             <% } %>

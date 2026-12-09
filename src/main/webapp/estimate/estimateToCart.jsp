@@ -33,7 +33,9 @@ estimateDetail.jsp(est_num) => estimateToCart.jsp<br>
 			}
 		}
 
-		if(pb == null || pb.getStock() < already + ib.getQty()){
+		// 없는 상품, 판매중이 아닌 상품, 재고 부족이면 못 담음
+		if(pb == null || (pb.getProd_stat() != null && !pb.getProd_stat().equals("판매중"))
+				|| pb.getStock() < already + ib.getQty()){
 			failName += ib.getProd_name() + " ";
 		}else{
 			cart.addProduct(prod_num, qty);
@@ -43,7 +45,7 @@ estimateDetail.jsp(est_num) => estimateToCart.jsp<br>
 
 	String msg = addCount + "개 품목을 장바구니에 담았습니다. (가격은 현재 가격으로 바뀝니다)";
 	if(!failName.equals("")){
-		msg += "\\n재고가 부족해서 못 담은 상품: " + failName;
+		msg += "\\n판매 중지 또는 재고 부족으로 못 담은 상품: " + failName;
 	}
 %>
 <script type="text/javascript">

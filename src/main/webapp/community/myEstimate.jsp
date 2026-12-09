@@ -118,7 +118,11 @@
                 </td>
 
                 <td>
-                    <%=CommunityUtilDao.html(mb.getEst_title())%>
+                    <%-- [파트 3] 제목 누르면 견적서 상세로 이동 --%>
+                    <a href="<%=request.getContextPath()%>/estimate/estimateDetail.jsp?est_num=<%=mb.getEst_num()%>"
+                        style="color: black;">
+                        <%=CommunityUtilDao.html(mb.getEst_title())%>
+                    </a>
                 </td>
 
                 <td>

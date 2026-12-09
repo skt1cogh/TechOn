@@ -161,6 +161,7 @@
 		<a href="estimateList.jsp" class="btn-outline">목록으로</a>
 		<input type="button" value="인쇄" class="btn-outline" onclick="window.print()">
 		<input type="button" value="이미지 저장" class="btn-outline" onclick="saveImage('<%=eb.getEst_num() %>')">
+		<input type="button" value="커뮤니티에 공유" class="btn-outline" onclick="location.href='<%=request.getContextPath()%>/community/writeForm.jsp?est_num=<%=eb.getEst_num() %>'">
 		<input type="button" value="삭제" class="btn-outline" onclick="checkDel('<%=eb.getEst_num() %>')">
 		<input type="button" value="장바구니에 다시 담기" class="btn-primary" onclick="checkToCart('<%=eb.getEst_num() %>')">
 	</div>

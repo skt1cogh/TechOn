@@ -18,6 +18,12 @@
 %>
 
 <% for(int i=0; i<plist.size(); i++){ %>
+	<%
+		// [파트 3] 숨김 상품은 검색 결과에 안 보이게
+		if("숨김".equals(plist.get(i).getProd_stat())){
+			continue;
+		}
+	%>
 	<a class="search-item" href="#">
 		<img src="<%=requestFd%>/images/<%=plist.get(i).getProd_img()%>">
 		<span class="name"><%=plist.get(i).getProd_name()%></span>
