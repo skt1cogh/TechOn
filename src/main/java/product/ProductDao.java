@@ -235,12 +235,12 @@ public class ProductDao {
 		
 		String sql="";
 		
-		if(order.equals("new")) {
-			sql += "select * from product order by prod_num desc";
-		}else if(order.equals("expensive")) {
+		if(order.equals("expensive")) {
 			sql += "select * from product order by price desc";
 		}else if(order.equals("cheap")) {
 			sql += "select * from product order by price asc";
+		}else{
+			sql += "select * from product order by prod_num desc";
 		}
 		
 		

@@ -4,7 +4,7 @@
 <%@page import="product.ProductDao"%>
 <%@ page language="java" contentType="text/html; charset=UTF-8"
     pageEncoding="UTF-8"%>
-<link rel="stylesheet" href="<%=request.getContextPath()%>/css/main.css?v=9">
+<link rel="stylesheet" href="<%=request.getContextPath()%>/css/main.css?v=12">
 
 <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
 <script type="text/javascript">
@@ -149,7 +149,12 @@ $(document).ready(function(){
 				<h3>가전제품<small>10개 분류</small></h3>
 				
 				<div class="em-sub-grid">                    <!-- 버튼 격자 -->
-				<button value="cpu" class="cate_btn">청소기</button>
+				<button value="washer" class="cate_btn">세탁기</button>
+				<button value="vacuum" class="cate_btn">청소기</button>
+				<button value="fridge" class="cate_btn">냉장고</button>
+				<button value="microwave" class="cate_btn">전자레인지</button>
+				<button value="tv" class="cate_btn">TV</button>
+				<button value="ricecooker" class="cate_btn">밥솥</button>
 				
 				
 			</div>
@@ -242,7 +247,7 @@ $(document).ready(function(){
    			<td>재고수량</td>
    			<td>세부스펙</td>
    			<td>이미지</td>
-   			<td>장바구니</td>
+   			<td>구매</td>
    		</tr>
    		</thead>
    		<tbody id="allProduct">
@@ -257,11 +262,17 @@ $(document).ready(function(){
    			<td><%=list.get(i).getSpec_detail() %></td>
    			<td><img src="<%=requestFd%>/images/<%=list.get(i).getProd_img()%>" width="200" height="200"></td>
    			<td>
-   				<form method="post" action="cartAddMain.jsp">
-   					<input type="submit" value="장바구니담기">
-   					<input type="hidden" name="prod_num"  value="<%=list.get(i).getProd_num()%>"> 
-   				</form>
-   			</td>	
+			<div class="prod-actions">
+				<form method="post" action="cartAddMain.jsp">
+					<input type="hidden" name="prod_num" value="<%=list.get(i).getProd_num()%>">
+					<button type="submit" class="btn-cart" title="장바구니 담기" aria-label="장바구니 담기"></button>
+				</form>
+				<form method="post" action="#">
+					<input type="hidden" name="prod_num" value="<%=list.get(i).getProd_num()%>">
+					<button type="submit" class="btn-buy">구매</button>
+				</form>
+			</div>
+			</td> 
    			</tr>
    		<%}%>
    		</tbody>

@@ -43,11 +43,17 @@
    			<td><%=plist.get(i).getSpec_detail() %></td>
    			<td><img src="<%=requestFd%>/images/<%=plist.get(i).getProd_img()%>" width="200" height="200"></td>
    			<td>
-   				<form method="post" action="cartAddMain.jsp">
-   					<input type="submit" value="장바구니담기">
-   					<input type="hidden" name="prod_num"  value="<%=plist.get(i).getProd_num()%>"> 
-   				</form>
-   			</td>	
+			<div class="prod-actions">
+				<form method="post" action="cartAddMain.jsp">
+					<input type="hidden" name="prod_num" value="<%=plist.get(i).getProd_num()%>">
+					<button type="submit" class="btn-cart" title="장바구니 담기" aria-label="장바구니 담기"></button>
+				</form>
+				<form method="post" action="#">
+					<input type="hidden" name="prod_num" value="<%=plist.get(i).getProd_num()%>">
+					<button type="submit" class="btn-buy">구매</button>
+				</form>
+			</div>
+			</td> 
    			</tr>
    		<%}%>
    			
