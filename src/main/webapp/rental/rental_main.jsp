@@ -106,9 +106,13 @@
 
 		str = "";
 		if(s_selImage[fIndex-1][sIndex-1] != ""){
-			str += "<div class='product-image-box'><img src='<%=request.getContextPath()%>
-	/images/rental/"
-					+ s_selImage[fIndex - 1][sIndex - 1] + "'></div>";
+			str = "";
+			if(s_selImage[fIndex-1][sIndex-1] != ""){
+				str += "<div class='product-image-box'>";
+				str += "<img src='<%=request.getContextPath()%>/images/rental/";
+				str += s_selImage[fIndex - 1][sIndex - 1] + "'>";
+				str += "</div>";
+			} else {
 		} else {
 			str += "<div class='product-image-box'>제품 사진이 없습니다.</div>";
 		}
@@ -184,10 +188,10 @@
 							<label class="field-label">제품 모델</label> <select
 							name="rental_prod_num" onChange="secondChange(this.form)"></select>
 
-							<label class="field-label">시작일</label> <input type="text"
+							<label class="field-label">시작일</label> <input type="date"
 							name="start_date" maxlength="10" placeholder="2026-12-08">
 
-							<label class="field-label">종료일</label> <input type="text"
+							<label class="field-label">종료일</label> <input type="date"
 							name="end_date" maxlength="10" placeholder="2026-12-10">
 
 							<p class="field-help">시작일과 종료일을 모두 포함해 계산합니다.</p> <%
