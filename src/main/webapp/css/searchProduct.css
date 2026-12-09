@@ -1,0 +1,184 @@
+@charset "UTF-8";
+/* ===== 검색 결과 페이지 배치 (searchProduct.jsp 전용) ===== */
+
+/* 전체 틀: 왼쪽 260px + 오른쪽 나머지 */
+.sp-layout {
+	display: flex;
+	align-items: flex-start;
+	gap: 24px;
+	max-width: 1280px;
+	margin: 32px auto 64px;
+	padding: 0 24px;
+	box-sizing: border-box;
+}
+
+/* ---------- 왼쪽 ---------- */
+.sp-side {
+	flex: 0 0 260px;
+	display: flex;
+	flex-direction: column;
+	gap: 16px;
+	position: sticky;          /* 스크롤해도 왼쪽은 따라옴 */
+	top: 24px;
+}
+.sp-box {
+	background: #fff;
+	border: 1px solid #e5e7eb;
+	border-radius: 16px;
+	padding: 20px;
+	box-sizing: border-box;
+}
+.sp-box-title {
+	margin: 0 0 12px;
+	font-size: 16px;
+	font-weight: 700;
+	color: #111827;
+}
+.sp-gap { margin-top: 16px; }
+
+/* 검색창: 메인 검색창 스타일을 사이드 폭에 맞게 덮어쓰기 */
+.sp-side .em-search-box {
+	position: relative;
+	width: auto;
+	max-width: none;
+	margin: 0;
+}
+.sp-search form {
+	display: flex;
+	border: 2px solid #111827;
+	border-radius: 999px;
+	overflow: hidden;
+	background: #fff;
+}
+.sp-search input[type="search"] {
+	flex: 1;
+	min-width: 0;
+	border: 0;
+	outline: 0;
+	padding: 10px 14px;
+	font: inherit;
+	font-size: 14px;
+}
+.sp-search button {
+	flex: none;
+	border: 0;
+	padding: 0 16px;
+	min-height: 40px;
+	background: #111827;
+	color: #fff;
+	font: inherit;
+	font-size: 14px;
+	font-weight: 700;
+	white-space: nowrap;
+	cursor: pointer;
+}
+/* 자동완성 목록: 사이드보다 넓게 펼쳐지게 */
+.sp-side .search-result {
+	position: absolute;
+	top: calc(100% + 6px);
+	left: 0;
+	right: auto;
+	width: 360px;
+	z-index: 20;
+}
+
+/* 필터 */
+.sp-chk {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	min-height: 36px;
+	font-size: 14px;
+	cursor: pointer;
+}
+.sp-price {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	color: #6b7280;
+}
+.sp-price input {
+	width: 100%;
+	min-width: 0;
+	padding: 9px 10px;
+	border: 1px solid #e5e7eb;
+	border-radius: 8px;
+	font: inherit;
+	font-size: 14px;
+	box-sizing: border-box;
+}
+.sp-btn-apply {
+	width: 100%;
+	min-height: 44px;
+	margin-top: 16px;
+	border: 0;
+	border-radius: 10px;
+	background: #111827;
+	color: #fff;
+	font: inherit;
+	font-size: 14px;
+	font-weight: 700;
+	cursor: pointer;
+}
+
+/* ---------- 오른쪽: 표를 남은 폭에 꽉 채우기 ---------- */
+.sp-main {
+	flex: 1;
+	min-width: 0;
+}
+.sp-table-wrap { overflow-x: auto; }   /* 화면이 좁으면 표만 가로 스크롤 */
+
+.sp-main .prod-tbl {
+	width: 100%;
+	margin: 0;
+}
+.sp-main .prod-tbl caption {
+	text-align: left;
+	font-size: 22px;
+	font-weight: 900;
+}
+.sp-main .sp-kw { color: #2563eb; }
+.sp-main .sp-count {
+	font-size: 16px;
+	font-weight: 500;
+	color: #4b5563;
+}
+
+/* 이미지 200px → 작게 */
+.sp-main .prod-tbl img {
+	width: 96px;
+	height: 96px;
+	object-fit: contain;
+}
+
+/* 버튼 줄: [수량][장바구니][구매] 한 줄 + "구매" 세로 쪼개짐 방지 */
+.sp-main .prod-actions,
+.sp-main .prod-actions form {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	margin: 0;
+}
+.sp-main .prod-actions input[name="qty"] {
+	margin-bottom: 0 !important;   /* 인라인 margin-bottom 덮어쓰기 */
+}
+.sp-main .btn-buy {
+	white-space: nowrap;
+	min-width: 56px;
+}
+
+.sp-empty {
+	padding: 48px 0;
+	text-align: center;
+	color: #6b7280;
+}
+
+/* ---------- 좁은 화면: 왼쪽 칸을 위로 ---------- */
+@media (max-width: 1100px) {
+	.sp-layout { flex-direction: column; }
+	.sp-side {
+		position: static;
+		flex: none;
+		width: 100%;
+	}
+}

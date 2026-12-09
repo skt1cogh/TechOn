@@ -42,25 +42,30 @@
    			<td><%=plist.get(i).getStock() %></td>	
    			<td><%=plist.get(i).getSpec_detail() %></td>
    			<td>
-   			<% if(plist.get(i).getProd_img() != null){ %>
-   				<img src="<%=requestFd%>/images/<%=plist.get(i).getProd_img()%>" width="200" height="200">
-   			<% }else{ %>
-   				이미지 없음
-   			<% } %>
-   			</td>
-   			<td>
-   			<%-- [파트 3] 수량 골라 담기, 재고 없으면 품절 --%>
-   			<% if(plist.get(i).getStock() > 0){ %>
-   				<form method="post" action="cartAddMain.jsp">
-   					<input type="number" name="qty" value="1" min="1" max="<%=plist.get(i).getStock()%>" 
-   						style="width:56px; padding:5px; margin-bottom:6px; border:1px solid #e5e7eb; border-radius:6px; text-align:center;"><br>
-   					<input type="submit" value="장바구니담기">
-   					<input type="hidden" name="prod_num"  value="<%=plist.get(i).getProd_num()%>"> 
-   				</form>
-   			<% }else{ %>
-   				<span style="color:#9ca3af; font-weight:700;">품절</span>
-   			<% } %>
-   			</td>	
+				<% if(plist.get(i).getProd_img() != null){ %>
+					<img src="<%=requestFd%>/images/<%=plist.get(i).getProd_img()%>" width="200" height="200">
+				<% }else{ %>
+					이미지 없음
+				<% } %>
+				</td>
+				<td>
+				<% if(plist.get(i).getStock() > 0){ %>
+					<div class="prod-actions">
+						<form method="post" action="cartAddMain.jsp">
+							<input type="number" name="qty" value="1" min="1" max="<%=plist.get(i).getStock()%>"
+								style="width:56px; padding:5px; margin-bottom:6px; border:1px solid #e5e7eb; border-radius:6px; text-align:center;">
+							<input type="hidden" name="prod_num" value="<%=plist.get(i).getProd_num()%>">
+							<button type="submit" class="btn-cart" title="장바구니 담기" aria-label="장바구니 담기"></button>
+						</form>
+						<form method="post" action="#">
+							<input type="hidden" name="prod_num" value="<%=plist.get(i).getProd_num()%>">
+							<button type="submit" class="btn-buy">구매</button>
+						</form>
+					</div>
+				<% }else{ %>
+					<span style="color:#9ca3af; font-weight:700;">품절</span>
+				<% } %>
+				</td>
    			</tr>
    		<%}%>
    			

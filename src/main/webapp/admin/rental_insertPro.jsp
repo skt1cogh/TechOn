@@ -52,4 +52,8 @@
 <script type="text/javascript">
 	alert("<%=msg%>");
 	location.href="<%=url%>";
+<<<<<<< HEAD
 </script>
+=======
+</script>
+>>>>>>> branch 'public' of https://github.com/skt1cogh/TechOn.git

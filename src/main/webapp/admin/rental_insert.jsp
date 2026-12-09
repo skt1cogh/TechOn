@@ -90,4 +90,8 @@ return;
 		</tr>
 
 	</table>
+<<<<<<< HEAD
 </form>
+=======
+</form>
+>>>>>>> branch 'public' of https://github.com/skt1cogh/TechOn.git

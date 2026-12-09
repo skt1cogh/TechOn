@@ -84,10 +84,6 @@
             회원정보 수정
         </a>
 
-        <a href="passwordForm.jsp">
-            비밀번호 변경
-        </a>
-
     </div>
 
     <div class="left-menu-box">

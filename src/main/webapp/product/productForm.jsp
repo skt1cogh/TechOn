@@ -6,6 +6,7 @@
 	String[] top = SpecConfig.getTop();
   String[] m = SpecConfig.getMiddle("PC부품");    // {"cpu", "mainboard", ...}
   String[] app = SpecConfig.getMiddle("가전제품"); // {"청소기", "냉장고"}
+  String pageNum = request.getParameter("pageNum"); //페이지 번호
 %>
 <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
 <script type="text/javascript">
@@ -211,7 +212,8 @@
 	</tr>
 	<tr>
 		<td>상품등록일</td>
-		<td><input type="date" name="prod_date"></td> 
+		<td><input type="date" name="prod_date"> 
+		<input type="hidden" name="pageNum" value="<%=pageNum%>"></td> 
 	</tr>
 	<tr>
 		<td>제품명/모델명</td>
