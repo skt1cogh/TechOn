@@ -28,7 +28,7 @@
     String csrf = CommunityUtilDao.csrf(session);
 %>
 
-<style>
+<style> 
 
 .report-list-box {
     width: 1200px;

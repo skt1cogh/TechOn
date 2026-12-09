@@ -22,7 +22,7 @@
         alert("게시물 작성은 로그인 후 작성 가능합니다.");
         history.back();
     </script>
-
+ 
 <%
         return;
     }

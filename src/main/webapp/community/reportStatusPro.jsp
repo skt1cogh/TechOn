@@ -65,7 +65,7 @@
 
     if(cnt > 0){
 %>
-
+  
     <script>
         alert("신고 처리 상태가 변경되었습니다.");
         location.href="reportList.jsp";

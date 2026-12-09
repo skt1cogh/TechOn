@@ -652,4 +652,79 @@ public class CommunityDao {
     }
 
 
+    // 신고 목록 (관리자)
+    public ArrayList<BoardReportBean> getReports(int mem_num) {
+
+        ArrayList<BoardReportBean> lists =
+            new ArrayList<BoardReportBean>();
+
+        if (!isAdmin(mem_num)) {
+            return lists;
+        }
+
+        String sql = "select r.*, m.nickname, c.title "
+            + "from board_report r "
+            + "join members m on r.mem_num=m.mem_num "
+            + "join community c on r.board_num=c.board_num "
+            + "order by r.report_num desc";
+
+        try (Connection conn = getConnection();
+             PreparedStatement pstmt = conn.prepareStatement(sql);
+             ResultSet rs = pstmt.executeQuery()) {
+
+            while (rs.next()) {
+
+                BoardReportBean rb = new BoardReportBean();
+
+                rb.setReport_num(rs.getInt("report_num"));
+                rb.setBoard_num(rs.getInt("board_num"));
+                rb.setMem_num(rs.getInt("mem_num"));
+                rb.setNickname(rs.getString("nickname"));
+                rb.setTitle(rs.getString("title"));
+                rb.setReason(rs.getString("reason"));
+                rb.setContent(rs.getString("content"));
+                rb.setStatus(rs.getString("status"));
+                rb.setReg_date(rs.getDate("reg_date"));
+
+                lists.add(rb);
+            }
+
+            return lists;
+
+        } catch (Exception e) {
+
+            throw new IllegalStateException("신고 목록 조회 실패", e);
+        }
+    }
+
+
+    // 신고 처리 상태 변경 (관리자)
+    public int updateReportStatus(int report_num, int mem_num,
+                                  String status) {
+
+        if (!isAdmin(mem_num)) {
+            return 0;
+        }
+
+        String sql = "update board_report "
+            + "set status=? "
+            + "where report_num=?";
+
+        try (Connection conn = getConnection();
+             PreparedStatement pstmt = conn.prepareStatement(sql)) {
+
+            pstmt.setString(1, status);
+            pstmt.setInt(2, report_num);
+
+            return pstmt.executeUpdate();
+
+        } catch (Exception e) {
+
+            e.printStackTrace();
+
+            return -1;
+        }
+    }
+
+
 }
