@@ -517,9 +517,9 @@ public class RentalDao {
 		rb.setRental_cost(rs.getInt("rental_cost"));
 		rb.setRental_method(rs.getString("rental_method"));
 		rb.setRental_status(rs.getString("rental_status"));
-		rb.setStart_date(rs.getString("start_text"));
-		rb.setEnd_date(rs.getString("end_text"));	
-		rb.setReg_date(rs.getString("reg_text"));
+		rb.setStart_date(rs.getString("start_date"));
+		rb.setEnd_date(rs.getString("end_date"));	
+		rb.setReg_date(rs.getString("reg_date"));
 		rb.setModel_name(rs.getString("model_name"));
 		rb.setCategory_code(rs.getString("category_code"));
 		rb.setName(rs.getString("name"));
