@@ -154,7 +154,7 @@
 
             <td><%=rb.getReport_num()%></td>
 
-            <td style="text-align: left;">
+            <td style="text-align: center;">
 
                 <a href="content.jsp?board_num=<%=rb.getBoard_num()%>">
 
