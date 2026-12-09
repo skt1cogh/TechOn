@@ -21,8 +21,8 @@
 }
 
 .header a {
-    font-family: 'Pretendard', 'Noto Sans KR', '맑은 고딕', 'Malgun Gothic',
-        sans-serif;
+    font-family: 'Pretendard', 'Noto Sans KR', '맑은 고딕',
+        'Malgun Gothic', sans-serif;
     font-size: 15px;
     font-weight: 700;
     letter-spacing: -0.3px;
@@ -107,13 +107,20 @@ html, body {
     color: #3b82f6;
 }
 
-/* 관리자 표시 */
+/* 관리자 버튼 */
 
 .admin-name {
     color: #3b82f6;
     font-size: 14px;
     font-weight: 700;
     margin-right: 4px;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.admin-name:hover {
+    color: #60a5fa;
+    text-decoration: underline;
 }
 
 </style>
@@ -282,7 +289,8 @@ html, body {
 
                     <% if(headerAdmin){ %>
 
-                        <span class="admin-name">[관리자]</span>
+                        <a href="<%=request.getContextPath()%>/admin/admin_main.jsp"
+                            class="admin-name">[관리자]</a>
 
                     <% } %>
 
