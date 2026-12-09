@@ -1,12 +1,9 @@
-<%@page import="java.io.File"%>
-<%@page import="rental.RentalDao"%>
-<%@page import="com.oreilly.servlet.multipart.DefaultFileRenamePolicy"%>
-<%@page import="com.oreilly.servlet.MultipartRequest"%>
-<%@ page language="java" contentType="text/html; charset=UTF-8"
-    pageEncoding="UTF-8"%>
+<%@ page language="java" contentType="text/html; charset=UTF-8" pageEncoding="UTF-8"%>
+<link rel="stylesheet" href="<%=request.getContextPath()%>/css/form.css">
 <%
 	request.setCharacterEncoding("UTF-8");
 
+	// 관리자 확인
 	String mem_id = (String)session.getAttribute("mem_id");
 	if(mem_id == null || !mem_id.equals("admin")){
 %>
@@ -18,38 +15,85 @@
 		return;
 	}
 
-	String configFd = config.getServletContext().getRealPath("/images/rental");
-	File dir = new File(configFd);
-	if(!dir.exists()){
-		dir.mkdir();
-	}
-	System.out.println("configFd:" + configFd);
-
-	int maxSize = 1024 * 1024 * 5;
-	String encoding = "UTF-8";
-	MultipartRequest multi = null;
-
-	multi = new MultipartRequest(request, configFd, maxSize, encoding, new DefaultFileRenamePolicy());
-
-	RentalDao rdao = RentalDao.getInstance();
-	int rental_prod_num = rdao.getNextProdNum();
-	int cnt = rdao.insertProduct(rental_prod_num, multi);
-
-	String msg, url;
-	if(cnt > 0){
-		msg = "대여 상품이 등록되었습니다.";
-		url = "rental_item_list.jsp"; // 등록 후 상품 목록으로
-	}else{
-		String rental_img = multi.getFilesystemName("rental_img");
-		if(rental_img != null){
-			File delFile = new File(configFd, rental_img);
-			delFile.delete();
-		}
-		msg = "대여 상품 등록에 실패했습니다.";
-		url = "rental_insert.jsp";
-	}
 %>
 <script type="text/javascript">
-	alert("<%=msg%>");
-	location.href="<%=url%>";
+	function clickSubmit(){
+		var f = document.rentalForm;
+
+		if(f.category_code.value == ""){
+			alert("분류를 입력하세요");
+			f.category_code.focus();
+			return false;
+		}
+		// 대여 화면 분류와 맞추려고 대문자로 바꿔서 보냄 (notebook → NOTEBOOK)
+		f.category_code.value = f.category_code.value.toUpperCase();
+
+		if(f.model_name.value == ""){
+			alert("모델명을 입력하세요");
+			f.model_name.focus();
+			return false;
+		}
+
+		if(f.day_price.value == ""){
+			alert("일일 대여료를 입력하세요");
+			f.day_price.focus();
+			return false;
+		}
+		if(isNaN(f.day_price.value)){
+			alert("일일 대여료는 숫자로 입력하세요");
+			f.day_price.select();
+			return false;
+		}
+		return true;
+	} // 유효성 검사
 </script>
+
+<form name="rentalForm" method="post" action="rental_insertPro.jsp" enctype="multipart/form-data">
+<table border="1" align="center">
+	<caption>대여 상품 등록</caption>
+
+	<tr>
+		<td class="req">분류</td>
+		<td>
+			<input type="text" name="category_code" maxlength="20">
+			<span class="hint">NOTEBOOK / DESKTOP / MONITOR / MOBILE / APPLIANCE 중 하나를 입력하세요.</span>
+		</td>
+	</tr>
+
+	<tr>
+		<td class="req">모델명</td>
+		<td><input type="text" name="model_name" maxlength="100"></td>
+	</tr>
+
+	<tr>
+		<td class="req">일일 대여료</td>
+		<td>
+			<input type="text" name="day_price">
+			<span class="hint">하루 대여료를 숫자만 입력하세요. (예: 15000)</span>
+		</td>
+	</tr>
+	<tr>
+		<td>상세 스펙</td>
+		<td>
+			<textarea name="rental_detail" rows="5" cols="50" maxlength="1000"></textarea>
+			<span class="hint">CPU, 메모리, 화면 크기 등 상품 스펙을 적어 주세요. (선택)</span>
+		</td>
+	</tr>
+
+	<tr>
+		<td>상품 사진</td>
+		<td>
+			<input type="file" name="rental_img" accept="image/*">
+			<span class="hint">상품 사진을 올려 주세요. (선택)</span>
+		</td>
+	</tr>
+
+	<tr>
+		<td colspan="2" align="center">
+			<input type="button" value="목록으로" onclick="location.href='rental_item_list.jsp'">
+			<input type="submit" value="대여 상품 등록" onClick="return clickSubmit()">
+		</td>
+	</tr>
+
+</table>
+</form>
