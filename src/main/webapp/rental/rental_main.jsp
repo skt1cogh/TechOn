@@ -1,3 +1,5 @@
+<%@page import="java.text.SimpleDateFormat"%>
+<%@page import="java.util.Date"%>
 <%@page import="java.util.ArrayList"%>
 <%@page import="member.MemberBean"%>
 <%@page import="rental.RentalBean"%>
@@ -28,6 +30,11 @@
 	if(request.getParameter("rental_prod_num") != null){
 		selNum = Integer.parseInt(request.getParameter("rental_prod_num"));
 	}
+
+	SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
+	Date now = new Date();
+	String today = sdf.format(now);
+	String tomorrow = sdf.format(new Date(now.getTime() + 1000 * 60 * 60 * 24));
 %>
 <!DOCTYPE html>
 <html>
@@ -155,7 +162,12 @@
 			return false;
 		}
 		if (f.start_date.value.length != 10 || f.end_date.value.length != 10) {
-			alert("시작일과 종료일을 YYYY-MM-DD 형식으로 입력하세요.");
+			alert("시작일과 종료일을 선택하세요.");
+			f.start_date.focus();
+			return false;
+		}
+		if (f.start_date.value < "<%=today%>") {
+			alert("시작일은 오늘 이후로 선택하세요.");
 			f.start_date.focus();
 			return false;
 		}
@@ -215,11 +227,11 @@
 							<label class="field-label">제품 모델</label> <select
 							name="rental_prod_num" onChange="secondChange(this.form)"></select>
 
-							<label class="field-label">시작일</label> <input type="text"
-							name="start_date" maxlength="10" placeholder="2026-12-08">
+							<label class="field-label">시작일</label> <input type="date"
+							name="start_date" value="<%=today%>" min="<%=today%>">
 
-							<label class="field-label">종료일</label> <input type="text"
-							name="end_date" maxlength="10" placeholder="2026-12-10">
+							<label class="field-label">종료일</label> <input type="date"
+							name="end_date" value="<%=tomorrow%>" min="<%=today%>">
 
 							<p class="field-help">시작일과 종료일을 모두 포함해 계산합니다.</p> <%
  if (plists.size() == 0) {

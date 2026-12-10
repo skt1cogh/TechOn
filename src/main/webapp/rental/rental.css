@@ -67,7 +67,7 @@ body {
 }
 
 /* ===== 입력 폼 ===== */
-.rental-container input[type=text], .rental-container select,
+.rental-container input[type=text], .rental-container input[type=date], .rental-container select,
 	.rental-container textarea {
 	width: 100%;
 	padding: 8px 10px;
