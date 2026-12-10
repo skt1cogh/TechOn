@@ -59,18 +59,13 @@
 				<%-- [파트 3] 판매중이고 재고 있을 때만 장바구니/구매 버튼 --%>
 				<% if(prodStat.equals("판매중") && plist.get(i).getStock() > 0){ %>
 					<div class="prod-actions">
-						<form method="post" action="cartAddMain.jsp">
+						<%-- [파트 3] 수량 하나로 장바구니 담기 / 바로 구매 (누른 버튼에 따라 동작) --%>
+						<form method="post" action="cartAddMain.jsp" style="display:flex; align-items:center; gap:6px; margin:0;">
 							<input type="number" name="qty" value="1" min="1" max="<%=plist.get(i).getStock()%>"
-								style="width:56px; padding:5px; margin-bottom:6px; border:1px solid #e5e7eb; border-radius:6px; text-align:center;">
+								style="width:56px; padding:5px; border:1px solid #e5e7eb; border-radius:6px; text-align:center;">
 							<input type="hidden" name="prod_num" value="<%=plist.get(i).getProd_num()%>">
 							<button type="submit" class="btn-cart" title="장바구니 담기" aria-label="장바구니 담기"></button>
-						</form>
-						<%-- [파트 3] 구매 : 장바구니에 담고 바로 주문서로 이동 --%>
-						<form method="post" action="cartAddMain.jsp">
-							<input type="hidden" name="prod_num" value="<%=plist.get(i).getProd_num()%>">
-							<input type="hidden" name="qty" value="1">
-							<input type="hidden" name="buy" value="yes">
-							<button type="submit" class="btn-buy">구매</button>
+							<button type="submit" name="buy" value="yes" class="btn-buy">구매</button>
 						</form>
 					</div>
 				<% }else if(prodStat.equals("판매중")){ %>

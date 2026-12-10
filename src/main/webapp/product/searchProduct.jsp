@@ -6,6 +6,12 @@
     pageEncoding="UTF-8"%>
 <link rel="stylesheet" href="<%=request.getContextPath()%>/css/main.css?v=12">
 <link rel="stylesheet" href="<%=request.getContextPath()%>/css/searchProduct.css?v=4">
+<style type="text/css">
+	a,a:visited {
+    color: inherit;         
+    text-decoration: none;
+}
+</style>
 
 <%
 	String keyword = request.getParameter("keyword");
@@ -46,7 +52,7 @@ $(document).ready(function(){
 
 	$("#filterSearch").click(function(){
 		
-		
+		var s = $("input[type=search]").val();
 
 		var filterList = "";
 
@@ -60,7 +66,8 @@ $(document).ready(function(){
 		$.ajax({
 			url : "searchProductFilter.jsp",    
 			data : {spec : filterList,
-					category : middle},
+					category : middle,
+					search : s},
 			success : function(result){
 				$("#allProduct").html(result);
 				$("#resultTitle").text("검색 결과");
@@ -77,6 +84,19 @@ $(document).ready(function(){
 		$("#filterResult").empty();
 
 	}); // 필터 초기화
+	
+	$("select[name=sort]").on("change", function(){
+		
+		$.ajax({
+			url : "sortPro.jsp",
+			data : {sort : $(this).val()},
+			success : function(result){
+				$("#allProduct").html(result);
+			},
+
+		});
+		
+	}); // 정렬
 
 
 	
@@ -96,7 +116,7 @@ $(document).ready(function(){
 			<!-- 검색 (박스 안 입력칸) -->
 			<div class="em-search-box sp-search">
 				<form action="searchProduct.jsp" method="get">
-					<input type="search" name="keyword" value="<%=keyword%>" placeholder="제품명, 모델명 검색" aria-label="검색어">
+					<input type="search" name="keyword" value="<%=keyword%>" placeholder="제품,모델,제조사 검색" aria-label="검색어">
 					<button type="submit" aria-label="검색">
 						<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
 							stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -166,6 +186,15 @@ $(document).ready(function(){
 				<caption>
 				<span id="resultTitle">'<span class="sp-kw"><%=keyword%></span>' 검색 결과</span>
 				<small class="sp-count" id="resultCount"><%=plist.size()%>개</small>
+				
+			
+				<select name="sort" class="prod-sort">
+					<option value="">정렬</option>
+					<option value="new">최신등록순</option>
+					<option value="expensive">가격높은순</option>
+					<option value="cheap">가격낮은순</option>
+				</select>
+
 				</caption>
 				<thead>
 				<tr>
@@ -192,39 +221,35 @@ $(document).ready(function(){
 						}
 					%>
 					<tr>
-					<td><%=plist.get(i).getCategory_code() %></td>
-					<td><%=plist.get(i).getProd_name() %></td>
-					<td><%=plist.get(i).getCompany() %></td>
-					<td><%=df.format(plist.get(i).getPrice())%></td>
-					<td><%=plist.get(i).getSpec_detail() %></td>
-					<td>
+					<td><a href="productDetail.jsp?prod_num=<%=plist.get(i).getProd_num()%>"><%=plist.get(i).getCategory_code() %></a></td>
+					<td><a href="productDetail.jsp?prod_num=<%=plist.get(i).getProd_num()%>"><%=plist.get(i).getProd_name() %></a></td>
+					<td><a href="productDetail.jsp?prod_num=<%=plist.get(i).getProd_num()%>"><%=plist.get(i).getCompany() %></a></td>
+					<td><a href="productDetail.jsp?prod_num=<%=plist.get(i).getProd_num()%>"><%=df.format(plist.get(i).getPrice())%></a></td>
+					<td><a href="productDetail.jsp?prod_num=<%=plist.get(i).getProd_num()%>"><%=plist.get(i).getSpec_detail() %></a></td>
+					<td><a href="productDetail.jsp?prod_num=<%=plist.get(i).getProd_num()%>">
 						<% if(plist.get(i).getProd_img() != null){ %>
 							<img src="<%=requestFd%>/images/<%=plist.get(i).getProd_img()%>" width="200" height="200">
 						<% }else{ %>
 							이미지 없음
 						<% } %>
+						</a>
 					</td>
 					<td>
 						<%-- [파트 3] 판매중이고 재고 있을 때만 버튼 --%>
 						<% if(prodStat.equals("판매중") && plist.get(i).getStock() > 0){ %>
 							<div class="prod-actions">
-								<form method="post" action="cartAddMain.jsp">
+								<%-- [파트 3] 수량 하나로 장바구니 담기 / 바로 구매 (누른 버튼에 따라 동작) --%>
+								<form method="post" action="cartAddMain.jsp" style="display:flex; align-items:center; gap:6px; margin:0;">
 									<input type="number" name="qty" value="1" min="1" max="<%=plist.get(i).getStock()%>" class="sp-qty">
 									<input type="hidden" name="prod_num" value="<%=plist.get(i).getProd_num()%>">
 									<button type="submit" class="btn-cart" title="장바구니 담기" aria-label="장바구니 담기"></button>
-								</form>
-								<%-- [파트 3] 구매 : 장바구니에 담고 바로 주문서로 이동 --%>
-								<form method="post" action="cartAddMain.jsp">
-									<input type="hidden" name="prod_num" value="<%=plist.get(i).getProd_num()%>">
-									<input type="hidden" name="qty" value="1">
-									<input type="hidden" name="buy" value="yes">
-									<button type="submit" class="btn-buy">구매</button>
+									<button type="submit" name="buy" value="yes" class="btn-buy">구매</button>
 								</form>
 							</div>
-							<% }else if(prodStat.equals("판매중지")){ %>
-								<span class="sp-soldout">판매중지</span>
-							<% }else{ %>
+							<% }else if(prodStat.equals("판매중")){ %>
 								<span class="sp-soldout">품절</span>
+							<% }else{ %>
+								<span class="sp-soldout"><%=prodStat %></span>
 						<% } %>
 					</td>
 					</tr>

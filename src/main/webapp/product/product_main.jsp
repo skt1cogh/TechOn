@@ -4,11 +4,20 @@
 <%@page import="product.ProductDao"%>
 <%@ page language="java" contentType="text/html; charset=UTF-8"
     pageEncoding="UTF-8"%>
-<link rel="stylesheet" href="<%=request.getContextPath()%>/css/main.css?v=15">
+<link rel="stylesheet" href="<%=request.getContextPath()%>/css/main.css?v=16">
+<style type="text/css">
+	/* 상품 표 안의 링크만 (헤더 메뉴에는 적용 안 되게) */
+	.prod-tbl a, .prod-tbl a:visited {
+	    color: inherit;
+	    text-decoration: none;
+	}
+</style>
 
 <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
 <script type="text/javascript">
 $(document).ready(function(){
+	
+	
 	
 	var middle = "";
 	var middleName = "";
@@ -97,6 +106,8 @@ $(document).ready(function(){
 		
 		
 	}); // 검색창
+	
+	
 
 }); // document ready
 </script>
@@ -178,7 +189,10 @@ $(document).ready(function(){
 
 	<!-- 아무 메뉴에도 마우스를 안 올렸을 때 보이는 칸 -->
 	<div class="cat-guide cat-guide-banner">
+	<img src="<%=request.getContextPath()%>/images/banner1.png" alt="메인페이지 배너">   
 	<img src="<%=request.getContextPath()%>/images/banner2.png" alt="메인페이지 배너">   
+	<img src="<%=request.getContextPath()%>/images/banner3.png" alt="메인페이지 배너">   
+	<img src="<%=request.getContextPath()%>/images/banner4.png" alt="메인페이지 배너">   
 </div>
 
 </section>
@@ -239,6 +253,7 @@ $(document).ready(function(){
    			<td>구매</td>
    		</tr>
    		</thead>
+   		
    		<tbody id="allProduct">
    		<%for(int i=0; i<list.size(); i++){%>
    		<%
@@ -251,35 +266,32 @@ $(document).ready(function(){
    				continue;
    			}
    		%>
+   		
+   			
    			<tr>
-   			<td><%=list.get(i).getCategory_code() %></td>	
-   			<td><%=list.get(i).getProd_name() %></td>	
-   			<td><%=list.get(i).getCompany() %></td>	
-   			<td><%=df.format(list.get(i).getPrice())%></td>	
-   			<td><%=list.get(i).getSpec_detail() %></td>
-   			<td>
+   			<td><a href="productDetail.jsp?prod_num=<%=list.get(i).getProd_num()%>"><%=list.get(i).getCategory_code() %></a></td>	
+   			<td><a href="productDetail.jsp?prod_num=<%=list.get(i).getProd_num()%>"><%=list.get(i).getProd_name() %></a></td>	
+   			<td><a href="productDetail.jsp?prod_num=<%=list.get(i).getProd_num()%>"><%=list.get(i).getCompany() %></a></td>	
+   			<td><a href="productDetail.jsp?prod_num=<%=list.get(i).getProd_num()%>"><%=df.format(list.get(i).getPrice())%></a></td>	
+   			<td><a href="productDetail.jsp?prod_num=<%=list.get(i).getProd_num()%>"><%=list.get(i).getSpec_detail() %></a></td>
+   			<td><a href="productDetail.jsp?prod_num=<%=list.get(i).getProd_num()%>">
 				<% if(list.get(i).getProd_img() != null){ %>
 					<img src="<%=requestFd%>/images/<%=list.get(i).getProd_img()%>" width="200" height="200">
 				<% }else{ %>
 					이미지 없음
-				<% } %>
+				<% } %></a>
 				</td>
 				<td>
 				<%-- [파트 3] 판매중이고 재고 있을 때만 장바구니/구매 버튼 --%>
 				<% if(prodStat.equals("판매중") && list.get(i).getStock() > 0){ %>
 					<div class="prod-actions">
-						<form method="post" action="cartAddMain.jsp">
+						<%-- [파트 3] 수량 하나로 장바구니 담기 / 바로 구매 (누른 버튼에 따라 동작) --%>
+						<form method="post" action="cartAddMain.jsp" style="display:flex; align-items:center; gap:6px; margin:0;">
 							<input type="number" name="qty" value="1" min="1" max="<%=list.get(i).getStock()%>"
-								style="width:56px; padding:5px; margin-bottom:6px; border:1px solid #e5e7eb; border-radius:6px; text-align:center;">
+								style="width:56px; padding:5px; border:1px solid #e5e7eb; border-radius:6px; text-align:center;">
 							<input type="hidden" name="prod_num" value="<%=list.get(i).getProd_num()%>">
 							<button type="submit" class="btn-cart" title="장바구니 담기" aria-label="장바구니 담기"></button>
-						</form>
-						<%-- [파트 3] 구매 : 장바구니에 담고 바로 주문서로 이동 --%>
-						<form method="post" action="cartAddMain.jsp">
-							<input type="hidden" name="prod_num" value="<%=list.get(i).getProd_num()%>">
-							<input type="hidden" name="qty" value="1">
-							<input type="hidden" name="buy" value="yes">
-							<button type="submit" class="btn-buy">구매</button>
+							<button type="submit" name="buy" value="yes" class="btn-buy">구매</button>
 						</form>
 					</div>
 				<% }else if(prodStat.equals("판매중")){ %>
@@ -289,9 +301,10 @@ $(document).ready(function(){
 				<% } %>
 				</td>
    			</tr>
+   			
    		<%}%>
    		</tbody>
-   			
+   		
    		
    	</table>
    	
