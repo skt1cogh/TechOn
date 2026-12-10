@@ -18,7 +18,7 @@
 		return;
 	}
 
-	String configFd = config.getServletContext().getRealPath("/images/rental");
+	String configFd = config.getServletContext().getRealPath("/images");
 	File dir = new File(configFd);
 	if(!dir.exists()){
 		dir.mkdir();
