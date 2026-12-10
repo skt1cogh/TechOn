@@ -614,3 +614,9 @@ body {
 	border-color: #3269bd;
 	color: #3269bd;
 }
+
+/* 대여 신청 : 날짜 선택 (연 / 월 / 일) */
+.rental-container .date-row select {
+	width: 30%;
+	margin-right: 2%;
+}

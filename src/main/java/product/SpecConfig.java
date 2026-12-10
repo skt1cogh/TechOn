@@ -11,7 +11,7 @@ public class SpecConfig {
 	
 	private static final String[] cate_pc = {"cpu", "mainboard", "ram", "ssd", "hdd", "gpu", "power", "monitor", "keyboard", "mouse"}; // 중분류
 	private static final String[] cate_home = {"washer", "vacuum", "fridge", "microwave", "tv", "ricecooker"};
-	private static final String[] cate_mobile = {};
+	private static final String[] cate_mobile = {"phone","tablet","smartwatch","laptop","earbuds"};
 	
 	
 	// PC부품
@@ -173,7 +173,46 @@ public class SpecConfig {
 	
 	private static final String[] spec_mouse_sensor = {"광센서", "레이저", "기타"};
 	
+	/* 스마트폰 세부스펙 */
+	private static final String[] spec_phone_os = {"안드로이드", "iOS", "기타"}; // 운영체제
+	private static final String[] spec_phone_size = {"6.1인치이하", "6.2~6.5인치", "6.6~6.9인치", "7인치이상(폴더블)", "기타"}; // 화면크기
+	private static final String[] spec_phone_storage = {"128GB", "256GB", "512GB", "1TB", "2TB", "기타"}; // 저장용량
+	private static final String[] spec_phone_ram = {"6GB", "8GB", "12GB", "16GB", "기타"}; // 메모리
+	private static final String[] spec_phone_network = {"5G", "LTE", "기타"}; // 통신규격
+	
+	/* 태블릿 세부스펙 */
+	private static final String[] spec_tablet_os = {"안드로이드", "iPadOS", "윈도우", "기타"}; // 운영체제
+	private static final String[] spec_tablet_size = {"9인치이하", "10~11인치", "12~13인치", "14인치이상", "기타"}; // 화면크기
+	private static final String[] spec_tablet_storage = {"64GB", "128GB", "256GB", "512GB", "1TB이상", "기타"}; // 저장용량
+	private static final String[] spec_tablet_network = {"Wi-Fi", "Wi-Fi+5G", "Wi-Fi+LTE", "기타"}; // 통신방식
+	private static final String[] spec_tablet_pen = {"전용펜포함", "전용펜별매", "미지원", "기타"}; // 펜지원
+	
+	/* 스마트워치 세부스펙 */
+	private static final String[] spec_smartwatch_os = {"WearOS", "watchOS", "자체OS", "기타"}; // 운영체제
+	private static final String[] spec_smartwatch_size = {"40mm이하", "41~44mm", "45~47mm", "48mm이상", "기타"}; // 화면크기
+	private static final String[] spec_smartwatch_network = {"블루투스(Wi-Fi)", "LTE(셀룰러)", "기타"}; // 통신방식
+	private static final String[] spec_smartwatch_water = {"5ATM", "10ATM", "IP68", "생활방수", "기타"}; // 방수등급
+	
+	/* 노트북 세부스펙 */
+	private static final String[] spec_laptop_os = {"윈도우11", "macOS", "미포함(프리도스)", "크롬OS", "유닉스","기타"}; // 운영체제
+	private static final String[] spec_laptop_size = {"13인치이하", "14인치", "15인치", "16인치", "17인치이상", "기타"}; // 화면크기
+	private static final String[] spec_laptop_cpu = {"인텔코어울트라", "인텔코어i시리즈", "AMD라이젠", "애플실리콘(M시리즈)", "스냅드래곤", "기타"}; // CPU종류
+	private static final String[] spec_laptop_ram = {"8GB", "16GB", "24GB", "32GB", "64GB이상", "기타"}; // 메모리
+	private static final String[] spec_laptop_storage = {"256GB", "512GB", "1TB", "2TB이상", "기타"}; // 저장용량
+	
+	/* 이어폰/헤드폰 세부스펙 */
+	private static final String[] spec_earbuds_type = {"커널형", "오픈형", "헤드폰(오버이어)", "골전도", "기타"}; // 형태
+	private static final String[] spec_earbuds_connect = {"블루투스(무선)", "유선(3.5mm)", "유선(USB-C)", "유무선겸용", "기타"}; // 연결방식
+	private static final String[] spec_earbuds_anc = {"ANC지원", "미지원", "기타"}; // 노이즈캔슬링
+	private static final String[] spec_earbuds_water = {"IPX4", "IPX5", "IPX7", "IP54", "IP57", "IP68", "미지원", "기타"}; // 방수등급
+	
+	
 	/*----------------------------------------------------------------------------------------------------------------*/
+	
+	
+	
+	
+	
 	
 	/* MAP 배열넣기 */
 	
@@ -299,7 +338,38 @@ public class SpecConfig {
 		valueMap.put("ricecooker_용량", spec_ricecooker_capacity);
 		valueMap.put("ricecooker_가열방식", spec_ricecooker_type);
 		
+		// 스마트폰
+		valueMap.put("phone_운영체제", spec_phone_os);
+		valueMap.put("phone_화면크기", spec_phone_size);
+		valueMap.put("phone_저장용량", spec_phone_storage);
+		valueMap.put("phone_메모리", spec_phone_ram);
+		valueMap.put("phone_통신규격", spec_phone_network);
 		
+		// 태블릿
+		valueMap.put("tablet_운영체제", spec_tablet_os);
+		valueMap.put("tablet_화면크기", spec_tablet_size);
+		valueMap.put("tablet_저장용량", spec_tablet_storage);
+		valueMap.put("tablet_통신방식", spec_tablet_network);
+		valueMap.put("tablet_펜지원", spec_tablet_pen);
+		
+		// 스마트워치
+		valueMap.put("smartwatch_운영체제", spec_smartwatch_os);
+		valueMap.put("smartwatch_화면크기", spec_smartwatch_size);
+		valueMap.put("smartwatch_통신방식", spec_smartwatch_network);
+		valueMap.put("smartwatch_방수등급", spec_smartwatch_water);
+		
+		// 노트북
+		valueMap.put("laptop_운영체제", spec_laptop_os);
+		valueMap.put("laptop_화면크기", spec_laptop_size);
+		valueMap.put("laptop_CPU종류", spec_laptop_cpu);
+		valueMap.put("laptop_메모리", spec_laptop_ram);
+		valueMap.put("laptop_저장용량", spec_laptop_storage);
+		
+		// 이어폰/헤드폰
+		valueMap.put("earbuds_형태", spec_earbuds_type);
+		valueMap.put("earbuds_연결방식", spec_earbuds_connect);
+		valueMap.put("earbuds_노이즈캔슬링", spec_earbuds_anc);
+		valueMap.put("earbuds_방수등급", spec_earbuds_water);
 		/*-----------------------------------------------*/
 		
 	} // static

@@ -21,14 +21,35 @@
 	if (mb != null && id != null && passwd != null 
 			&& id.equals(mb.getId()) && passwd.equals(mb.getPasswd())) {
 		
-		// 로그인 성공 시에만 세션 저장
+		String role = (mb.getRole() != null) ? mb.getRole().trim().toUpperCase() : "USER";
+		
+		if ("BAN".equals(role)) {
+%>
+			<script type="text/javascript">
+				alert("정지된 계정입니다. 관리자에게 문의하세요.");
+				location.href = "<%= request.getContextPath() %>/member/login.jsp";
+			</script>
+<%
+			return;
+		} else if ("OUT".equals(role)) {
+%>
+			<script type="text/javascript">
+				alert("탈퇴 처리된 계정입니다.");
+				location.href = "<%= request.getContextPath() %>/member/login.jsp";
+			</script>
+<%
+			return;
+		}
+		
+		// 2. 정상 계정일 때만 세션 저장
 		session.setAttribute("mem_num", mb.getMem_num());
 		session.setAttribute("mem_id", mb.getId());
 		session.setAttribute("mem_name", mb.getName());
 		session.setAttribute("mem_nickname", mb.getNickname());
+		session.setAttribute("mem_role", role);
 		
-		// 관리자 계정일 때
-		if ("admin".equals(mb.getId())) {
+		// 3. 관리자 계정일 때 (아이디가 admin이거나 권한이 ADMIN인 경우)
+		if ("admin".equals(mb.getId()) || "ADMIN".equals(role)) {
 			response.sendRedirect(request.getContextPath() + "/admin/admin_main.jsp");
 		} else {
 			// 일반 회원일 때 아이디 저장 쿠키 처리
@@ -43,6 +64,7 @@
 				cookie.setPath("/");
 				response.addCookie(cookie);
 			}
+			
 			response.sendRedirect(request.getContextPath() + "/product/product_main.jsp");
 		}
 		

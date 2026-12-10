@@ -48,7 +48,12 @@
     cateLabelMap.put("microwave", "전자레인지");
     cateLabelMap.put("tv", "TV");
     cateLabelMap.put("ricecooker", "밥솥");
-
+    cateLabelMap.put("phone", "스마트폰");
+    cateLabelMap.put("tablet", "태블릿");
+    cateLabelMap.put("smartwatch", "스마트워치");
+    cateLabelMap.put("laptop", "노트북");
+    cateLabelMap.put("earbuds", "이어폰 / 헤드폰");
+    
     String[] topCategories = SpecConfig.getTop();
 
     // 4. Null 안전 처리

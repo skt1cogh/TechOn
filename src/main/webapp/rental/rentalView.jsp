@@ -108,7 +108,7 @@
 				<%
 					if(pb != null && pb.getRental_img() != null){
 				%>
-					<img src="<%=request.getContextPath()%>/images/rental/<%=pb.getRental_img()%>">
+					<img src="<%=request.getContextPath()%>/images/<%=pb.getRental_img()%>">
 				<%
 					}else{
 						out.print("<span class='view-noimg'>사진 없음</span>");
