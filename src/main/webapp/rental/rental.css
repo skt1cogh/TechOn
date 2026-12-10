@@ -67,7 +67,7 @@ body {
 }
 
 /* ===== 입력 폼 ===== */
-.rental-container input[type=text], .rental-container input[type=date], .rental-container select,
+.rental-container input[type=text], .rental-container select,
 	.rental-container textarea {
 	width: 100%;
 	padding: 8px 10px;
@@ -613,4 +613,10 @@ body {
 .btn-small.btn-view {
 	border-color: #3269bd;
 	color: #3269bd;
+}
+
+/* 대여 신청 : 날짜 선택 (연 / 월 / 일) */
+.rental-container .date-row select {
+	width: 30%;
+	margin-right: 2%;
 }
