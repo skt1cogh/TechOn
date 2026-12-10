@@ -8,11 +8,23 @@
 <%
 	String category = request.getParameter("category");
 	String spec = request.getParameter("spec");
+	String search = request.getParameter("search");
+	
+	System.out.println(search);
+	System.out.println(spec);
+	
 	String requestFd = request.getContextPath();
 
 	ProductDao pdao = ProductDao.getInstance();
-
-	ArrayList<ProductBean> plist = pdao.filterSearchProduct(category, spec);
+	
+	ArrayList<ProductBean> plist = null;
+	
+	if(search!=""){
+		plist = pdao.filterSearchProduct(category, spec, search);
+	}else{	
+		plist = pdao.filterSearchProduct(category, spec);	
+	}
+	
 
 	DecimalFormat df = new DecimalFormat("###,###");
 %>
