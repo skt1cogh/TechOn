@@ -29,4 +29,5 @@ list.jsp => rentalCancelPro.jsp<br>
 <script type="text/javascript">
 	alert("<%=msg%>");
 	location.href="list.jsp";
-</script>	
+</script>
+\

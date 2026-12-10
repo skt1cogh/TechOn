@@ -371,6 +371,31 @@ public class RentalDao {
 		return cnt;
 	}//insertRental
 
+	public int getLastRentalNum(int mem_num) {
+		int num = -1;
+		String sql = "select max(rental_num) as num from rental where mem_num=?";
+		try {
+			pstmt = conn.prepareStatement(sql);
+			pstmt.setInt(1, mem_num);
+			rs = pstmt.executeQuery();
+			if(rs.next()) {
+				num = rs.getInt("num");
+			}
+		} catch (SQLException e) {
+			e.printStackTrace();
+		} finally {
+			try {
+				if(rs != null)
+					rs.close();
+				if(pstmt != null)
+					pstmt.close();
+			} catch (SQLException e) {
+				e.printStackTrace();
+			}
+		}
+		return num;
+	}//getLastRentalNum
+
 	String listSql = "select r.rental_num, r.mem_num, r.rental_prod_num, r.rental_note, r.rental_cost, "
 			+ "r.rental_method, r.rental_status, "
 			+ "to_char(r.start_date,'YYYY-MM-DD') as start_date, "
