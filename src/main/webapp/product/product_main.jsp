@@ -179,7 +179,18 @@ $(document).ready(function(){
 		<li>
 			<a href="#">모바일</a>
 			<div class="cat-sub">
-				<!-- 여기 채우기 -->
+				<h3>가전제품<small>10개 분류</small></h3>
+				
+				<div class="em-sub-grid">                    <!-- 버튼 격자 -->
+
+				<button value="phone" class="cate_btn">휴대폰</button>
+				<button value="tablet" class="cate_btn">태블릿</button>
+				<button value="smartwatch" class="cate_btn">스마트워치</button>
+				<button value="laptop" class="cate_btn">노트북</button>
+				<button value="earbuds" class="cate_btn">이어버드</button>
+				
+				
+			</div>
 			</div>
 		</li>
 

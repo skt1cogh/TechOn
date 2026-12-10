@@ -6,6 +6,7 @@
 	String[] top = SpecConfig.getTop();
   String[] m = SpecConfig.getMiddle("PC부품");    // {"cpu", "mainboard", ...}
   String[] app = SpecConfig.getMiddle("가전제품"); // {"청소기", "냉장고"}
+  String[] mobile = SpecConfig.getMiddle("모바일"); // {"청소기", "냉장고"}
   String pageNum = request.getParameter("pageNum"); //페이지 번호
 %>
 <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>

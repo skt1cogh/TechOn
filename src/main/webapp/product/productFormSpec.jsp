@@ -5,6 +5,8 @@
 	String top = request.getParameter("top");
 	String middle = request.getParameter("middle");
 	String value  = request.getParameter("value");
+	
+	System.out.println(top+" "+middle+" "+value);
 
 	
 		if(top != null){
@@ -17,6 +19,7 @@
 		</div>
 <%		} else if(value != null){
 		String[] values = SpecConfig.getValue(middle, value);
+	
 %>
 		<div class="opts">
 <%		for(int i=0; i<values.length; i++){ %>
