@@ -12,6 +12,8 @@ import javax.sql.DataSource;
 
 
 
+
+
 public class ProductDao {
 
 	private static ProductDao pdao = null;
@@ -663,7 +665,9 @@ String sql = "update product set category_code = ? , prod_stat = ? , prod_name =
 	return plist;
 	} // 검색창 버튼 눌렀을때
 	
-public ArrayList<ProductBean> filterSearchProduct(String cate, String spec, String search) {
+	public ArrayList<ProductBean> filterSearchProduct(String cate, String spec, String search) {
+		
+		
 	
 		String searchUpper = search.toUpperCase();
 		
@@ -724,6 +728,84 @@ public ArrayList<ProductBean> filterSearchProduct(String cate, String spec, Stri
 	}
 	
 	return plist;
-	} // 상품 필터 검색(검색어까지 추가) 
+	} // 상품 필터 검색(검색어까지 추가)
+
+	public ArrayList<ProductBean> sortProductFilter(String sort, String middle, String spec, String search) {
+		
+		String sql = "";
+		
+		String searchUpper = search.toUpperCase();
+		
+		String[] specSplit = spec.split("\\|");
+		
+		ArrayList<ProductBean> plist = new ArrayList<ProductBean>();
+		
+		sql += "select * from product where (upper(prod_name) like ? or upper(company) like ?) and category_code=? and spec_detail like ? ";
+		
+		for(int i=0; i<specSplit.length-1; i++) { 
+			sql += " and spec_detail like ? ";
+		}
+		
+		if(sort.equals("expensive")) {
+			sql += "order by price desc";
+		}else if(sort.equals("cheap")) {
+			sql += "order by price asc";
+		}else{
+			sql += "order by prod_num desc";
+		}
+		
+		
+		try {
+			pstmt = conn.prepareStatement(sql);
+			
+			pstmt.setString(1, "%"+searchUpper+"%");
+			pstmt.setString(2, "%"+searchUpper+"%");
+			pstmt.setString(3, middle);
+			
+			for(int i=0; i<specSplit.length; i++) {
+				pstmt.setString(i+4, "%"+ specSplit[i] + "%"); 
+			}
+			
+			
+			rs = pstmt.executeQuery();
+			
+			while(rs.next()) {
+				
+				ProductBean pb = new ProductBean();
+				
+				pb.setProd_num(rs.getInt("prod_num"));
+				pb.setCategory_code(rs.getString("category_code")); 
+				pb.setProd_name(rs.getString("prod_name")); 
+				pb.setCompany(rs.getString("company")); 
+				pb.setPrice(rs.getInt("price")); 
+				pb.setStock(rs.getInt("stock")); 
+				pb.setSpec_detail(rs.getString("spec_detail")); 
+				pb.setProd_img(rs.getString("prod_img")); 
+				pb.setProd_stat(rs.getString("prod_stat")); 
+				pb.setProd_date(rs.getString("prod_date")); 
+				
+				plist.add(pb);
+			}
+	
+			
+		} catch (SQLException e) {
+			e.printStackTrace();
+		}finally {
+			try {
+				if(rs!=null)
+					rs.close();
+				if(pstmt!=null)
+					pstmt.close();
+			} catch (SQLException e) {
+				e.printStackTrace();
+			}
+	}
+	
+	return plist;
+	
+		
+	} // 상품 필터 검색 후 정렬
+	
+	
 	
 }
