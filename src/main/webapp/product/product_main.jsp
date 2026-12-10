@@ -179,7 +179,18 @@ $(document).ready(function(){
 		<li>
 			<a href="#">모바일</a>
 			<div class="cat-sub">
-				<!-- 여기 채우기 -->
+				<h3>가전제품<small>10개 분류</small></h3>
+				
+				<div class="em-sub-grid">                    <!-- 버튼 격자 -->
+
+				<button value="washer" class="cate_btn">세탁기</button>
+				<button value="vacuum" class="cate_btn">청소기</button>
+				<button value="fridge" class="cate_btn">냉장고</button>
+				<button value="microwave" class="cate_btn">전자레인지</button>
+				<button value="tv" class="cate_btn">TV</button>
+				<button value="ricecooker" class="cate_btn">밥솥</button>
+				
+			</div>
 			</div>
 		</li>
 
