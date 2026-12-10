@@ -100,6 +100,59 @@ public class RentalDao {
 		return lists;
 	}//productAll
 
+	public ArrayList<RentalBean> productSearch(String category_code, String price, String keyword, String sort) {
+		ArrayList<RentalBean> lists = new ArrayList<RentalBean>();
+
+		String sql = "select * from rental_product ";
+		sql += "where category_code like ? and model_name like ? ";
+		sql += "and day_price between ? and ? ";
+
+		if(sort.equals("cheap")) {
+			sql += "order by day_price asc";
+		}else if(sort.equals("expensive")) {
+			sql += "order by day_price desc";
+		}else {
+			sql += "order by rental_prod_num desc";
+		}
+
+		int min = 0;
+		int max = 999999999;
+		if(price.equals("1")) {
+			max = 9999;
+		}else if(price.equals("2")) {
+			min = 10000;
+			max = 19999;
+		}else if(price.equals("3")) {
+			min = 20000;
+		}
+
+		try {
+			pstmt = conn.prepareStatement(sql);
+			pstmt.setString(1, category_code + "%");
+			pstmt.setString(2, "%" + keyword + "%");
+			pstmt.setInt(3, min);
+			pstmt.setInt(4, max);
+
+			rs = pstmt.executeQuery();
+			while(rs.next()) {
+				RentalBean pb = makeProductBean(rs);
+				lists.add(pb);
+			}
+		} catch (SQLException e) {
+			e.printStackTrace();
+		} finally {
+			try {
+				if(rs != null)
+					rs.close();
+				if(pstmt != null)
+					pstmt.close();
+			} catch (SQLException e) {
+				e.printStackTrace();
+			}
+		}
+		return lists;
+	}//productSearch
+
 	public RentalBean selectByProdNum(int rental_prod_num) {
 		RentalBean pb = null;
 		String sql = "select * from rental_product where rental_prod_num=?";
@@ -318,10 +371,12 @@ public class RentalDao {
 		return cnt;
 	}//insertRental
 
-	String listSql = "select r.*, p.model_name, p.category_code, m.name, m.phone, m.email, m.address, "
-			+ "to_char(r.start_date,'YYYY-MM-DD') as start_text, "
-			+ "to_char(r.end_date,'YYYY-MM-DD') as end_text, "
-			+ "to_char(r.reg_date,'YYYY-MM-DD HH24:MI') as reg_text "
+	String listSql = "select r.rental_num, r.mem_num, r.rental_prod_num, r.rental_note, r.rental_cost, "
+			+ "r.rental_method, r.rental_status, "
+			+ "to_char(r.start_date,'YYYY-MM-DD') as start_date, "
+			+ "to_char(r.end_date,'YYYY-MM-DD') as end_date, "
+			+ "to_char(r.reg_date,'YYYY-MM-DD HH24:MI') as reg_date, "
+			+ "p.model_name, p.category_code, m.name, m.phone, m.email, m.address "
 			+ "from rental r inner join rental_product p on r.rental_prod_num = p.rental_prod_num "
 			+ "left outer join members m on r.mem_num = m.mem_num ";
 
@@ -582,7 +637,7 @@ public class RentalDao {
 			}
 		}
 		return count;
-	}
+	}//countRental
 
 	public ArrayList<RentalBean> selectRentalPaging(int startRow, int endRow, String[] statuses, String deviceType, String keyword) {
 		ArrayList<RentalBean> list = new ArrayList<RentalBean>();
@@ -655,6 +710,272 @@ public class RentalDao {
 			}
 		}
 		return list;
+	}//selectRentalPaging
+	
+	public RentalBean selectRentalByNum(int rental_num) {
+		RentalBean rb = new RentalBean();
+		
+		String sql = "select * from rental where rental_num = ?";
+		
+		try {
+			pstmt=conn.prepareStatement(sql);
+			
+			pstmt.setInt(1, rental_num);
+			
+			rs = pstmt.executeQuery();
+			
+			if(rs.next()) {
+				rb.setRental_num(rs.getInt("rental_num"));
+				rb.setMem_num(rs.getInt("mem_num"));
+				rb.setRental_prod_num(rs.getInt("rental_prod_num"));
+				rb.setRental_note(rs.getString("rental_note"));
+				rb.setRental_cost(rs.getInt("rental_cost"));
+				rb.setRental_method(rs.getString("rental_method"));
+				rb.setRental_status(rs.getString("rental_status"));
+				rb.setStart_date(String.valueOf(rs.getDate("start_date")));
+				rb.setEnd_date(String.valueOf(rs.getDate("end_date")));	
+				rb.setReg_date(String.valueOf(rs.getDate("reg_date")));
+			
+			}
+		} catch (SQLException e) {
+			e.printStackTrace();
+		}finally {
+			try {
+				if(rs != null) {
+					rs.close();
+				}
+				if(pstmt != null) {
+					pstmt.close(); 
+				}
+			} catch (SQLException e) {
+				e.printStackTrace();
+			}
+		}
+		
+		return rb;
+	}
+	
+	// 1. 대여 상품 총 개수 조회 (RENTAL_PRODUCT)
+	public int countRentalProduct(String searchType, String keyword) {
+	    int count = 0;
+	    ArrayList<String> params = new ArrayList<String>();
+	    String sql = "select count(*) from rental_product where 1=1 ";
+
+	    if (keyword != null && !keyword.isEmpty()) {
+	        if ("model".equals(searchType)) {
+	            sql += "and lower(model_name) like lower(?) ";
+	            params.add("%" + keyword + "%");
+	        } else if ("category".equals(searchType)) {
+	            sql += "and lower(category_code) like lower(?) ";
+	            params.add("%" + keyword + "%");
+	        } else if ("pnum".equals(searchType)) {
+	            sql += "and to_char(rental_prod_num) like ? ";
+	            params.add("%" + keyword + "%");
+	        } else {
+	            sql += "and (lower(model_name) like lower(?) or lower(category_code) like lower(?) or to_char(rental_prod_num) like ?) ";
+	            params.add("%" + keyword + "%");
+	            params.add("%" + keyword + "%");
+	            params.add("%" + keyword + "%");
+	        }
+	    }
+
+	    try {
+	        pstmt = conn.prepareStatement(sql);
+	        for (int i = 0; i < params.size(); i++) {
+	            pstmt.setString(i + 1, params.get(i));
+	        }
+	        rs = pstmt.executeQuery();
+	        if (rs.next()) {
+	            count = rs.getInt(1);
+	        }
+	    } catch (SQLException e) {
+	        e.printStackTrace();
+	    } finally {
+	        try {
+	            if (rs != null) rs.close();
+	            if (pstmt != null) pstmt.close();
+	        } catch (SQLException e) {
+	            e.printStackTrace();
+	        }
+	    }
+	    return count;
 	}
 
+	// 2. 대여 상품 페이징 목록 조회 (RENTAL_PRODUCT)
+	public ArrayList<RentalBean> selectRentalProductPaging(int startRow, int endRow, String searchType, String keyword) {
+	    ArrayList<RentalBean> list = new ArrayList<RentalBean>();
+	    ArrayList<String> params = new ArrayList<String>();
+	    String innerSql = "select * from rental_product where 1=1 ";
+
+	    if (keyword != null && !keyword.isEmpty()) {
+	        if ("model".equals(searchType)) {
+	            innerSql += "and lower(model_name) like lower(?) ";
+	            params.add("%" + keyword + "%");
+	        } else if ("category".equals(searchType)) {
+	            innerSql += "and lower(category_code) like lower(?) ";
+	            params.add("%" + keyword + "%");
+	        } else if ("pnum".equals(searchType)) {
+	            innerSql += "and to_char(rental_prod_num) like ? ";
+	            params.add("%" + keyword + "%");
+	        } else {
+	            innerSql += "and (lower(model_name) like lower(?) or lower(category_code) like lower(?) or to_char(rental_prod_num) like ?) ";
+	            params.add("%" + keyword + "%");
+	            params.add("%" + keyword + "%");
+	            params.add("%" + keyword + "%");
+	        }
+	    }
+
+	    innerSql += "order by rental_prod_num desc";
+
+	    String sql = "select * from ( "
+	               + "select rownum as rnum, a.* from (" + innerSql + ") a "
+	               + "where rownum <= ? "
+	               + ") where rnum >= ?";
+
+	    try {
+	        pstmt = conn.prepareStatement(sql);
+	        int idx = 1;
+	        for (int i = 0; i < params.size(); i++) {
+	            pstmt.setString(idx++, params.get(i));
+	        }
+	        pstmt.setInt(idx++, endRow);
+	        pstmt.setInt(idx, startRow);
+
+	        rs = pstmt.executeQuery();
+	        while (rs.next()) {
+	            RentalBean rb = new RentalBean();
+	            rb.setRental_prod_num(rs.getInt("rental_prod_num"));
+	            rb.setCategory_code(rs.getString("category_code"));
+	            rb.setModel_name(rs.getString("model_name"));
+	            rb.setDay_price(rs.getInt("day_price"));
+	            rb.setRental_img(rs.getString("rental_img"));
+	            rb.setRental_detail(rs.getString("rental_detail"));
+	            list.add(rb);
+	        }
+	    } catch (SQLException e) {
+	        e.printStackTrace();
+	    } finally {
+	        try {
+	            if (rs != null) rs.close();
+	            if (pstmt != null) pstmt.close();
+	        } catch (SQLException e) {
+	            e.printStackTrace();
+	        }
+	    }
+	    return list;
+	}
+	
+	public int updateRental(int num , String stat , String note) {
+		int cnt = -1;
+		
+String sql = "update rental set rental_note = ? , rental_status = ? where rental_num = ?";
+		
+		try {
+			pstmt=conn.prepareStatement(sql);
+			
+			pstmt.setString(1, note);
+			pstmt.setString(2, stat);
+			pstmt.setInt(3, num);
+			
+			cnt = pstmt.executeUpdate();
+			
+			
+		} catch (SQLException e) {
+			e.printStackTrace();
+		}finally {
+			try {
+				if(pstmt != null) {
+					pstmt.close(); 
+				}
+			} catch (SQLException e) {
+				e.printStackTrace();
+			}
+		}
+		
+		return cnt;
+	}
+	
+	public RentalBean selectRentalProductByNum(int rental_prod_num) {
+	    RentalBean rpb = null;
+	    String sql = "select * from rental_product where rental_prod_num = ?";
+
+	    try {
+	        pstmt = conn.prepareStatement(sql);
+	        pstmt.setInt(1, rental_prod_num);
+	        rs = pstmt.executeQuery();
+
+	        if (rs.next()) {
+	            rpb = new RentalBean();
+	            rpb.setRental_prod_num(rs.getInt("rental_prod_num"));
+	            rpb.setCategory_code(rs.getString("category_code"));
+	            rpb.setModel_name(rs.getString("model_name"));
+	            rpb.setDay_price(rs.getInt("day_price"));
+	            rpb.setRental_img(rs.getString("rental_img"));
+	            rpb.setRental_detail(rs.getString("rental_detail"));
+	        }
+	    } catch (SQLException e) {
+	        e.printStackTrace();
+	    } finally {
+	        try {
+	            if (rs != null) rs.close();
+	            if (pstmt != null) pstmt.close();
+	        } catch (SQLException e) {
+	            e.printStackTrace();
+	        }
+	    }
+	    return rpb;
+	}
+
+	// 2. 대여 물품 수정
+	public int updateRentalProduct(RentalBean rpb) {
+	    int cnt = 0;
+	    String sql = "update rental_product set category_code = ?, model_name = ?, day_price = ?, rental_img = ?, rental_detail = ? "
+	               + "where rental_prod_num = ?";
+
+	    try {
+	        pstmt = conn.prepareStatement(sql);
+	        pstmt.setString(1, rpb.getCategory_code());
+	        pstmt.setString(2, rpb.getModel_name());
+	        pstmt.setInt(3, rpb.getDay_price());
+	        pstmt.setString(4, rpb.getRental_img());
+	        pstmt.setString(5, rpb.getRental_detail());
+	        pstmt.setInt(6, rpb.getRental_prod_num());
+	        cnt = pstmt.executeUpdate();
+	    } catch (SQLException e) {
+	        e.printStackTrace();
+	    } finally {
+	        try {
+	            if (pstmt != null) pstmt.close();
+	        } catch (SQLException e) {
+	            e.printStackTrace();
+	        }
+	    }
+	    return cnt;
+	}
+
+	// 3. 대여 물품 삭제 
+	public int deleteRentalProduct(int rental_prod_num) {
+	    int cnt = 0;
+	    String sql = "delete from rental_product where rental_prod_num = ?";
+
+	    try {
+	        pstmt = conn.prepareStatement(sql);
+	        pstmt.setInt(1, rental_prod_num);
+	        cnt = pstmt.executeUpdate();
+	    } catch (SQLException e) {
+	        if (e.getErrorCode() == 2292) {
+	            cnt = -2; // 이미 대여 신청 기록이 있는 물품
+	        } else {
+	            e.printStackTrace();
+	            cnt = -1;
+	        }
+	    } finally {
+	        try {
+	            if (pstmt != null) pstmt.close();
+	        } catch (SQLException e) {
+	            e.printStackTrace();
+	        }
+	    }
+	    return cnt;
+	}
 }
