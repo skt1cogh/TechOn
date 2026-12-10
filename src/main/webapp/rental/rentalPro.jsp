@@ -38,7 +38,12 @@ rental_main.jsp => rentalPro.jsp<br>
 		int cnt = rdao.insertRental(rb);
 		if(cnt > 0){
 			msg = days + "일, 총 " + df.format(rb.getRental_cost()) + "원으로 대여 신청이 완료되었습니다.";
-			url = "list.jsp";
+			int rental_num = rdao.getLastRentalNum(mem_num);
+			if(rental_num > 0){	
+				url = "rentalView.jsp?rental_num=" + rental_num;
+			}else{
+				url = "list.jsp";
+			}
 		}else{
 			msg = "대여 신청에 실패했습니다.";
 			url = "rental_main.jsp";

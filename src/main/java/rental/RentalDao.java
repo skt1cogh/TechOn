@@ -100,6 +100,59 @@ public class RentalDao {
 		return lists;
 	}//productAll
 
+	public ArrayList<RentalBean> productSearch(String category_code, String price, String keyword, String sort) {
+		ArrayList<RentalBean> lists = new ArrayList<RentalBean>();
+
+		String sql = "select * from rental_product ";
+		sql += "where category_code like ? and model_name like ? ";
+		sql += "and day_price between ? and ? ";
+
+		if(sort.equals("cheap")) {
+			sql += "order by day_price asc";
+		}else if(sort.equals("expensive")) {
+			sql += "order by day_price desc";
+		}else {
+			sql += "order by rental_prod_num desc";
+		}
+
+		int min = 0;
+		int max = 999999999;
+		if(price.equals("1")) {
+			max = 9999;
+		}else if(price.equals("2")) {
+			min = 10000;
+			max = 19999;
+		}else if(price.equals("3")) {
+			min = 20000;
+		}
+
+		try {
+			pstmt = conn.prepareStatement(sql);
+			pstmt.setString(1, category_code + "%");
+			pstmt.setString(2, "%" + keyword + "%");
+			pstmt.setInt(3, min);
+			pstmt.setInt(4, max);
+
+			rs = pstmt.executeQuery();
+			while(rs.next()) {
+				RentalBean pb = makeProductBean(rs);
+				lists.add(pb);
+			}
+		} catch (SQLException e) {
+			e.printStackTrace();
+		} finally {
+			try {
+				if(rs != null)
+					rs.close();
+				if(pstmt != null)
+					pstmt.close();
+			} catch (SQLException e) {
+				e.printStackTrace();
+			}
+		}
+		return lists;
+	}//productSearch
+
 	public RentalBean selectByProdNum(int rental_prod_num) {
 		RentalBean pb = null;
 		String sql = "select * from rental_product where rental_prod_num=?";
@@ -318,10 +371,37 @@ public class RentalDao {
 		return cnt;
 	}//insertRental
 
-	String listSql = "select r.*, p.model_name, p.category_code, m.name, m.phone, m.email, m.address, "
-			+ "to_char(r.start_date,'YYYY-MM-DD') as start_text, "
-			+ "to_char(r.end_date,'YYYY-MM-DD') as end_text, "
-			+ "to_char(r.reg_date,'YYYY-MM-DD HH24:MI') as reg_text "
+	public int getLastRentalNum(int mem_num) {
+		int num = -1;
+		String sql = "select max(rental_num) as num from rental where mem_num=?";
+		try {
+			pstmt = conn.prepareStatement(sql);
+			pstmt.setInt(1, mem_num);
+			rs = pstmt.executeQuery();
+			if(rs.next()) {
+				num = rs.getInt("num");
+			}
+		} catch (SQLException e) {
+			e.printStackTrace();
+		} finally {
+			try {
+				if(rs != null)
+					rs.close();
+				if(pstmt != null)
+					pstmt.close();
+			} catch (SQLException e) {
+				e.printStackTrace();
+			}
+		}
+		return num;
+	}//getLastRentalNum
+
+	String listSql = "select r.rental_num, r.mem_num, r.rental_prod_num, r.rental_note, r.rental_cost, "
+			+ "r.rental_method, r.rental_status, "
+			+ "to_char(r.start_date,'YYYY-MM-DD') as start_date, "
+			+ "to_char(r.end_date,'YYYY-MM-DD') as end_date, "
+			+ "to_char(r.reg_date,'YYYY-MM-DD HH24:MI') as reg_date, "
+			+ "p.model_name, p.category_code, m.name, m.phone, m.email, m.address "
 			+ "from rental r inner join rental_product p on r.rental_prod_num = p.rental_prod_num "
 			+ "left outer join members m on r.mem_num = m.mem_num ";
 
@@ -581,7 +661,7 @@ public class RentalDao {
 			}
 		}
 		return count;
-	}
+	}//countRental
 
 	public ArrayList<RentalBean> selectRentalPaging(int startRow, int endRow, String[] statuses, String deviceType, String keyword) {
 		ArrayList<RentalBean> list = new ArrayList<RentalBean>();
@@ -912,6 +992,6 @@ public class RentalDao {
 				e.printStackTrace();
 			}
 		}
-		return cnt;
+		return cnt; 
 	}
 }

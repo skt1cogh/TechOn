@@ -42,6 +42,7 @@
 
 <div class="rental-container">
 	<div class="sub-tab">
+		<a href="rentalProduct.jsp">대여 상품</a>
 		<a href="rental_main.jsp">대여 신청</a>
 		<a class="on" href="list.jsp">내 대여 내역</a>
 	</div>
@@ -58,11 +59,12 @@
 				<th>방법</th>
 				<th>총비용</th>
 				<th>상태</th>
+				<th>신청서</th>
 				<th>신청 취소</th>
 			</tr>
 		<%
 			if(lists.size() == 0){
-				out.println("<tr><td colspan=7 class='empty-row'>신청한 대여 내역이 없습니다.</td></tr>");
+				out.println("<tr><td colspan=8 class='empty-row'>신청한 대여 내역이 없습니다.</td></tr>");
 			}else{
 				for(RentalBean rb : lists){
 					String status = rb.getRental_status();
@@ -75,11 +77,12 @@
 		%>
 			<tr>
 				<td><%=rb.getRental_num()%></td>
-				<td><%=rb.getModel_name()%></td>
+				<td><a class="model-link" href="rentalView.jsp?rental_num=<%=rb.getRental_num()%>"><%=rb.getModel_name()%></a></td>
 				<td><%=rb.getStart_date()%><br>~ <%=rb.getEnd_date()%></td>
 				<td><%=rb.getRental_method()%></td>
 				<td><%=df.format(rb.getRental_cost())%>원</td>
 				<td><span class="rental-status <%=statusClass%>"><%=status%></span></td>
+				<td><input type="button" value="보기" class="btn-small btn-view" onclick="location.href='rentalView.jsp?rental_num=<%=rb.getRental_num()%>'"></td>
 				<td>
 				<%
 					if(status.equals("신청완료")){

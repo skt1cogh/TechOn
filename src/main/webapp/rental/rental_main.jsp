@@ -1,4 +1,3 @@
-<%@page import="java.io.File"%>
 <%@page import="java.util.ArrayList"%>
 <%@page import="member.MemberBean"%>
 <%@page import="rental.RentalBean"%>
@@ -25,7 +24,10 @@
 	String[] category = {"NOTEBOOK", "DESKTOP", "MONITOR", "MOBILE", "APPLIANCE"};
 	String[] categoryName = {"노트북", "데스크톱", "모니터", "모바일", "가전 제품"};
 
-	String imgDir = config.getServletContext().getRealPath("/images/rental");
+	int selNum = 0;
+	if(request.getParameter("rental_prod_num") != null){
+		selNum = Integer.parseInt(request.getParameter("rental_prod_num"));
+	}
 %>
 <!DOCTYPE html>
 <html>
@@ -40,6 +42,7 @@
 	var s_selNum = new Array();
 	var s_selPrice = new Array(); 
 	var s_selImage = new Array(); 
+	var s_selDetail = new Array();
 <%
 	for(int i=0; i<category.length; i++){
 %>
@@ -48,20 +51,29 @@
 	s_selNum[<%=i%>] = new Array();
 	s_selPrice[<%=i%>] = new Array();
 	s_selImage[<%=i%>] = new Array();
+	s_selDetail[<%=i%>] = new Array();
 <%
 		int k = 0;
 		for(RentalBean pb : plists){
 			if(category[i].equals(pb.getCategory_code())){
 				String image = "";
-				File imgFile = new File(imgDir, "rental_" + pb.getRental_prod_num() + ".jpg");
-				if(imgFile.exists()){
-					image = "rental_" + pb.getRental_prod_num() + ".jpg";
+				if(pb.getRental_img() != null){
+					image = pb.getRental_img();
+				}
+				String model = pb.getModel_name().replace("'", "\\'");
+				String detail = "";
+				if(pb.getRental_detail() != null){
+					detail = pb.getRental_detail();
+					detail = detail.replace("'", "\\'");
+					detail = detail.replace("\r\n", "<br>");
+					detail = detail.replace("\n", "<br>");
 				}
 %>
-	s_selText[<%=i%>][<%=k%>] = '<%=pb.getModel_name()%>';
+	s_selText[<%=i%>][<%=k%>] = '<%=model%>';
 	s_selNum[<%=i%>][<%=k%>] = <%=pb.getRental_prod_num()%>;
 	s_selPrice[<%=i%>][<%=k%>] = <%=pb.getDay_price()%>;
 	s_selImage[<%=i%>][<%=k%>] = '<%=image%>';
+	s_selDetail[<%=i%>][<%=k%>] = '<%=detail%>';
 <%
 				k++;
 			}
@@ -76,6 +88,20 @@
 		for(i=0; i<f_sel.length; i++){
 			fm.category.options[i+1] = new Option(f_sel[i]);
 		}
+
+		var selNum = <%=selNum%>;
+		if(selNum != 0){
+			for(var c=0; c<s_selNum.length; c++){
+				for(var k=0; k<s_selNum[c].length; k++){
+					if(s_selNum[c][k] == selNum){
+						fm.category.selectedIndex = c+1;
+						firstChange(fm);
+						fm.rental_prod_num.selectedIndex = k+1;
+						secondChange(fm);
+					}
+				}
+			}
+		}
 	}
 
 	function firstChange(fm){
@@ -84,7 +110,7 @@
 		for(i=fm.rental_prod_num.length-1; i>0; i--){
 			fm.rental_prod_num.options[i] = null;
 		}
-		document.getElementById("result").innerHTML = "<div class='product-empty'>제품을 선택하면 사진과 요금이 표시됩니다.</div>";
+		result.innerHTML = "<div class='product-empty'>제품을 선택하면 사진과 요금이 표시됩니다.</div>";
 
 		if(fIndex == 0){
 			return;
@@ -98,7 +124,7 @@
 		fIndex = fm.category.selectedIndex;
 		sIndex = fm.rental_prod_num.selectedIndex;
 
-		area = document.getElementById("result");
+		area = result;
 		if(sIndex == 0){
 			area.innerHTML = "<div class='product-empty'>제품을 선택하면 사진과 요금이 표시됩니다.</div>";
 			return;
@@ -106,15 +132,19 @@
 
 		str = "";
 		if(s_selImage[fIndex-1][sIndex-1] != ""){
-			str += "<div class='product-image-box'><img src='<%=request.getContextPath()%>
-	/images/rental/"
-					+ s_selImage[fIndex - 1][sIndex - 1] + "'></div>";
+			str += "<div class='product-image-box'>";
+			str += "<img src='<%=request.getContextPath()%>/images/rental/";
+			str += s_selImage[fIndex - 1][sIndex - 1] + "'>";
+			str += "</div>";
 		} else {
 			str += "<div class='product-image-box'>제품 사진이 없습니다.</div>";
 		}
 		str += "<h3>" + s_selText[fIndex - 1][sIndex - 1] + "</h3>";
 		str += "<div class='rate-guide'>일일 대여료 "
 				+ s_selPrice[fIndex - 1][sIndex - 1] + "원</div>";
+		if(s_selDetail[fIndex - 1][sIndex - 1] != ""){
+			str += "<div class='field-help'>" + s_selDetail[fIndex - 1][sIndex - 1] + "</div>";
+		}
 		area.innerHTML = str;
 	}
 
@@ -125,7 +155,7 @@
 			return false;
 		}
 		if (f.start_date.value.length != 10 || f.end_date.value.length != 10) {
-			alert("시작일과 종료일을 2026-12-08 형식으로 입력하세요.");
+			alert("시작일과 종료일을 YYYY-MM-DD 형식으로 입력하세요.");
 			f.start_date.focus();
 			return false;
 		}
@@ -143,6 +173,7 @@
 
 	<div class="rental-container">
 		<div class="sub-tab">
+			<a href="rentalProduct.jsp">대여 상품</a>
 			<a class="on" href="rental_main.jsp">대여 신청</a> <a href="list.jsp">내
 				대여 내역</a>
 		</div>

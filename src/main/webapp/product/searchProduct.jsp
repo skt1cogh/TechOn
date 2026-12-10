@@ -52,7 +52,7 @@ $(document).ready(function(){
 
 	$("#filterSearch").click(function(){
 		
-		
+		var s = $("input[type=search]").val();
 
 		var filterList = "";
 
@@ -66,7 +66,8 @@ $(document).ready(function(){
 		$.ajax({
 			url : "searchProductFilter.jsp",    
 			data : {spec : filterList,
-					category : middle},
+					category : middle,
+					search : s},
 			success : function(result){
 				$("#allProduct").html(result);
 				$("#resultTitle").text("검색 결과");
@@ -115,7 +116,7 @@ $(document).ready(function(){
 			<!-- 검색 (박스 안 입력칸) -->
 			<div class="em-search-box sp-search">
 				<form action="searchProduct.jsp" method="get">
-					<input type="search" name="keyword" value="<%=keyword%>" placeholder="제품명, 모델명 검색" aria-label="검색어">
+					<input type="search" name="keyword" value="<%=keyword%>" placeholder="제품,모델,제조사 검색" aria-label="검색어">
 					<button type="submit" aria-label="검색">
 						<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
 							stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">

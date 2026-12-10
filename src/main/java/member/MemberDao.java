@@ -496,4 +496,23 @@ public class MemberDao {
 	    return cnt;
 	}
 	
+	public int withdrawMember(int mem_num) {
+	    int cnt = 0;
+	    String sql = "update members set role = 'OUT' where mem_num = ?";
+
+	    try {
+	        pstmt = conn.prepareStatement(sql);
+	        pstmt.setInt(1, mem_num);
+	        cnt = pstmt.executeUpdate();
+	    } catch (SQLException e) {
+	        e.printStackTrace();
+	    } finally {
+	        try {
+	            if (pstmt != null) pstmt.close();
+	        } catch (SQLException e) {
+	            e.printStackTrace();
+	        }
+	    }
+	    return cnt;
+	}
 }

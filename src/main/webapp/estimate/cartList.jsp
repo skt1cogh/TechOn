@@ -1,6 +1,9 @@
 <%@page import="java.text.DecimalFormat"%>
 <%@page import="estimate.CartItem"%>
 <%@page import="java.util.Vector"%>
+<%@page import="java.util.ArrayList"%>
+<%@page import="product.ProductBean"%>
+<%@page import="estimate.EstimateDao"%>
 <%@ page language="java" contentType="text/html; charset=UTF-8"
     pageEncoding="UTF-8"%>
 <%-- 장바구니 (견적서 저장, 주문하기) --%>
@@ -58,6 +61,12 @@
 <%
 	}else{
 		for(CartItem item : clist){
+
+			// 조립 옵션은 아래 '조립 옵션 선택'에서만 고르므로 표에는 안 보이게 (합계만 계산)
+			if(item.getCategory_code().equals("OPTION")){
+				optionTotal += item.getTotalPrice();
+				continue;
+			}
 %>
 			<tr>
 				<td><%=item.getProd_num() %></td>
@@ -90,11 +99,7 @@
 				</td>
 			</tr>
 <%
-			if(item.getCategory_code().equals("OPTION")){
-				optionTotal += item.getTotalPrice();
-			}else{
-				partsTotal += item.getTotalPrice();
-			}
+			partsTotal += item.getTotalPrice();
 		}
 	}
 %>
@@ -103,7 +108,59 @@
 
 <%
 	if(clist.size() > 0){
+
+		// 조립 옵션 목록
+		ArrayList<ProductBean> options = EstimateDao.getInstance().getOptions();
 %>
+
+	<!-- 조립 옵션 선택 -->
+	<style>
+		.option-box h3 { font-size: 17px; margin: 0 0 4px; }
+		.option-box p { font-size: 13px; color: #6b7280; margin: 0 0 14px; }
+		.option-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 14px; }
+		.option-item { display: flex; align-items: center; gap: 10px; padding: 12px 14px;
+			border: 1px solid #e5e7eb; border-radius: 10px; cursor: pointer; }
+		.option-item:hover { border-color: #3b82f6; }
+		.option-item input { width: 17px; height: 17px; }
+		.option-item .op-name { flex: 1; font-size: 14px; font-weight: 600; }
+		.option-item .op-price { font-size: 14px; font-weight: 700; color: #1d4ed8; white-space: nowrap; }
+	</style>
+
+	<div class="card option-box">
+		<h3>조립 옵션 선택</h3>
+		<p>조립을 원하면 기본 조립비와 쿨러에 맞는 추가 조립비를 골라 주세요. 체크하면 바로 담기고, 체크를 풀면 빠집니다.</p>
+
+		<form method="post" action="cartOptionPro.jsp">
+			<div class="option-grid">
+<%
+		for(ProductBean op : options){
+
+			// 이미 장바구니에 있는 옵션이면 체크
+			boolean inCart = false;
+			for(CartItem item : clist){
+				if(item.getProd_num() == op.getProd_num()){
+					inCart = true;
+				}
+			}
+%>
+				<label class="option-item">
+					<input type="checkbox" name="option" value="<%=op.getProd_num() %>" <%=inCart ? "checked" : "" %> onchange="this.form.submit()">
+					<span class="op-name"><%=op.getProd_name() %></span>
+					<span class="op-price">+<%=df.format(op.getPrice()) %>원</span>
+				</label>
+<%
+		}
+%>
+			</div>
+<%
+		if(options.size() == 0){
+%>
+			<p>등록된 조립 옵션이 없습니다.</p>
+<%
+		}
+%>
+		</form>
+	</div>
 
 	<!-- 합계 -->
 	<div class="card total-box">

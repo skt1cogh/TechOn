@@ -85,4 +85,61 @@
 </table>
 </div>
 
+<%-- [파트 3] 상세 화면에서 장바구니 담기 : 화면 이동 없이 알림만 --%>
+<style>
+	.cart-toast{
+		display:none;position:fixed;left:50%;bottom:40px;transform:translateX(-50%);z-index:2000;
+		background:#111827;color:#fff;font-size:14px;font-weight:700;padding:12px 22px;border-radius:999px;
+		box-shadow:0 8px 24px rgb(0 0 0/.2);
+	}
+</style>
+<div class="cart-toast" id="cartToast"></div>
+
+<script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+<script type="text/javascript">
+$(document).ready(function(){
+
+	var ctx = "<%=request.getContextPath()%>";
+
+	// 장바구니 담기 버튼 (페이지 이동 없이)
+	$(".btn-cart").click(function(){
+		var f = $(this).closest("form");
+
+		$.ajax({
+			url : ctx + "/product/cartAddAjax.jsp",
+			type : "post",
+			data : {prod_num : f.find("input[name=prod_num]").val(),
+					qty : f.find("input[name=qty]").val()},
+			success : function(result){
+				result = $.trim(result);
+				if(result == "OK"){
+					$("#cartToast").text("장바구니에 담았어요").stop(true, true).fadeIn(150).delay(1200).fadeOut(300);
+					refreshCount();
+				}else{
+					alert(result);
+				}
+			}
+		});
+		return false;
+	});
+
+	// 헤더 가방 아이콘 숫자 바꾸기
+	function refreshCount(){
+		$.ajax({
+			url : ctx + "/estimate/cartAside.jsp",
+			data : {box : "yes"},
+			cache : false,
+			success : function(result){
+				var count = $("<div>").html(result).find("#cartCount").text();
+				if($(".btn-bag .bag-count").length == 0){
+					$(".btn-bag").append("<span class='bag-count'></span>");
+				}
+				$(".btn-bag .bag-count").text(count);
+			}
+		});
+	}
+
+}); // document ready
+</script>
+
 <%@ include file="/common/footer.jsp" %>
