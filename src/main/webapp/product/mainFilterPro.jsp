@@ -4,12 +4,13 @@
     
 <%
 	String middle = request.getParameter("middle");
+	String middleName = request.getParameter("middleName");
 
 	String[] spec = SpecConfig.getSpec(middle);
 %>
 
 <table class = "spec-tbl">
-	<caption><%=middle%>세부조건</caption>
+	<caption><%=middleName%> 세부조건</caption>
 	<%for(int i=0; i<spec.length; i++){
 		String[] value = SpecConfig.getValue(middle, spec[i]);%>
 		<tr>

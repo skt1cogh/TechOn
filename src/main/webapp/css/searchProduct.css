@@ -1,24 +1,29 @@
 @charset "UTF-8";
-/* ===== 검색 결과 페이지 배치 (searchProduct.jsp 전용) ===== */
+/* ===== 검색 결과 페이지 (searchProduct.jsp, searchProductFilter.jsp 전용) ===== */
 
-/* 전체 틀: 왼쪽 260px + 오른쪽 나머지 */
+/* 전체 틀: 왼쪽 240px + 오른쪽 나머지 */
 .sp-layout {
+	/* main.css 의 em- 스타일(세부조건 알약 등)이 쓰는 색 변수.
+	   메인은 .em-page 에 정의돼 있어서, 검색 페이지에도 똑같이 넣어 줘야 함 */
+	--ink: #111827; --sub: #6b7280; --line: #e5e7eb; --soft: #f3f4f6;
+	--point: #3b82f6; --point-dk: #1d4ed8; --dark: #18191c;
+
 	display: flex;
 	align-items: flex-start;
 	gap: 24px;
-	max-width: 1280px;
-	margin: 32px auto 64px;
-	padding: 0 24px;
+	max-width: none;                 /* 가운데 정렬 해제 */
+	margin: 32px 0 64px;
+	padding: 0 340px 0 40px;         /* 왼쪽 40px, 오른쪽은 장바구니 칸 폭만큼 */
 	box-sizing: border-box;
 }
 
 /* ---------- 왼쪽 ---------- */
 .sp-side {
-	flex: 0 0 260px;
+	flex: 0 0 240px;
 	display: flex;
 	flex-direction: column;
 	gap: 16px;
-	position: sticky;          /* 스크롤해도 왼쪽은 따라옴 */
+	position: sticky;                /* 스크롤해도 왼쪽은 따라옴 */
 	top: 24px;
 }
 .sp-box {
@@ -34,83 +39,188 @@
 	font-weight: 700;
 	color: #111827;
 }
-.sp-gap { margin-top: 16px; }
 
-/* 검색창: 메인 검색창 스타일을 사이드 폭에 맞게 덮어쓰기 */
-.sp-side .em-search-box {
+/* ---------- 검색 (박스 안 입력칸) ---------- */
+.sp-side .em-search-box {         /* 메인 검색창 스타일 덮어쓰기 */
 	position: relative;
 	width: auto;
 	max-width: none;
 	margin: 0;
 }
-.sp-search form {
-	display: flex;
-	border: 2px solid #111827;
-	border-radius: 999px;
-	overflow: hidden;
-	background: #fff;
+.sp-finder .sp-search {
+	margin-bottom: 18px;
 }
-.sp-search input[type="search"] {
-	flex: 1;
-	min-width: 0;
+.sp-finder .sp-search form {
+	position: relative;
+	display: block;
+	margin: 0;
 	border: 0;
-	outline: 0;
-	padding: 10px 14px;
-	font: inherit;
-	font-size: 14px;
+	border-radius: 0;
+	background: none;
+	overflow: visible;
 }
-.sp-search button {
-	flex: none;
-	border: 0;
-	padding: 0 16px;
-	min-height: 40px;
-	background: #111827;
-	color: #fff;
-	font: inherit;
-	font-size: 14px;
-	font-weight: 700;
-	white-space: nowrap;
-	cursor: pointer;
-}
-/* 자동완성 목록: 사이드보다 넓게 펼쳐지게 */
-.sp-side .search-result {
-	position: absolute;
-	top: calc(100% + 6px);
-	left: 0;
-	right: auto;
-	width: 360px;
-	z-index: 20;
-}
-
-/* 필터 */
-.sp-chk {
-	display: flex;
-	align-items: center;
-	gap: 8px;
-	min-height: 36px;
-	font-size: 14px;
-	cursor: pointer;
-}
-.sp-price {
-	display: flex;
-	align-items: center;
-	gap: 6px;
-	color: #6b7280;
-}
-.sp-price input {
+.sp-finder .sp-search input[type="search"] {
 	width: 100%;
-	min-width: 0;
-	padding: 9px 10px;
+	height: 42px;
+	padding: 0 42px 0 12px;          /* 오른쪽은 돋보기 자리 */
 	border: 1px solid #e5e7eb;
-	border-radius: 8px;
+	border-radius: 10px;
+	background: #f9fafb;
+	color: #111827;
 	font: inherit;
 	font-size: 14px;
 	box-sizing: border-box;
+	outline: 0;
+	transition: border-color 0.15s, background 0.15s;
+}
+.sp-finder .sp-search input[type="search"]:focus {
+	border-color: #111827;
+	background: #fff;
+}
+.sp-finder .sp-search input[type="search"]::placeholder {
+	color: #9ca3af;
+}
+.sp-finder .sp-search button {     /* 입력칸 안 오른쪽 돋보기 */
+	position: absolute;
+	top: 50%;
+	right: 4px;
+	transform: translateY(-50%);
+	width: 34px;
+	height: 34px;
+	min-height: 0;
+	padding: 0;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	border: 0;
+	border-radius: 8px;
+	background: none;
+	color: #6b7280;
+	cursor: pointer;
+}
+.sp-finder .sp-search button:hover {
+	background: #f3f4f6;
+	color: #111827;
+}
+/* 자동완성 목록: 입력칸 바로 아래 */
+.sp-finder .search-result {
+	position: absolute;
+	top: calc(100% + 4px);
+	left: 0;
+	right: auto;
+	width: 100%;
+	z-index: 30;
+}
+
+.sp-finder-title {
+	margin: 0 0 4px;
+}
+
+/* ---------- 카테고리: 대분류 펼치기 ---------- */
+.sp-acc { border-top: 1px solid #e5e7eb; }
+.sp-acc summary {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	min-height: 44px;
+	font-size: 15px;
+	font-weight: 700;
+	color: #111827;
+	cursor: pointer;
+	list-style: none;                /* 기본 ▶ 표시 숨김 */
+}
+.sp-acc summary::-webkit-details-marker { display: none; }
+.sp-acc summary::after {             /* 오른쪽 화살표 */
+	content: "";
+	width: 8px;
+	height: 8px;
+	margin-right: 4px;
+	border-right: 2px solid #6b7280;
+	border-bottom: 2px solid #6b7280;
+	transform: rotate(45deg);
+	transition: transform 0.2s;
+}
+.sp-acc[open] summary::after { transform: rotate(-135deg); }
+
+/* 작은 분류 버튼 (메인 cate_btn 스타일을 사이드용으로 덮어쓰기) */
+.sp-side .sp-sub {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 6px;
+	padding-bottom: 14px;
+}
+.sp-side .cate_btn {
+	width: auto;
+	height: auto;
+	min-height: 34px;
+	margin: 0;
+	padding: 0 12px;
+	border: 1px solid #e5e7eb;
+	border-radius: 999px;
+	background: #fff;
+	color: #374151;
+	font: inherit;
+	font-size: 13px;
+	cursor: pointer;
+}
+.sp-side .cate_btn:hover { border-color: #111827; }
+.sp-side .cate_btn.on {
+	background: #111827;
+	border-color: #111827;
+	color: #fff;
+	font-weight: 700;
+}
+
+/* ---------- 스펙 필터 칸: 처음엔 숨김, 카테고리 누르면 show() ---------- */
+.sp-spec { display: none; }
+.sp-spec #mainFilterBody {
+	max-height: 420px;               /* 스펙이 많으면 칸 안에서 스크롤 */
+	overflow-y: auto;
+	font-size: 14px;
+}
+
+/* 세부조건 표(mainFilterPro.jsp 결과)를 좁은 사이드에 맞게:
+   메인은 "이름 | 알약들" 가로 배치 → 사이드는 "이름" 위, "알약들" 아래 */
+.sp-spec .spec-tbl caption {
+	font-size: 17px;
+	margin-bottom: 4px;
+}
+.sp-spec .spec-tbl tr {
+	padding: 12px 0;                 /* 메인의 왼쪽 122px 이름 자리 없앰 */
+}
+.sp-spec .spec-tbl td:first-child {
+	position: static;
+	width: 100%;
+	margin-bottom: 2px;
+	font-size: 13px;
+	color: var(--sub);
+}
+
+/* 체크박스 알약: 누르기 전 / 누른 후 */
+.sp-spec .em-fchk span {
+	padding: 5px 11px;
+	font-size: 12px;
+	border: 1px solid var(--line);
+	background: #fff;
+	color: var(--ink);
+}
+.sp-spec .em-fchk:hover span {
+	border-color: var(--point);
+}
+.sp-spec .em-fchk input:checked + span {
+	background: var(--point);         /* 선택하면 파란 알약 */
+	border-color: var(--point);
+	color: #fff;
+	font-weight: 700;
+}
+.sp-spec-btns {
+	display: flex;
+	gap: 8px;
+	margin-top: 12px;
 }
 .sp-btn-apply {
-	width: 100%;
+	flex: 1;
 	min-height: 44px;
-	margin-top: 16px;
 	border: 0;
 	border-radius: 10px;
 	background: #111827;
@@ -118,6 +228,18 @@
 	font: inherit;
 	font-size: 14px;
 	font-weight: 700;
+	cursor: pointer;
+}
+.sp-btn-ghost {
+	flex: none;
+	min-height: 44px;
+	padding: 0 16px;
+	border: 1px solid #d1d5db;
+	border-radius: 10px;
+	background: #fff;
+	color: #374151;
+	font: inherit;
+	font-size: 14px;
 	cursor: pointer;
 }
 
@@ -129,7 +251,8 @@
 .sp-table-wrap { overflow-x: auto; }   /* 화면이 좁으면 표만 가로 스크롤 */
 
 .sp-main .prod-tbl {
-	width: 100%;
+	width: 100% !important;          /* main.css 의 1000px 고정 덮어쓰기 */
+	max-width: none !important;
 	margin: 0;
 }
 .sp-main .prod-tbl caption {
@@ -144,7 +267,9 @@
 	color: #4b5563;
 }
 
-/* 이미지 200px → 작게 */
+/* 칸별 글자 스타일(카테고리/상품명/제조사/가격/스펙)은 main.css 맨 아래 '7칸 전용' 부분에 있음 */
+
+/* 상품 이미지 */
 .sp-main .prod-tbl img {
 	width: 96px;
 	height: 96px;
@@ -159,12 +284,23 @@
 	gap: 6px;
 	margin: 0;
 }
-.sp-main .prod-actions input[name="qty"] {
-	margin-bottom: 0 !important;   /* 인라인 margin-bottom 덮어쓰기 */
+.sp-main .sp-qty {
+	width: 56px;
+	padding: 5px;
+	border: 1px solid #e5e7eb;
+	border-radius: 6px;
+	text-align: center;
+	font: inherit;
 }
 .sp-main .btn-buy {
 	white-space: nowrap;
 	min-width: 56px;
+}
+
+/* 품절 글자 */
+.sp-soldout {
+	color: #9ca3af;
+	font-weight: 700;
 }
 
 .sp-empty {
@@ -175,7 +311,10 @@
 
 /* ---------- 좁은 화면: 왼쪽 칸을 위로 ---------- */
 @media (max-width: 1100px) {
-	.sp-layout { flex-direction: column; }
+	.sp-layout {
+		flex-direction: column;
+		padding-right: 24px;
+	}
 	.sp-side {
 		position: static;
 		flex: none;

@@ -149,17 +149,17 @@ public class RentalDao {
 		return num;
 	}//getNextProdNum
 
-	public int insertProduct(int rental_prod_num, MultipartRequest mr) {
+	public int insertProduct(MultipartRequest mr) {
 		int cnt = -1;
-		String sql = "insert into rental_product(rental_prod_num, category_code, model_name, day_price, rental_img, rental_detail) values(?,?,?,?,?,?)";
+		String sql = "insert into rental_product(rental_prod_num, category_code, model_name, day_price, rental_img, rental_detail) "
+				   + "values(seq_rental_product.nextval,?,?,?,?,?)";
 		try {
 			pstmt = conn.prepareStatement(sql);
-			pstmt.setInt(1, rental_prod_num);
-			pstmt.setString(2, mr.getParameter("category_code"));
-			pstmt.setString(3, mr.getParameter("model_name"));
-			pstmt.setInt(4, Integer.parseInt(mr.getParameter("day_price")));
-			pstmt.setString(5, mr.getFilesystemName("rental_img"));
-			pstmt.setString(6, mr.getParameter("rental_detail"));
+			pstmt.setString(1, mr.getParameter("category_code"));
+			pstmt.setString(2, mr.getParameter("model_name"));
+			pstmt.setInt(3, Integer.parseInt(mr.getParameter("day_price")));
+			pstmt.setString(4, mr.getFilesystemName("rental_img"));
+			pstmt.setString(5, mr.getParameter("rental_detail"));
 
 			cnt = pstmt.executeUpdate();
 
@@ -517,9 +517,9 @@ public class RentalDao {
 		rb.setRental_cost(rs.getInt("rental_cost"));
 		rb.setRental_method(rs.getString("rental_method"));
 		rb.setRental_status(rs.getString("rental_status"));
-		rb.setStart_date(rs.getString("start_text"));
-		rb.setEnd_date(rs.getString("end_text"));	
-		rb.setReg_date(rs.getString("reg_text"));
+		rb.setStart_date(rs.getString("start_date"));
+		rb.setEnd_date(rs.getString("end_date"));	
+		rb.setReg_date(rs.getString("reg_date"));
 		rb.setModel_name(rs.getString("model_name"));
 		rb.setCategory_code(rs.getString("category_code"));
 		rb.setName(rs.getString("name"));

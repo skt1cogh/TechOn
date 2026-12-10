@@ -31,14 +31,15 @@
 
 	multi = new MultipartRequest(request, configFd, maxSize, encoding, new DefaultFileRenamePolicy());
 
+	String pageNum = multi.getParameter("pageNum");
+	
 	RentalDao rdao = RentalDao.getInstance();
-	int rental_prod_num = rdao.getNextProdNum();
-	int cnt = rdao.insertProduct(rental_prod_num, multi);
-
+	int cnt = rdao.insertProduct(multi);
+	
 	String msg, url;
 	if(cnt > 0){
 		msg = "대여 상품이 등록되었습니다.";
-		url = "rental_item_list.jsp";
+		url = "rental_repair.jsp?category=대여&pageNum=" + pageNum;
 	}else{
 		String rental_img = multi.getFilesystemName("rental_img");
 		if(rental_img != null){
@@ -46,7 +47,7 @@
 			delFile.delete();
 		}
 		msg = "대여 상품 등록에 실패했습니다.";
-		url = "rental_insert.jsp";
+		url = "rental_insert.jsp?pageNum=" + pageNum;
 	}
 %>
 <script type="text/javascript">

@@ -14,7 +14,7 @@
 
     CommunityDao dao = CommunityDao.getInstance();
 
-    CommunityBean cb = dao.getArticle(board_num);
+    CommunityBean cb = dao.getArticle(board_num, mem_num);
 
     if(cb == null){
 %>
@@ -25,12 +25,14 @@
     </script>
 
 <%
-        return;
+        return; 
     }
 
-    dao.increaseViewCount(board_num);
+    if ("정상".equals(cb.getBoard_status())) {
+        dao.increaseViewCount(board_num);
+    }
 
-    cb = dao.getArticle(board_num);
+    cb = dao.getArticle(board_num, mem_num);
 
     if(cb == null){
         response.sendRedirect("boardList.jsp");
@@ -46,6 +48,7 @@
         && mem_num == cb.getMem_num();
 
     boolean admin = dao.isAdmin(mem_num);
+    boolean moderated = !"정상".equals(cb.getBoard_status());
 
     boolean liked = false;
 
@@ -266,6 +269,13 @@
 
 <div class="content-box">
 
+    <% if(moderated){ %>
+        <div style="padding:15px; color:#b45309; background:#fff7ed; font-weight:bold;">
+            <%=CommunityUtilDao.html(cb.getBoard_status())%> 처리된 게시글입니다. (관리자 열람용)
+            <a href="reportList.jsp" style="margin-left:15px; color:#2563eb;">신고 목록</a>
+        </div>
+    <% } %>
+
     <div class="content-title">
         <%=CommunityUtilDao.html(cb.getTitle())%>
     </div>
@@ -312,6 +322,7 @@
 
     <% } %>
 
+    <% if(!moderated){ %>
     <div class="like-box">
 
         <% if(mem_num == 0){ %>
@@ -436,6 +447,8 @@
 
     <% } %>
 
+    <% } %>
+
     <div class="comment-box" id="comments">
 
         <div class="comment-title">
@@ -475,6 +488,7 @@
             }
         %>
 
+        <% if(!moderated){ %>
         <div class="comment-form">
 
             <% if(mem_num == 0){ %>
@@ -501,17 +515,18 @@
                         value="<%=csrf%>">
 
                     <textarea name="content"
-                        maxlength="1000"
+                        maxlength="1000" 
                         placeholder="댓글을 입력하세요"></textarea>
 
                     <input type="submit" value="댓글 등록"
                         class="content-btn">
- 
+
                 </form>
 
             <% } %>
 
         </div>
+        <% } %>
 
     </div>
 
