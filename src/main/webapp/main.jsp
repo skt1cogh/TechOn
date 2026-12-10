@@ -24,7 +24,7 @@
 		background-color: var(--bg-light);
 		border: 1px solid var(--border-light);
 		border-radius: 16px;
-		overflow: hidden;
+		overflow: hidden; 
 		transition: 0.2s;
 	}
 	.service-card:hover {

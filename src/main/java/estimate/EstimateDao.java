@@ -1,5 +1,7 @@
 package estimate;
 
+import product.ProductBean;
+
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
@@ -165,6 +167,39 @@ public class EstimateDao {
 			rs = pstmt.executeQuery();
 			while (rs.next()) {
 				lists.add(makeEstimateBean(rs));
+			}
+		} catch (SQLException e) {
+			e.printStackTrace();
+		} finally {
+			try {
+				if (rs != null)
+					rs.close();
+				if (pstmt != null)
+					pstmt.close();
+			} catch (SQLException e) {
+				e.printStackTrace();
+			}
+		}
+		return lists;
+	}
+
+	// 조립 옵션 목록 (상품 테이블의 OPTION 분류, 판매중 또는 숨김)
+	// 숨김 : 상품 목록에는 안 보이고 장바구니 옵션 칸에서만 보이게 할 때 사용
+	public ArrayList<ProductBean> getOptions() {
+		ArrayList<ProductBean> lists = new ArrayList<ProductBean>();
+		String sql = "select prod_num, prod_name, price "
+				+ "from product "
+				+ "where category_code = 'OPTION' and (prod_stat is null or prod_stat in ('판매중', '숨김')) "
+				+ "order by prod_num";
+		try {
+			pstmt = conn.prepareStatement(sql);
+			rs = pstmt.executeQuery();
+			while (rs.next()) {
+				ProductBean pb = new ProductBean();
+				pb.setProd_num(rs.getInt("prod_num"));
+				pb.setProd_name(rs.getString("prod_name"));
+				pb.setPrice(rs.getInt("price"));
+				lists.add(pb);
 			}
 		} catch (SQLException e) {
 			e.printStackTrace();
