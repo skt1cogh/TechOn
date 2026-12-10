@@ -188,7 +188,7 @@
 					<%
 						if(pb.getRental_img() != null){
 					%>
-						<img class="rp-img" src="<%=request.getContextPath()%>/images/rental/<%=pb.getRental_img()%>">
+						<img class="rp-img" src="<%=request.getContextPath()%>/images/<%=pb.getRental_img()%>">
 					<%
 						}else{
 					%>

@@ -133,7 +133,7 @@
 		str = "";
 		if(s_selImage[fIndex-1][sIndex-1] != ""){
 			str += "<div class='product-image-box'>";
-			str += "<img src='<%=request.getContextPath()%>/images/rental/";
+			str += "<img src='<%=request.getContextPath()%>/images/";
 			str += s_selImage[fIndex - 1][sIndex - 1] + "'>";
 			str += "</div>";
 		} else {
