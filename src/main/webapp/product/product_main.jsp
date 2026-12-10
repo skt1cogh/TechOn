@@ -4,7 +4,7 @@
 <%@page import="product.ProductDao"%>
 <%@ page language="java" contentType="text/html; charset=UTF-8"
     pageEncoding="UTF-8"%>
-<link rel="stylesheet" href="<%=request.getContextPath()%>/css/main.css?v=14">
+<link rel="stylesheet" href="<%=request.getContextPath()%>/css/main.css?v=15">
 
 <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
 <script type="text/javascript">
@@ -177,9 +177,9 @@ $(document).ready(function(){
 
 
 	<!-- 아무 메뉴에도 마우스를 안 올렸을 때 보이는 칸 -->
-	<div class="cat-guide">
-		<!-- 여기 채우기: 안내 문구 -->
-	</div>
+	<div class="cat-guide cat-guide-banner">
+	<img src="<%=request.getContextPath()%>/images/banner2.png" alt="메인페이지 배너">   
+</div>
 
 </section>
 

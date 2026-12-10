@@ -14,6 +14,10 @@
 		return;
 	}
 
+	String pageNum = request.getParameter("pageNum");
+	if(pageNum == null || pageNum.equals("")){
+		pageNum = "1";
+	}
 %>
 <script type="text/javascript">
 	function clickSubmit(){
@@ -47,6 +51,7 @@
 </script>
 
 <form name="rentalForm" method="post" action="rental_insertPro.jsp" enctype="multipart/form-data">
+<input type="hidden" name="pageNum" value="<%=pageNum%>">
 <table border="1" align="center">
 	<caption>대여 상품 등록</caption>
 
@@ -88,7 +93,7 @@
 
 	<tr>
 		<td colspan="2" align="center">
-			<input type="button" value="목록으로" onclick="location.href='rental_item_list.jsp'">
+			<input type="button" value="목록으로" onclick="location.href='rental_repair.jsp?category=대여&pageNum=<%=pageNum%>'">
 			<input type="submit" value="대여 상품 등록" onClick="return clickSubmit()">
 		</td>
 	</tr>

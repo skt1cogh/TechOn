@@ -29,12 +29,11 @@
    			}
    		%>
    			<tr>
-   			<td><%=plist.get(i).getProd_num() %></td>	
+   			
    			<td><%=plist.get(i).getCategory_code() %></td>	
    			<td><%=plist.get(i).getProd_name() %></td>	
    			<td><%=plist.get(i).getCompany() %></td>	
    			<td><%=df.format(plist.get(i).getPrice())%></td>	
-   			<td><%=plist.get(i).getStock() %></td>	
    			<td><%=plist.get(i).getSpec_detail() %></td>
    			<td>
    			<% if(plist.get(i).getProd_img() != null){ %>

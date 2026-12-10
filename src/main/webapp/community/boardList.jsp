@@ -107,7 +107,7 @@
         boardName = "견적 게시판";
 
     }else if("assembly".equals(category)){
-        boardName = "조립 게시판";
+        boardName = "수리 게시판";
 
     }else if("rental".equals(category)){
         boardName = "대여 게시판";
