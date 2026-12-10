@@ -5,12 +5,31 @@
 <%@ page language="java" contentType="text/html; charset=UTF-8"
     pageEncoding="UTF-8"%>
 <%
+	request.setCharacterEncoding("UTF-8");
+
 	String sort = request.getParameter("sort");
+	String middle = request.getParameter("middle");
+	String search = request.getParameter("search");
+	String spec = request.getParameter("spec");
+	
+	System.out.println(middle);
+	System.out.println(search);
+	System.out.println(spec);
+	
+	ProductDao pdao = ProductDao.getInstance();
+	
+	ArrayList<ProductBean> plist = null;
+	
+	if(spec !=null || middle !=null || search !=null){
+		plist = pdao.sortProductFilter(sort, middle, spec, search);
+	}else{
+		plist = pdao.sortProduct(sort);
+	}
 
 	
 	
-	ProductDao pdao = ProductDao.getInstance();  
-	ArrayList<ProductBean> plist = pdao.sortProduct(sort);  
+	
+	  
 	
 	DecimalFormat df = new DecimalFormat("###,###");
 	

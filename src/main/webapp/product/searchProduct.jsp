@@ -26,12 +26,16 @@
 	String requestFd = request.getContextPath();
 %>
 
+
+
 <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
 <script type="text/javascript">
 $(document).ready(function(){
 
 	var middle = "";
 	var middleName = "";
+	var s = "";
+	var filterList = "";
 
 	$(".cate_btn").click(function(){
 
@@ -52,9 +56,9 @@ $(document).ready(function(){
 
 	$("#filterSearch").click(function(){
 		
-		var s = $("input[type=search]").val();
+		s = $("input[type=search]").val();
 
-		var filterList = "";
+		
 
 		$(".value_checkbox:checked").each(function(){
 			if(filterList != ""){
@@ -87,9 +91,15 @@ $(document).ready(function(){
 	
 	$("select[name=sort]").on("change", function(){
 		
+		
+		
+		
 		$.ajax({
 			url : "sortPro.jsp",
-			data : {sort : $(this).val()},
+			data : {sort : $(this).val(),
+					middle : middle,
+					search : s,
+					spec : filterList},
 			success : function(result){
 				$("#allProduct").html(result);
 			},

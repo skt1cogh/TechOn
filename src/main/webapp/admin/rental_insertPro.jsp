@@ -39,7 +39,7 @@
 	String msg, url;
 	if(cnt > 0){
 		msg = "대여 상품이 등록되었습니다.";
-		url = "rental_repair.jsp?category=대여&pageNum=" + pageNum;
+		url = "rental_repair.jsp?category=대여상품&pageNum=" + pageNum;
 	}else{
 		String rental_img = multi.getFilesystemName("rental_img");
 		if(rental_img != null){
