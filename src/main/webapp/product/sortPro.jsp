@@ -43,26 +43,27 @@
    			<% } %>
    			</td>
 			<td>
-			<%-- [파트 3] 판매중이고 재고 있을 때만 버튼 --%>
-			<% if(prodStat.equals("판매중") && plist.get(i).getStock() > 0){ %>
-			<div class="prod-actions">
-				<form method="post" action="cartAddMain.jsp">
-					<input type="hidden" name="prod_num" value="<%=plist.get(i).getProd_num()%>">
-					<button type="submit" class="btn-cart" title="장바구니 담기" aria-label="장바구니 담기"></button>
-				</form>
-				<%-- [파트 3] 구매 : 장바구니에 담고 바로 주문서로 이동 --%>
-				<form method="post" action="cartAddMain.jsp">
-					<input type="hidden" name="prod_num" value="<%=plist.get(i).getProd_num()%>">
-					<input type="hidden" name="qty" value="1">
-					<input type="hidden" name="buy" value="yes">
-					<button type="submit" class="btn-buy">구매</button>
-				</form>
-			</div>
-			<% }else if(prodStat.equals("판매중")){ %>
-				<span style="color:#9ca3af; font-weight:700;">품절</span>
-			<% }else{ %>
-				<span style="color:#9ca3af; font-weight:700;"><%=prodStat %></span>
-			<% } %>
-			</td>
+						<%-- [파트 3] 판매중이고 재고 있을 때만 버튼 --%>
+						<% if(prodStat.equals("판매중") && plist.get(i).getStock() > 0){ %>
+							<div class="prod-actions">
+								<form method="post" action="cartAddMain.jsp">
+									<input type="number" name="qty" value="1" min="1" max="<%=plist.get(i).getStock()%>" class="sp-qty">
+									<input type="hidden" name="prod_num" value="<%=plist.get(i).getProd_num()%>">
+									<button type="submit" class="btn-cart" title="장바구니 담기" aria-label="장바구니 담기"></button>
+								</form>
+								<%-- [파트 3] 구매 : 장바구니에 담고 바로 주문서로 이동 --%>
+								<form method="post" action="cartAddMain.jsp">
+									<input type="hidden" name="prod_num" value="<%=plist.get(i).getProd_num()%>">
+									<input type="hidden" name="qty" value="1">
+									<input type="hidden" name="buy" value="yes">
+									<button type="submit" class="btn-buy">구매</button>
+								</form>
+							</div>
+							<% }else if(prodStat.equals("판매중지")){ %>
+								<span class="sp-soldout">판매중지</span>
+							<% }else{ %>
+								<span class="sp-soldout">품절</span>
+						<% } %>
+					</td>
    			</tr>
    		<%}%>

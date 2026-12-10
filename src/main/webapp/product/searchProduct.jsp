@@ -83,6 +83,19 @@ $(document).ready(function(){
 		$("#filterResult").empty();
 
 	}); // 필터 초기화
+	
+	$("select[name=sort]").on("change", function(){
+		
+		$.ajax({
+			url : "sortPro.jsp",
+			data : {sort : $(this).val()},
+			success : function(result){
+				$("#allProduct").html(result);
+			},
+
+		});
+		
+	}); // 정렬
 
 
 	
@@ -172,6 +185,15 @@ $(document).ready(function(){
 				<caption>
 				<span id="resultTitle">'<span class="sp-kw"><%=keyword%></span>' 검색 결과</span>
 				<small class="sp-count" id="resultCount"><%=plist.size()%>개</small>
+				
+			
+				<select name="sort" class="prod-sort">
+					<option value="">정렬</option>
+					<option value="new">최신등록순</option>
+					<option value="expensive">가격높은순</option>
+					<option value="cheap">가격낮은순</option>
+				</select>
+
 				</caption>
 				<thead>
 				<tr>
