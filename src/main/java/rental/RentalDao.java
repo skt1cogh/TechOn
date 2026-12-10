@@ -971,7 +971,7 @@ String sql = "update rental set rental_note = ? , rental_status = ? where rental
 	        }
 	    } finally {
 	        try {
-	            if (pstmt != null) pstmt.close();
+	            if (pstmt != null) pstmt.close();	
 	        } catch (SQLException e) {
 	            e.printStackTrace();
 	        }

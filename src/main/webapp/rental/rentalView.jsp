@@ -77,7 +77,7 @@
 
 <div class="rental-container">
 	<div class="sub-tab">
-		<a href="productList.jsp">대여 상품</a>
+		<a href="rentalProduct.jsp">대여 상품</a>
 		<a href="rental_main.jsp">대여 신청</a>
 		<a class="on" href="list.jsp">내 대여 내역</a>
 	</div>
