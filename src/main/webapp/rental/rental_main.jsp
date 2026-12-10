@@ -1,3 +1,5 @@
+<%@page import="java.text.SimpleDateFormat"%>
+<%@page import="java.util.Date"%>
 <%@page import="java.util.ArrayList"%>
 <%@page import="member.MemberBean"%>
 <%@page import="rental.RentalBean"%>
@@ -28,6 +30,16 @@
 	if(request.getParameter("rental_prod_num") != null){
 		selNum = Integer.parseInt(request.getParameter("rental_prod_num"));
 	}
+
+	SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
+	Date now = new Date();
+	String today = sdf.format(now);
+	String tomorrow = sdf.format(new Date(now.getTime() + 1000 * 60 * 60 * 24));
+
+	int year = Integer.parseInt(today.substring(0, 4));
+	String[] dateName = {"start", "end"};
+	String[] dateLabel = {"시작일", "종료일"};
+	String[] dateValue = {today, tomorrow};
 %>
 <!DOCTYPE html>
 <html>
@@ -148,20 +160,44 @@
 		area.innerHTML = str;
 	}
 
+	function lastDay(y, m) {
+		var days = new Array(31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31);
+		var last = days[parseInt(m, 10) - 1];
+		if (m == "02") {
+			if ((y % 4 == 0 && y % 100 != 0) || y % 400 == 0) {
+				last = 29;
+			}
+		}
+		return last;
+	}
+
 	function rentalCheck() {
 		var f = document.rentalForm;
 		if (f.rental_prod_num.value == "") {
 			alert("대여할 제품을 선택하세요.");
 			return false;
 		}
-		if (f.start_date.value.length != 10 || f.end_date.value.length != 10) {
-			alert("시작일과 종료일을 YYYY-MM-DD 형식으로 입력하세요.");
-			f.start_date.focus();
+		if (parseInt(f.start_day.value, 10) > lastDay(f.start_year.value, f.start_month.value)) {
+			alert("시작일에 없는 날짜를 선택했습니다.");
+			f.start_day.focus();
+			return false;
+		}
+		if (parseInt(f.end_day.value, 10) > lastDay(f.end_year.value, f.end_month.value)) {
+			alert("종료일에 없는 날짜를 선택했습니다.");
+			f.end_day.focus();
+			return false;
+		}
+		f.start_date.value = f.start_year.value + "-" + f.start_month.value + "-" + f.start_day.value;
+		f.end_date.value = f.end_year.value + "-" + f.end_month.value + "-" + f.end_day.value;
+
+		if (f.start_date.value < "<%=today%>") {
+			alert("시작일은 오늘 이후로 선택하세요.");
+			f.start_day.focus();
 			return false;
 		}
 		if (f.start_date.value > f.end_date.value) {
 			alert("종료일은 시작일보다 빠를 수 없습니다.");
-			f.end_date.focus();
+			f.end_day.focus();
 			return false;
 		}
 		return confirm("대여를 신청하시겠습니까?");
@@ -215,11 +251,72 @@
 							<label class="field-label">제품 모델</label> <select
 							name="rental_prod_num" onChange="secondChange(this.form)"></select>
 
-							<label class="field-label">시작일</label> <input type="text"
-							name="start_date" maxlength="10" placeholder="2026-12-08">
-
-							<label class="field-label">종료일</label> <input type="text"
-							name="end_date" maxlength="10" placeholder="2026-12-10">
+							<%
+								for(int k=0; k<dateName.length; k++){
+									String selY = dateValue[k].substring(0, 4);
+									String selM = dateValue[k].substring(5, 7);
+									String selD = dateValue[k].substring(8, 10);
+							%>
+							<label class="field-label"><%=dateLabel[k]%></label>
+							<div class="date-row">
+								<select name="<%=dateName[k]%>_year">
+								<%
+									for(int y=year; y<=year+1; y++){
+										if(String.valueOf(y).equals(selY)){
+								%>
+									<option value="<%=y%>" selected><%=y%>년</option>
+								<%
+										}else{
+								%>
+									<option value="<%=y%>"><%=y%>년</option>
+								<%
+										}
+									}
+								%>
+								</select>
+								<select name="<%=dateName[k]%>_month">
+								<%
+									for(int m=1; m<=12; m++){
+										String mm = String.valueOf(m);
+										if(m < 10){
+											mm = "0" + m;
+										}
+										if(mm.equals(selM)){
+								%>
+									<option value="<%=mm%>" selected><%=m%>월</option>
+								<%
+										}else{
+								%>
+									<option value="<%=mm%>"><%=m%>월</option>
+								<%
+										}
+									}
+								%>
+								</select>
+								<select name="<%=dateName[k]%>_day">
+								<%
+									for(int d=1; d<=31; d++){
+										String dd = String.valueOf(d);
+										if(d < 10){
+											dd = "0" + d;
+										}
+										if(dd.equals(selD)){
+								%>
+									<option value="<%=dd%>" selected><%=d%>일</option>
+								<%
+										}else{
+								%>
+									<option value="<%=dd%>"><%=d%>일</option>
+								<%
+										}
+									}
+								%>
+								</select>
+							</div>
+							<input type="hidden" name="<%=dateName[k]%>_date">
+							<%
+								}
+							%>
 
 							<p class="field-help">시작일과 종료일을 모두 포함해 계산합니다.</p> <%
  if (plists.size() == 0) {
