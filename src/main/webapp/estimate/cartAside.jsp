@@ -64,15 +64,28 @@
 		<li>
 			<div class="ca-left">
 				<span><%=item.getProd_name() %></span>
+			<%
+				// 조립 옵션은 장바구니 화면에서만 고르므로 수량 / 삭제 버튼 없음
+				if(item.getCategory_code().equals("OPTION")){
+			%>
+				<span class="n">조립 옵션</span>
+			<%
+				}else{
+			%>
 				<div class="ca-qty">
 					<a href="<%=asideCtx %>/product/cartEditMain.jsp?prod_num=<%=item.getProd_num() %>&qty=<%=item.getQty() - 1 %>">-</a>
 					<b><%=item.getQty() %></b>
 					<a href="<%=asideCtx %>/product/cartEditMain.jsp?prod_num=<%=item.getProd_num() %>&qty=<%=item.getQty() + 1 %>">+</a>
 				</div>
+			<%
+				}
+			%>
 			</div>
 			<div class="ca-right">
 				<span class="p"><%=asideDf.format(item.getTotalPrice()) %>원</span>
+			<% if(!item.getCategory_code().equals("OPTION")){ %>
 				<a href="<%=asideCtx %>/product/cartDelMain.jsp?prod_num=<%=item.getProd_num() %>" class="ca-del">삭제</a>
+			<% } %>
 			</div>
 		</li>
 	<%
