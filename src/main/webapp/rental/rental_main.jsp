@@ -26,8 +26,6 @@
 	String[] category = {"NOTEBOOK", "DESKTOP", "MONITOR", "MOBILE", "APPLIANCE"};
 	String[] categoryName = {"노트북", "데스크톱", "모니터", "모바일", "가전 제품"};
 
-	// 분류 코드가 소문자, 공백, 한글로 들어가 있어도 같은 분류로 묶는다
-	// 5개 분류에 없는 코드는 '기타'로 묶는다
 	int[] group = new int[plists.size()];
 	int etcCount = 0;
 	for(int j=0; j<plists.size(); j++){
@@ -374,7 +372,7 @@
 						type="radio" name="rental_method" value="배송"> 배송</label>
 				</div>
 
-				<label class="field-label">요청사항</label>
+				<label class="f	ield-label">요청사항</label>
 				<textarea name="rental_note" rows="4" maxlength="160"
 					placeholder="필요한 요청사항을 적어 주세요. (선택)"></textarea>
 
