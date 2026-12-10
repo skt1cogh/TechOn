@@ -25,7 +25,7 @@
     </script>
 
 <%
-        return;
+        return; 
     }
 
     if ("정상".equals(cb.getBoard_status())) {

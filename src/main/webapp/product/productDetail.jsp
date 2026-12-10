@@ -63,17 +63,12 @@
 					<%-- [파트 3] 판매중이고 재고 있을 때만 장바구니/구매 버튼 --%>
 					<% if(prodStat.equals("판매중") && pb.getStock() > 0){ %>
 						<div class="detail-actions">
-							<form method="post" action="cartAddMain.jsp" class="detail-cart-form">
+							<%-- [파트 3] 수량 하나로 장바구니 담기 / 바로 구매 (누른 버튼에 따라 동작) --%>
+							<form method="post" action="cartAddMain.jsp" class="detail-cart-form" style="display:flex; align-items:center; gap:10px; flex:1; margin:0;">
 								<input type="number" name="qty" value="1" min="1" max="<%=pb.getStock()%>" class="detail-qty">
 								<input type="hidden" name="prod_num" value="<%=pb.getProd_num()%>">
 								<button type="submit" class="btn-cart" title="장바구니 담기" aria-label="장바구니 담기"></button>
-							</form>
-							<%-- [파트 3] 구매 : 장바구니에 담고 바로 주문서로 이동 --%>
-							<form method="post" action="cartAddMain.jsp">
-								<input type="hidden" name="prod_num" value="<%=pb.getProd_num()%>">
-								<input type="hidden" name="qty" value="1">
-								<input type="hidden" name="buy" value="yes">
-								<button type="submit" class="btn-buy">구매</button>
+								<button type="submit" name="buy" value="yes" class="btn-buy" style="flex:1;">구매</button>
 							</form>
 						</div>
 						<p class="detail-stock">재고 <%=pb.getStock()%>개</p>
