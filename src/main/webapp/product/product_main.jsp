@@ -183,12 +183,12 @@ $(document).ready(function(){
 				
 				<div class="em-sub-grid">                    <!-- 버튼 격자 -->
 
-				<button value="washer" class="cate_btn">세탁기</button>
-				<button value="vacuum" class="cate_btn">청소기</button>
-				<button value="fridge" class="cate_btn">냉장고</button>
-				<button value="microwave" class="cate_btn">전자레인지</button>
-				<button value="tv" class="cate_btn">TV</button>
-				<button value="ricecooker" class="cate_btn">밥솥</button>
+				<button value="phone" class="cate_btn">휴대폰</button>
+				<button value="tablet" class="cate_btn">태블릿</button>
+				<button value="smartwatch" class="cate_btn">스마트워치</button>
+				<button value="laptop" class="cate_btn">노트북</button>
+				<button value="earbuds" class="cate_btn">이어버드</button>
+				
 				
 			</div>
 			</div>
