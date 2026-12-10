@@ -6,6 +6,12 @@
     pageEncoding="UTF-8"%>
 <link rel="stylesheet" href="<%=request.getContextPath()%>/css/main.css?v=12">
 <link rel="stylesheet" href="<%=request.getContextPath()%>/css/searchProduct.css?v=4">
+<style type="text/css">
+	a,a:visited {
+    color: inherit;         
+    text-decoration: none;
+}
+</style>
 
 <%
 	String keyword = request.getParameter("keyword");
@@ -192,17 +198,18 @@ $(document).ready(function(){
 						}
 					%>
 					<tr>
-					<td><%=plist.get(i).getCategory_code() %></td>
-					<td><%=plist.get(i).getProd_name() %></td>
-					<td><%=plist.get(i).getCompany() %></td>
-					<td><%=df.format(plist.get(i).getPrice())%></td>
-					<td><%=plist.get(i).getSpec_detail() %></td>
-					<td>
+					<td><a href="productDetail.jsp?prod_num=<%=plist.get(i).getProd_num()%>"><%=plist.get(i).getCategory_code() %></a></td>
+					<td><a href="productDetail.jsp?prod_num=<%=plist.get(i).getProd_num()%>"><%=plist.get(i).getProd_name() %></a></td>
+					<td><a href="productDetail.jsp?prod_num=<%=plist.get(i).getProd_num()%>"><%=plist.get(i).getCompany() %></a></td>
+					<td><a href="productDetail.jsp?prod_num=<%=plist.get(i).getProd_num()%>"><%=df.format(plist.get(i).getPrice())%></a></td>
+					<td><a href="productDetail.jsp?prod_num=<%=plist.get(i).getProd_num()%>"><%=plist.get(i).getSpec_detail() %></a></td>
+					<td><a href="productDetail.jsp?prod_num=<%=plist.get(i).getProd_num()%>">
 						<% if(plist.get(i).getProd_img() != null){ %>
 							<img src="<%=requestFd%>/images/<%=plist.get(i).getProd_img()%>" width="200" height="200">
 						<% }else{ %>
 							이미지 없음
 						<% } %>
+						</a>
 					</td>
 					<td>
 						<%-- [파트 3] 판매중이고 재고 있을 때만 버튼 --%>
