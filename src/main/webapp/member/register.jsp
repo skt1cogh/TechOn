@@ -352,7 +352,7 @@ $(function() {
 
 <div class="login-wrapper">
     <div class="logo-area">
-        <a href="<%=request.getContextPath()%>/common/product_main.jsp">
+        <a href="<%=request.getContextPath()%>/member/login.jsp"> 
             <img src="<%=request.getContextPath()%>/images/techon_dark.png" alt="TechOn">
         </a>
     </div>

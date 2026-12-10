@@ -12,7 +12,7 @@
 	ProductDao pdao = ProductDao.getInstance();  
 	ArrayList<ProductBean> plist = pdao.sortProduct(sort);  
 	
-	DecimalFormat df = new DecimalFormat();
+	DecimalFormat df = new DecimalFormat("###,###");
 	
 	String requestFd = request.getContextPath();
 %>
@@ -30,11 +30,11 @@
    		%>
    			<tr>
    			
-   			<td><%=plist.get(i).getCategory_code() %></td>	
-   			<td><%=plist.get(i).getProd_name() %></td>	
-   			<td><%=plist.get(i).getCompany() %></td>	
-   			<td><%=df.format(plist.get(i).getPrice())%></td>	
-   			<td><%=plist.get(i).getSpec_detail() %></td>
+   			<td><a href="productDetail.jsp?prod_num=<%=plist.get(i).getProd_num()%>"><%=plist.get(i).getCategory_code() %></a></td>	
+   			<td><a href="productDetail.jsp?prod_num=<%=plist.get(i).getProd_num()%>"><%=plist.get(i).getProd_name() %></a></td>	
+   			<td><a href="productDetail.jsp?prod_num=<%=plist.get(i).getProd_num()%>"><%=plist.get(i).getCompany() %></a></td>	
+   			<td><a href="productDetail.jsp?prod_num=<%=plist.get(i).getProd_num()%>"><%=df.format(plist.get(i).getPrice())%></a></td>	
+   			<td><a href="productDetail.jsp?prod_num=<%=plist.get(i).getProd_num()%>"><%=plist.get(i).getSpec_detail() %></a></td>
    			<td>
    			<% if(plist.get(i).getProd_img() != null){ %>
    				<img src="<%=requestFd%>/images/<%=plist.get(i).getProd_img()%>" width="200" height="200">
@@ -43,6 +43,26 @@
    			<% } %>
    			</td>
 			<td>
+<<<<<<< HEAD
+			<%-- [파트 3] 판매중이고 재고 있을 때만 버튼 --%>
+			<% if(prodStat.equals("판매중") && plist.get(i).getStock() > 0){ %>
+			<div class="prod-actions">
+				<%-- [파트 3] 수량 하나로 장바구니 담기 / 바로 구매 (누른 버튼에 따라 동작) --%>
+				<form method="post" action="cartAddMain.jsp" style="display:flex; align-items:center; gap:6px; margin:0;">
+					<input type="number" name="qty" value="1" min="1" max="<%=plist.get(i).getStock()%>"
+						style="width:56px; padding:5px; border:1px solid #e5e7eb; border-radius:6px; text-align:center;">
+					<input type="hidden" name="prod_num" value="<%=plist.get(i).getProd_num()%>">
+					<button type="submit" class="btn-cart" title="장바구니 담기" aria-label="장바구니 담기"></button>
+					<button type="submit" name="buy" value="yes" class="btn-buy">구매</button>
+				</form>
+			</div>
+			<% }else if(prodStat.equals("판매중")){ %>
+				<span style="color:#9ca3af; font-weight:700;">품절</span>
+			<% }else{ %>
+				<span style="color:#9ca3af; font-weight:700;"><%=prodStat %></span>
+			<% } %>
+			</td>
+=======
 						<%-- [파트 3] 판매중이고 재고 있을 때만 버튼 --%>
 						<% if(prodStat.equals("판매중") && plist.get(i).getStock() > 0){ %>
 							<div class="prod-actions">
@@ -65,5 +85,6 @@
 								<span class="sp-soldout">품절</span>
 						<% } %>
 					</td>
+>>>>>>> branch 'public' of https://github.com/skt1cogh/TechOn.git
    			</tr>
    		<%}%>

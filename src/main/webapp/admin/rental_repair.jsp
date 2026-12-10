@@ -12,10 +12,17 @@
 <%
     request.setCharacterEncoding("UTF-8");
 
-    // 1. 구분 선택 (기본값: "수리", 선택 시 "대여")
+    // 1. 구분 선택 ("수리" / "대여" / "대여상품")
     String category = request.getParameter("category");
     if (category == null || category.isEmpty()) category = "수리";
+
     boolean isRepair = "수리".equals(category);
+    boolean isRental = "대여".equals(category);
+    boolean isRentalProd = "대여상품".equals(category);
+    if (!isRepair && !isRental && !isRentalProd) {
+        category = "수리";
+        isRepair = true;
+    }
 
     String[] statuses = request.getParameterValues("status");
     List<String> statusList = (statuses != null) ? Arrays.asList(statuses) : new ArrayList<String>();
@@ -42,32 +49,39 @@
     }
 
     int startRow = (currentPage - 1) * pageSize + 1;
-    int endRow = currentPage * pageSize; 
+    int endRow = currentPage * pageSize;
 
-    // 3. 선택된 구분에 맞춰 RepairDao 또는 RentalDao 조회
+    // 3. 선택된 구분에 맞춰 DAO 조회
     String[] filterStatuses = isAllStatus ? null : statuses;
     int count = 0;
     ArrayList<RepairBean> repairList = new ArrayList<RepairBean>();
     ArrayList<RentalBean> rentalList = new ArrayList<RentalBean>();
+    ArrayList<RentalBean> rentalProdList = new ArrayList<RentalBean>();
 
     if (isRepair) {
         RepairDao repairDao = RepairDao.getInstance();
         count = repairDao.countRepair(filterStatuses, searchType, keyword);
         if (count > 0) {
             repairList = repairDao.selectRepairPaging(startRow, endRow, filterStatuses, searchType, keyword);
-        } 
-    } else {
+        }
+    } else if (isRental) {
         RentalDao rentalDao = RentalDao.getInstance();
-        count = rentalDao.countRental(filterStatuses, searchType, keyword); 
+        count = rentalDao.countRental(filterStatuses, searchType, keyword);
         if (count > 0) {
             rentalList = rentalDao.selectRentalPaging(startRow, endRow, filterStatuses, searchType, keyword);
         }
-    } 
+    } else {
+        RentalDao rentalDao = RentalDao.getInstance();
+        count = rentalDao.countRentalProduct(searchType, keyword);
+        if (count > 0) { 
+            rentalProdList = rentalDao.selectRentalProductPaging(startRow, endRow, searchType, keyword);
+        }
+    }
 
     // 4. 페이지 이동 시 검색 조건 유지용 쿼리스트링
     StringBuilder qs = new StringBuilder();
     qs.append("&category=").append(URLEncoder.encode(category, "UTF-8"));
-    if (!isAllStatus) {
+    if (!isRentalProd && !isAllStatus) {
         for (String st : statusList) {
             qs.append("&status=").append(URLEncoder.encode(st, "UTF-8"));
         }
@@ -80,6 +94,7 @@
     }
     String queryParams = qs.toString();
 
+    String pageTitle = isRepair ? "수리 신청 관리" : (isRental ? "대여 신청 관리" : "대여 상품 등록");
     DecimalFormat df = new DecimalFormat("#,###");
 %>
 
@@ -87,25 +102,25 @@
 
 <%@ include file="admin_header.jsp" %>
 
-
 <body>
 
 <div class="admin-container">
 
     <main class="admin-main">
 
-        <!-- 상단 수리/대여 선택 바 -->
+        <!-- 상단 수리/대여/대여상품 선택 바 -->
         <div class="sub-select-bar">
             <form action="rental_repair.jsp" method="get" class="sub-select-wrap">
                 <span class="sub-select-icon">
                     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                         <rect x="4" y="4" width="16" height="16" rx="2"/>
-                        <path d="M9 9h6M9 13h6M9 17h4"/> 
+                        <path d="M9 9h6M9 13h6M9 17h4"/>
                     </svg>
                 </span>
                 <select name="category" onchange="this.form.submit()">
                     <option value="수리" <%= isRepair ? "selected" : "" %>>수리 신청 관리</option>
-                    <option value="대여" <%= !isRepair ? "selected" : "" %>>대여 신청 관리</option>
+                    <option value="대여" <%= isRental ? "selected" : "" %>>대여 신청 관리</option>
+                    <option value="대여상품" <%= isRentalProd ? "selected" : "" %>>대여 상품 등록</option>
                 </select>
                 <button type="submit" class="sub-select-btn" aria-label="구분 이동">
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
@@ -119,20 +134,20 @@
         <div class="content-body">
 
             <div class="page-header">
-                <h1 class="page-title"><%= isRepair ? "수리 신청 관리" : "대여 신청 관리" %></h1>
-                <% if(isRepair){
-                %>	
-              <%}else{
-				%>            	  
-                <button type="button" class="btn-primary" onclick="location.href='<%=request.getContextPath()%>/admin/rental_insert.jsp'">+ 대여상품 관리</button>
-              <%}
-                %>
+                <h1 class="page-title"><%=pageTitle%></h1>
+                <% if (isRentalProd) { %>
+                    <button type="button" class="btn-primary"
+                            onclick="location.href='<%=request.getContextPath()%>/admin/rental_insert.jsp'">
+                        + 대여상품 등록
+                    </button>
+                <% } %>
             </div>
 
             <!-- 검색 필터 폼 -->
             <form action="rental_repair.jsp" method="get" class="search-box">
                 <input type="hidden" name="category" value="<%=category%>">
 
+                <% if (!isRentalProd) { %>
                 <div class="search-row">
                     <div class="search-label">검색옵션</div>
                     <div class="checkbox-group">
@@ -171,17 +186,28 @@
                         <% } %>
                     </div>
                 </div>
+                <% } %>
 
                 <div class="search-row">
-                    <div class="search-label">기기 / 검색어</div>
+                    <div class="search-label"><%= isRentalProd ? "검색명" : "기기 / 검색어" %></div>
                     <div class="search-input-wrap">
-                        <select name="searchType" class="search-select">
-                            <option value="all" <%= "all".equals(searchType) ? "selected" : "" %>>전체</option>
-                            <option value="PC" <%= "PC".equals(searchType) ? "selected" : "" %>>PC</option>
-                            <option value="가전제품" <%= "가전제품".equals(searchType) ? "selected" : "" %>>가전제품</option>
-                            <option value="모바일" <%= "모바일".equals(searchType) ? "selected" : "" %>>모바일</option>
-                        </select>
-                        <input type="text" name="keyword" class="search-input" value="<%=keyword%>" placeholder="모델명, 내용, 번호를 입력해주세요.">
+                        <% if (isRentalProd) { %>
+                            <select name="searchType" class="search-select">
+                                <option value="all" <%= "all".equals(searchType) ? "selected" : "" %>>전체</option>
+                                <option value="model" <%= "model".equals(searchType) ? "selected" : "" %>>모델명</option>
+                                <option value="category" <%= "category".equals(searchType) ? "selected" : "" %>>카테고리</option>
+                                <option value="pnum" <%= "pnum".equals(searchType) ? "selected" : "" %>>상품번호</option>
+                            </select>
+                            <input type="text" name="keyword" class="search-input" value="<%=keyword%>" placeholder="모델명, 카테고리, 상품번호를 입력해주세요.">
+                        <% } else { %>
+                            <select name="searchType" class="search-select">
+                                <option value="all" <%= "all".equals(searchType) ? "selected" : "" %>>전체</option>
+                                <option value="PC" <%= "PC".equals(searchType) ? "selected" : "" %>>PC</option>
+                                <option value="가전제품" <%= "가전제품".equals(searchType) ? "selected" : "" %>>가전제품</option>
+                                <option value="모바일" <%= "모바일".equals(searchType) ? "selected" : "" %>>모바일</option>
+                            </select>
+                            <input type="text" name="keyword" class="search-input" value="<%=keyword%>" placeholder="모델명, 내용, 번호를 입력해주세요.">
+                        <% } %>
                         <button type="submit" class="btn-search">검색</button>
                     </div>
                 </div>
@@ -194,7 +220,7 @@
             <div class="table-card">
                 <table class="admin-table">
                     <% if (isRepair) { %>
-                        <!-- ==================== 수리 테이블 ==================== -->
+                        <!-- ==================== 1. 수리 테이블 ==================== -->
                         <thead>
                             <tr>
                                 <th width="7%">수리번호</th>
@@ -235,7 +261,7 @@
                                 <td><%=rb.getReg_date()%></td>
                                 <td>
                                     <button type="button" class="btn-detail"
-                                            onclick="location.href='<%=request.getContextPath()%>/admin/repair_detail.jsp?repair_num=<%=rb.getRepair_num()%>'">
+                                            onclick="location.href='<%=request.getContextPath()%>/admin/repair_detail.jsp?repair_num=<%=rb.getRepair_num()%>&pageNum=<%=currentPage%>'">
                                         상세보기
                                     </button>
                                 </td>
@@ -245,8 +271,9 @@
                             }
                         %>
                         </tbody>
-                    <% } else { %>
-                        <!-- ==================== 대여 테이블 ==================== -->
+
+                    <% } else if (isRental) { %>
+                        <!-- ==================== 2. 대여 신청 테이블 ==================== -->
                         <thead>
                             <tr>
                                 <th width="7%">대여번호</th>
@@ -289,7 +316,62 @@
                                 <td><%=rnb.getReg_date()%></td>
                                 <td>
                                     <button type="button" class="btn-detail"
-                                            onclick="location.href='<%=request.getContextPath()%>/admin/rental_detail.jsp?rental_num=<%=rnb.getRental_num()%>'">
+                                            onclick="location.href='<%=request.getContextPath()%>/admin/rental_detail.jsp?rental_num=<%=rnb.getRental_num()%>&pageNum=<%=currentPage%>'">
+                                        상세보기
+                                    </button>
+                                </td>
+                            </tr>
+                        <%
+                                }
+                            }
+                        %>
+                        </tbody>
+
+                    <% } else { %>
+                        <!-- ==================== 3. 대여 상품 테이블 (RENTAL_PRODUCT) ==================== -->
+                        <thead>
+                            <tr>
+                                <th width="9%">상품번호</th>
+                                <th width="10%">이미지</th>
+                                <th width="12%">카테고리</th>
+                                <th width="22%">모델명</th>
+                                <th width="13%">일일 대여료</th>
+                                <th width="24%">상세설명</th>
+                                <th width="10%">관리</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                        <%
+                            if (rentalProdList.isEmpty()) {
+                        %>
+                            <tr>
+                                <td colspan="7" class="empty-row">등록된 대여 상품이 없습니다.</td>
+                            </tr>
+                        <%
+                            } else {
+                                for (RentalBean rpb : rentalProdList) {
+                                    String detailText = (rpb.getRental_detail() != null) ? rpb.getRental_detail() : "-";
+                                    if (detailText.length() > 35) {
+                                        detailText = detailText.substring(0, 35) + "...";
+                                    }
+                        %>
+                            <tr>
+                                <td><%=rpb.getRental_prod_num()%></td>
+                                <td>
+                                    <% if (rpb.getRental_img() != null && !rpb.getRental_img().trim().isEmpty()) { %>
+                                        <img src="<%=request.getContextPath()%>/images/<%=rpb.getRental_img()%>"
+                                             alt="상품이미지" width="44" height="44" style="object-fit: cover; border-radius: 4px;">
+                                    <% } else { %>
+                                        -
+                                    <% } %>
+                                </td>
+                                <td><%=rpb.getCategory_code()%></td>
+                                <td class="td-left"><%=rpb.getModel_name()%></td>
+                                <td><%=df.format(rpb.getDay_price())%>원</td>
+                                <td class="td-left"><%=detailText%></td>
+                                <td>
+                                    <button type="button" class="btn-detail"
+                                            onclick="location.href='<%=request.getContextPath()%>/admin/rental_prod_detail.jsp?rental_prod_num=<%=rpb.getRental_prod_num()%>&pageNum=<%=currentPage%>'">
                                         상세보기
                                     </button>
                                 </td>
@@ -340,22 +422,24 @@
 const statusAll = document.getElementById("statusAll");
 const statusItems = document.querySelectorAll(".statusItem");
 
-statusAll.addEventListener("change", function() {
-    if (this.checked) {
-        statusItems.forEach(item => item.checked = false);
-    }
-});
-
-statusItems.forEach(item => {
-    item.addEventListener("change", function() {
+if (statusAll) {
+    statusAll.addEventListener("change", function() {
         if (this.checked) {
-            statusAll.checked = false;
-        } else {
-            const anyChecked = Array.from(statusItems).some(el => el.checked);
-            if (!anyChecked) statusAll.checked = true;
+            statusItems.forEach(item => item.checked = false);
         }
     });
-});
+
+    statusItems.forEach(item => {
+        item.addEventListener("change", function() {
+            if (this.checked) {
+                statusAll.checked = false;
+            } else {
+                const anyChecked = Array.from(statusItems).some(el => el.checked);
+                if (!anyChecked) statusAll.checked = true;
+            }
+        });
+    });
+}
 </script>
 
 </body>
