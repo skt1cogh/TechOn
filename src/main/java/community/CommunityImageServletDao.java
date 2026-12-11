@@ -6,34 +6,29 @@ import java.nio.file.Files;
 import java.nio.file.LinkOption;
 import java.nio.file.Path;
 import java.nio.file.Paths;
-import java.util.UUID;
+import java.util.Locale;
 
 import javax.servlet.annotation.WebServlet;
 import javax.servlet.http.HttpServlet;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
+import javax.servlet.http.HttpSession;
 
 @WebServlet("/community/image")
 public class CommunityImageServletDao extends HttpServlet {
 
     private static final long serialVersionUID = 1L;
 
-
     public static Path uploadPath() {
 
         return Paths.get(
-            System.getProperty(
-                "techon.upload.dir",
-                "C:/TechOnUploads/community"
-            )
+            "C:/Project2/Project/src/main/webapp/images"
         ).toAbsolutePath().normalize();
     }
-
 
     public static String imageType(Path path) throws IOException {
 
         if (!Files.isRegularFile(path, LinkOption.NOFOLLOW_LINKS)) {
-
             return null;
         }
 
@@ -92,35 +87,63 @@ public class CommunityImageServletDao extends HttpServlet {
         return null;
     }
 
-
     public static String saveImage(Path tempFile) throws IOException {
 
         String type = imageType(tempFile);
 
         if (type == null) {
-
             throw new IOException("지원하지 않는 사진 형식");
         }
 
-        String ext = "image/jpeg".equals(type)
-            ? "jpg" : type.substring(6);
+        String name = tempFile.getFileName().toString();
 
-        String name = UUID.randomUUID().toString() + "." + ext;
+        if (name.contains("/") || name.contains("\\")
+            || name.contains(":")) {
 
-        Files.createDirectories(uploadPath());
+            throw new IOException("잘못된 파일명입니다.");
+        }
 
-        Files.move(tempFile, uploadPath().resolve(name));
+        String lower = name.toLowerCase(Locale.ROOT);
+
+        if (!(("image/jpeg".equals(type) &&
+               (lower.endsWith(".jpg") || lower.endsWith(".jpeg")))
+            || ("image/png".equals(type) && lower.endsWith(".png"))
+            || ("image/gif".equals(type) && lower.endsWith(".gif"))
+            || ("image/webp".equals(type) && lower.endsWith(".webp")))) {
+
+            throw new IOException("이미지 확장자가 올바르지 않습니다.");
+        }
+
+        Path root = uploadPath();
+
+        Files.createDirectories(root);
+
+        Path savePath = root.resolve(name).normalize();
+
+        if (!root.equals(savePath.getParent())) {
+
+            throw new IOException("잘못된 저장 경로입니다.");
+        }
+
+        if (Files.exists(savePath, LinkOption.NOFOLLOW_LINKS)) {
+
+            throw new IOException("이미 존재하는 이미지 파일명입니다.");
+        }
+
+        Files.move(tempFile, savePath);
+
+        System.out.println("이미지 저장 완료 : " + savePath);
 
         return name;
     }
-
 
     @Override
     protected void doGet(HttpServletRequest request,
                          HttpServletResponse response) throws IOException {
 
         int image_num = CommunityUtilDao.positiveInt(
-            request.getParameter("image_num"));
+            request.getParameter("image_num")
+        );
 
         if (image_num == 0) {
 
@@ -129,8 +152,10 @@ public class CommunityImageServletDao extends HttpServlet {
             return;
         }
 
-        javax.servlet.http.HttpSession session = request.getSession(false);
-        int mem_num = session == null ? 0 : CommunityUtilDao.memberNum(session);
+        HttpSession session = request.getSession(false);
+
+        int mem_num = session == null
+            ? 0 : CommunityUtilDao.memberNum(session);
 
         String name = CommunityDao.getInstance()
             .getImageName(image_num, mem_num);
@@ -169,11 +194,17 @@ public class CommunityImageServletDao extends HttpServlet {
         }
 
         response.setContentType(type);
-        response.setHeader("X-Content-Type-Options", "nosniff");
-        response.setHeader("Cache-Control", "no-store");
+
+        response.setHeader(
+            "X-Content-Type-Options", "nosniff"
+        );
+
+        response.setHeader(
+            "Cache-Control", "no-store"
+        );
+
         response.setContentLengthLong(Files.size(path));
 
         Files.copy(path, response.getOutputStream());
     }
-
 }
