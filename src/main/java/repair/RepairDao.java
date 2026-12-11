@@ -282,4 +282,64 @@ public class RepairDao {
 		return rb;
 	}//makeRepairBean
 
+	
+	// 1. 수리 단건 조회
+	public RepairBean selectRepairByNum(int repair_num) {
+	    RepairBean rb = null;
+	    String sql = "select * from repair where repair_num = ?";
+
+	    try {
+	        pstmt = conn.prepareStatement(sql);
+	        pstmt.setInt(1, repair_num);
+	        rs = pstmt.executeQuery();
+
+	        if (rs.next()) {
+	            rb = new RepairBean();
+	            rb.setRepair_num(rs.getInt("repair_num"));
+	            rb.setMem_num(rs.getInt("mem_num"));
+	            rb.setRepair_category(rs.getString("repair_category"));
+	            rb.setModel_name(rs.getString("model_name"));
+	            rb.setSymptom(rs.getString("symptom"));
+	            rb.setRepair_method(rs.getString("repair_method"));
+	            rb.setRepair_cost(rs.getInt("repair_cost"));
+	            rb.setDiagnosis(rs.getString("diagnosis"));
+	            rb.setRepair_status(rs.getString("repair_status"));
+	            rb.setReg_date(String.valueOf(rs.getDate("reg_date"))); 
+	        }
+	    } catch (SQLException e) {
+	        e.printStackTrace();
+	    } finally {
+	        try {
+	            if (rs != null) rs.close();
+	            if (pstmt != null) pstmt.close();
+	        } catch (SQLException e) {
+	            e.printStackTrace();
+	        }
+	    }
+	    return rb;
+	}
+
+	// 2. 관리자 수리 상태 / 수리비 / 진단 답변 저장
+	public int updateRepairAdmin(int repair_num, String repair_status, int repair_cost, String diagnosis) {
+	    int cnt = 0;
+	    String sql = "update repair set repair_status = ?, repair_cost = ?, diagnosis = ? where repair_num = ?";
+
+	    try {
+	        pstmt = conn.prepareStatement(sql);
+	        pstmt.setString(1, repair_status);
+	        pstmt.setInt(2, repair_cost);
+	        pstmt.setString(3, diagnosis);
+	        pstmt.setInt(4, repair_num);
+	        cnt = pstmt.executeUpdate();
+	    } catch (SQLException e) {
+	        e.printStackTrace();
+	    } finally {
+	        try {
+	            if (pstmt != null) pstmt.close();
+	        } catch (SQLException e) {
+	            e.printStackTrace();
+	        }
+	    }
+	    return cnt;
+	}
 }
