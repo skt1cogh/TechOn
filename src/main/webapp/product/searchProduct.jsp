@@ -5,7 +5,7 @@
 <%@ page language="java" contentType="text/html; charset=UTF-8"
     pageEncoding="UTF-8"%>
 <link rel="stylesheet" href="<%=request.getContextPath()%>/css/main.css?v=12">
-<link rel="stylesheet" href="<%=request.getContextPath()%>/css/searchProduct.css?v=4">
+<link rel="stylesheet" href="<%=request.getContextPath()%>/css/searchProduct.css?v=5">
 <style type="text/css">
 	a,a:visited {
     color: inherit;         
@@ -38,6 +38,9 @@ $(document).ready(function(){
 	var filterList = "";
 
 	$(".cate_btn").click(function(){
+		
+		$(".cate_btn").removeClass("on");
+		$(this).addClass("on");         
 
 		middle = $(this).val();
 		middleName = $(this).text();
@@ -48,6 +51,7 @@ $(document).ready(function(){
 				middleName : $(this).text()},
 			success : function(result){
 				$("#mainFilterBody").html(result);
+				$("#mainFilterBody").show();
 				$("#mainFilter").show();
 			},
 		});
@@ -55,6 +59,8 @@ $(document).ready(function(){
 
 
 	$("#filterSearch").click(function(){
+		
+		filterList = "";
 		
 		s = $("input[type=search]").val();
 
@@ -82,10 +88,25 @@ $(document).ready(function(){
 
 
 	$("#filterReset").click(function(){
+		
+		$(".cate_btn").removeClass("on");
+		
+		$("input[name=keyword]").val("");       
+		
+		       
+		
+		$("#searchResult").empty().hide();      
 
 		$(".value_checkbox").prop("checked", false);
 
 		$("#filterResult").empty();
+		
+		$("#mainFilterBody").empty().hide();
+		
+		middle = "";         
+		middleName = "";
+		filterList = "";
+		s = "";
 
 	}); // 필터 초기화
 	
@@ -171,7 +192,12 @@ $(document).ready(function(){
 			<details class="sp-acc">
 				<summary>모바일</summary>
 				<div class="sp-sub">
-					<!-- 여기 채우기 -->
+					<button value="phone" class="cate_btn">휴대폰</button>
+					<button value="tablet" class="cate_btn">태블릿</button>
+					<button value="smartwatch" class="cate_btn">스마트워치</button>
+					<button value="laptop" class="cate_btn">노트북</button>
+					<button value="earbuds" class="cate_btn">이어버드</button>
+				
 				</div>
 			</details>
 		</div>

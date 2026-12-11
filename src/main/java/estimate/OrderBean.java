@@ -81,8 +81,14 @@ public class OrderBean {
 	}
 	public Timestamp getOrder_date() {
 		return order_date;
-	}
+	} 
 	public void setOrder_date(Timestamp order_date) {
 		this.order_date = order_date;
+	}
+	public String getOrder_type() {
+		return order_type;
+	}
+	public void setOrder_type(String order_type) {
+		this.order_type = order_type;
 	}
 }

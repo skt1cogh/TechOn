@@ -19,11 +19,18 @@
 	
 	ArrayList<ProductBean> plist = null;
 	
-	if(search!=""){
+	
+
+	if(category.equals("") && spec.equals("") && search.equals("")){ // 검색어와 카테고리 모두 값이없을때는 전체조회
+		plist = pdao.selectAllProduct();
+	} else if(!search.isEmpty() && !category.isEmpty()){ // 검색어와 분류 카테고리를 눌렀을때 + 스펙 ex) nvidia gpu
 		plist = pdao.filterSearchProduct(category, spec, search);
-	}else{	
-		plist = pdao.filterSearchProduct(category, spec);	
+	}else if(!search.isEmpty()){ // 검색어만 눌렀을 때
+		plist = pdao.searchProductButton(search);	
+	}else{
+		plist = pdao.filterSearchProduct(category, spec);
 	}
+	
 	
 
 	DecimalFormat df = new DecimalFormat("###,###");

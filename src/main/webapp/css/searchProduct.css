@@ -25,7 +25,16 @@
 	gap: 16px;
 	position: sticky;                /* 스크롤해도 왼쪽은 따라옴 */
 	top: 24px;
+	max-height: calc(100vh - 48px);  /* 화면 높이 안에 딱 맞게 (위아래 24px 여백) */
+	overflow-y: auto;                /* 넘치면 왼쪽 칸 안에서만 스크롤 */
+	overscroll-behavior: contain;    /* 왼쪽 끝까지 내려도 페이지가 같이 안 내려가게 */
+	padding-right: 4px;              /* 스크롤바와 박스 사이 여백 */
+	scrollbar-width: thin;           /* 스크롤바 얇게 (크롬·파이어폭스) */
+	scrollbar-color: #d1d5db transparent;
 }
+.sp-side::-webkit-scrollbar { width: 6px; }
+.sp-side::-webkit-scrollbar-thumb { background: #d1d5db; border-radius: 3px; }
+.sp-side::-webkit-scrollbar-track { background: transparent; }
 .sp-box {
 	background: #fff;
 	border: 1px solid #e5e7eb;
@@ -174,11 +183,8 @@
 /* ---------- 스펙 필터 칸: 처음엔 숨김, 카테고리 누르면 show() ---------- */
 .sp-spec { display: none; }
 .sp-spec #mainFilterBody {
-	max-height: 420px;               /* 스펙이 많으면 칸 안에서 스크롤 */
-	overflow-y: auto;
 	font-size: 14px;
 }
-
 /* 세부조건 표(mainFilterPro.jsp 결과)를 좁은 사이드에 맞게:
    메인은 "이름 | 알약들" 가로 배치 → 사이드는 "이름" 위, "알약들" 아래 */
 .sp-spec .spec-tbl caption {
@@ -319,5 +325,7 @@
 		position: static;
 		flex: none;
 		width: 100%;
+		max-height: none;      /* 추가 */
+		overflow: visible;     /* 추가 */
 	}
 }
