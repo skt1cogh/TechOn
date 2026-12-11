@@ -5,7 +5,7 @@
 <%@ page language="java" contentType="text/html; charset=UTF-8"
     pageEncoding="UTF-8"%>
 <link rel="stylesheet" href="<%=request.getContextPath()%>/css/main.css?v=12">
-<link rel="stylesheet" href="<%=request.getContextPath()%>/css/searchProduct.css?v=5">
+<link rel="stylesheet" href="<%=request.getContextPath()%>/css/searchProduct.css?v=6">
 <style type="text/css">
 	a,a:visited {
     color: inherit;         
@@ -168,6 +168,8 @@ $(document).ready(function(){
 
 			<!-- 카테고리 -->
 			<h2 class="sp-box-title sp-finder-title">카테고리</h2>
+			
+			<button value="pc" class="cate_btn pc-btn">PC본체</button>
 
 			<details class="sp-acc" open>
 				<summary>PC부품</summary>

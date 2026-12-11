@@ -329,3 +329,5 @@
 		overflow: visible;     /* 추가 */
 	}
 }
+.sp-side .cate_btn.pc-btn { all:unset; display:block; padding:12px 0; font-weight:700; cursor:pointer; }
+.sp-side .cate_btn.pc-btn.on { color:#3b82f6; }
