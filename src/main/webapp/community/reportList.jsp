@@ -25,6 +25,30 @@
     ArrayList<BoardReportBean> lists =
         dao.getReports(mem_num);
 
+    // 페이징: 한 페이지에 10개, 페이지 번호는 10개씩 표시
+    int pageSize = 10;
+    int pageBlock = 10;
+    int totalCount = lists.size();
+    int pageCount = totalCount / pageSize
+        + (totalCount % pageSize == 0 ? 0 : 1);
+
+    int currentPage = CommunityUtilDao.positiveInt(
+        request.getParameter("pageNum"));
+
+    if(currentPage < 1){
+        currentPage = 1;
+    }
+
+    if(currentPage > Math.max(1, pageCount)){
+        currentPage = Math.max(1, pageCount);
+    }
+
+    int startRow = (currentPage - 1) * pageSize;
+    int endRow = startRow + Math.min(pageSize, totalCount - startRow);
+    int startPage = ((currentPage - 1) / pageBlock) * pageBlock + 1;
+    int endPage = Math.min(startPage + pageBlock - 1, pageCount);
+
+
     String csrf = CommunityUtilDao.csrf(session);
 %>
 
@@ -112,6 +136,41 @@
     text-align: left;
 }
 
+
+/* 페이지 번호 */
+.list-pagination {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 5px;
+    margin: 25px 0 15px;
+}
+
+.list-pagination a,
+.list-pagination strong {
+    display: inline-block;
+    min-width: 32px;
+    padding: 8px 10px;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    color: #333;
+    font-size: 14px;
+    text-align: center;
+    text-decoration: none;
+}
+
+.list-pagination a:hover {
+    background-color: #f5f5f5;
+    color: #2563eb;
+}
+
+.list-pagination strong {
+    background-color: black;
+    border-color: black;
+    color: white;
+}
+
 </style>
 
 <%@ include file="/common/community_header.jsp" %>
@@ -152,7 +211,8 @@
         <%
             }else{
 
-                for(BoardReportBean rb : lists){
+                for(int row = startRow; row < endRow; row++){
+                    BoardReportBean rb = lists.get(row);
         %>
 
         <tr>
@@ -232,6 +292,9 @@
                     <input type="hidden" name="csrf"
                         value="<%=csrf%>">
 
+                    <input type="hidden" name="pageNum"
+                        value="<%=currentPage%>">
+
                     <select name="status" required>
                         <option value="">선택</option>
                         <option value="차단"
@@ -259,6 +322,29 @@
         %>
 
     </table>
+
+<% if(pageCount > 0){ %>
+    <nav class="list-pagination" aria-label="페이지 이동">
+
+        <% if(startPage > 1){ %>
+            <a href="reportList.jsp?pageNum=<%=startPage - 1%>">이전</a>
+        <% } %>
+
+        <% for(int p = startPage; p <= endPage; p++){ %>
+            <% if(p == currentPage){ %>
+                <strong aria-current="page"><%=p%></strong>
+            <% }else{ %>
+                <a href="reportList.jsp?pageNum=<%=p%>"><%=p%></a>
+            <% } %>
+        <% } %>
+
+        <% if(endPage < pageCount){ %>
+            <a href="reportList.jsp?pageNum=<%=endPage + 1%>">다음</a>
+        <% } %>
+
+    </nav>
+<% } %>
+
 
     <div align="right" style="margin-top: 20px;">
 

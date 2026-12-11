@@ -16,6 +16,9 @@
     int report_num = CommunityUtilDao.positiveInt(
         request.getParameter("report_num"));
 
+    int currentPage = Math.max(1, CommunityUtilDao.positiveInt(
+        request.getParameter("pageNum")));
+
     String status = request.getParameter("status");
     String csrf = request.getParameter("csrf");
 
@@ -39,7 +42,7 @@
 
     <script>
         alert("잘못된 요청입니다.");
-        location.href="reportList.jsp";
+        location.href="reportList.jsp?pageNum=<%=currentPage%>";
     </script>
 
 <%
@@ -52,7 +55,7 @@
 
     <script>
         alert("잘못된 처리 상태입니다.");
-        location.href="reportList.jsp";
+        location.href="reportList.jsp?pageNum=<%=currentPage%>";
     </script>
 
 <%
@@ -67,7 +70,7 @@
 
     <script>
         alert("<%="복구".equals(status) ? "게시글이 복구되었습니다." : "신고 처리 상태가 변경되었습니다."%>");
-        location.href="reportList.jsp";
+        location.href="reportList.jsp?pageNum=<%=currentPage%>";
     </script>
 
 <%
@@ -76,7 +79,7 @@
 
     <script>
         alert("존재하지 않는 신고이거나 처리 권한이 없거나 이미 정상 상태입니다.");
-        location.href="reportList.jsp";
+        location.href="reportList.jsp?pageNum=<%=currentPage%>";
     </script>
 
 <%
@@ -85,7 +88,7 @@
 
     <script>
         alert("신고 처리 상태 변경에 실패했습니다.");
-        location.href="reportList.jsp";
+        location.href="reportList.jsp?pageNum=<%=currentPage%>";
     </script>
 
 <%

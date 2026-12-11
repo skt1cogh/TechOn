@@ -6,9 +6,49 @@
     pageEncoding="UTF-8"%>
 
 <%
+    String search = request.getParameter("search");
+
+    if(search == null){
+        search = "";
+    }
+
     CommunityDao dao = CommunityDao.getInstance();
 
-    ArrayList<CommunityBean> lists = dao.getArticles("");
+    ArrayList<CommunityBean> lists =
+        dao.getArticles("", search);
+
+    // 페이징: 한 페이지에 10개, 페이지 번호 10개씩 출력
+    int pageSize = 10;
+    int pageBlock = 10;
+    int totalCount = lists.size();
+
+    int pageCount = totalCount / pageSize
+        + (totalCount % pageSize == 0 ? 0 : 1);
+
+    int currentPage = CommunityUtilDao.positiveInt(
+        request.getParameter("pageNum"));
+
+    if(currentPage < 1){
+        currentPage = 1;
+    }
+
+    if(currentPage > Math.max(1, pageCount)){
+        currentPage = Math.max(1, pageCount);
+    }
+
+    int startRow = (currentPage - 1) * pageSize;
+
+    int endRow = startRow
+        + Math.min(pageSize, totalCount - startRow);
+
+    int startPage =
+        ((currentPage - 1) / pageBlock) * pageBlock + 1;
+
+    int endPage =
+        Math.min(startPage + pageBlock - 1, pageCount);
+
+    String pageUrl = "community_main.jsp?search="
+        + CommunityUtilDao.url(search) + "&amp;pageNum=";
 %>
 
 <style>
@@ -20,6 +60,7 @@
 
 .community-search input[type="text"] {
     width: 400px;
+    max-width: 70%;
     height: 35px;
     padding: 0 10px;
     border: 1px solid #ccc;
@@ -108,16 +149,54 @@
     cursor: pointer;
 }
 
+/* 페이지 번호 */
+
+.list-pagination {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 5px;
+    margin: 25px 0 15px;
+}
+
+.list-pagination a,
+.list-pagination strong {
+    display: inline-block;
+    min-width: 32px;
+    padding: 8px 10px;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    color: #333;
+    font-size: 14px;
+    text-align: center;
+    text-decoration: none;
+}
+
+.list-pagination a:hover {
+    background-color: #f5f5f5;
+    color: #2563eb;
+}
+
+.list-pagination strong {
+    background-color: black;
+    border-color: black;
+    color: white;
+}
+
 </style>
 
 <%@ include file="/common/community_header.jsp" %>
 
+<!-- 검색창 -->
+
 <div class="community-search">
 
-    <form method="get" action="boardList.jsp">
+    <form method="get" action="community_main.jsp">
 
         <input type="text" name="search"
-            placeholder="검색어를 입력하세요">
+            placeholder="검색어를 입력하세요"
+            value="<%=CommunityUtilDao.html(search)%>">
 
         <input type="submit" value="검색">
 
@@ -125,11 +204,16 @@
 
 </div>
 
+<!-- 광고 배너 -->
+
 <div class="ad-banner">
 
-    <img src="<%=request.getContextPath()%>/images/ad_banner01.jpg">
+    <img src="<%=request.getContextPath()%>/images/ad_banner01.jpg"
+        alt="광고 배너">
 
 </div>
+
+<!-- 전체 게시글 -->
 
 <div class="board-box">
 
@@ -149,57 +233,68 @@
             <th width="9%">좋아요</th>
         </tr>
 
-        <%
-            if(lists.size() == 0){
-        %>
+        <% if(totalCount == 0){ %>
 
-        <tr>
-            <td colspan="7" height="100">
-                등록된 게시글이 없습니다.
-            </td>
-        </tr>
+            <tr>
+                <td colspan="7" height="100">
+                    등록된 게시글이 없습니다.
+                </td>
+            </tr>
 
-        <%
-            }else{
+        <% }else{
 
-                for(CommunityBean cb : lists){
+            for(int row = startRow; row < endRow; row++){
 
-                    String category = cb.getCategory();
-                    String boardName = category;
+                CommunityBean cb = lists.get(row);
 
-                    if("free".equals(category)){
-                        boardName = "자유";
+                String category = cb.getCategory();
 
-                    }else if("estimate".equals(category)){
-                        boardName = "견적";
+                String boardName = category;
 
-                    }else if("assembly".equals(category)){
-                        boardName = "조립";
+                if("free".equals(category)){
 
-                    }else if("rental".equals(category)){
-                        boardName = "대여";
+                    boardName = "자유";
 
-                    }else if("info".equals(category)){
-                        boardName = "정보";
+                }else if("estimate".equals(category)){
 
-                    }else if("question".equals(category)){
-                        boardName = "질문";
+                    boardName = "견적";
 
-                    }else if("review".equals(category)){
-                        boardName = "리뷰";
+                }else if("assembly".equals(category)){
 
-                    }else if("benchmark".equals(category)){
-                        boardName = "벤치마크";
+                    boardName = "조립";
 
-                    }else if("notice".equals(category)){
-                        boardName = "공지사항";
+                }else if("rental".equals(category)){
 
-                    }else if("inquiry".equals(category)){
-                        boardName = "문의사항";
+                    boardName = "대여";
 
-                    }else if("suggestion".equals(category)){
-                        boardName = "요구";
-                    }
+                }else if("info".equals(category)){
+
+                    boardName = "정보";
+
+                }else if("question".equals(category)){
+
+                    boardName = "질문";
+
+                }else if("review".equals(category)){
+
+                    boardName = "리뷰";
+
+                }else if("benchmark".equals(category)){
+
+                    boardName = "벤치마크";
+
+                }else if("notice".equals(category)){
+
+                    boardName = "공지사항";
+
+                }else if("inquiry".equals(category)){
+
+                    boardName = "문의사항";
+
+                }else if("suggestion".equals(category)){
+
+                    boardName = "요구";
+                }
         %>
 
         <tr>
@@ -213,9 +308,13 @@
             </td>
 
             <td>
+
                 <a href="content.jsp?board_num=<%=cb.getBoard_num()%>">
+
                     <%=CommunityUtilDao.html(cb.getTitle())%>
+
                 </a>
+
             </td>
 
             <td>
@@ -237,11 +336,60 @@
         </tr>
 
         <%
-                }
             }
+        }
         %>
 
     </table>
+
+    <!-- 페이지 번호 -->
+
+    <% if(pageCount > 0){ %>
+
+        <div class="list-pagination">
+
+            <% if(startPage > 1){ %>
+
+                <a href="<%=pageUrl%><%=startPage - 1%>">
+                    이전
+                </a>
+
+            <% } %>
+
+            <%
+                for(int i = startPage; i <= endPage; i++){
+
+                    if(i == currentPage){
+            %>
+
+                <strong aria-current="page">
+                    <%=i%>
+                </strong>
+
+            <% }else{ %>
+
+                <a href="<%=pageUrl%><%=i%>">
+                    <%=i%>
+                </a>
+
+            <%
+                    }
+                }
+            %>
+
+            <% if(endPage < pageCount){ %>
+
+                <a href="<%=pageUrl%><%=endPage + 1%>">
+                    다음
+                </a>
+
+            <% } %>
+
+        </div>
+
+    <% } %>
+
+    <!-- 글쓰기 버튼 -->
 
     <div align="right" style="margin-top:15px;">
 
