@@ -13,11 +13,12 @@ public class OrderBean {
 	private int total_price;
 	private String order_status;
 	private Timestamp order_date;
-
+	 
 	private String mem_id;
-	private String mem_name;
-	private String order_type;
-
+    private String mem_name;
+    private String order_type; 
+	
+	 
 	public String getOrder_type() {
 		return order_type;
 	}
