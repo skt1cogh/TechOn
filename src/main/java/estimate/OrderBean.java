@@ -13,8 +13,30 @@ public class OrderBean {
 	private int total_price;
 	private String order_status;
 	private Timestamp order_date;
-	private String order_type;
-
+	
+	private String mem_id;
+    private String mem_name;
+    private String order_type;
+	
+	
+	public String getOrder_type() {
+		return order_type;
+	}
+	public void setOrder_type(String order_type) {
+		this.order_type = order_type;
+	}
+	public String getMem_id() {
+		return mem_id;
+	}
+	public void setMem_id(String mem_id) {
+		this.mem_id = mem_id;
+	}
+	public String getMem_name() {
+		return mem_name;
+	}
+	public void setMem_name(String mem_name) {
+		this.mem_name = mem_name;
+	}
 	public int getOrder_num() {
 		return order_num;
 	}
@@ -59,7 +81,7 @@ public class OrderBean {
 	}
 	public Timestamp getOrder_date() {
 		return order_date;
-	}
+	} 
 	public void setOrder_date(Timestamp order_date) {
 		this.order_date = order_date;
 	}

@@ -8,6 +8,12 @@
 	<jsp:setProperty property="*" name="bean"/>
 	
 	<%
+	String address = request.getParameter("address");
+	String addressdeep = request.getParameter("addressDeep");
+	address = address + " " + addressdeep;
+	%>
+	<jsp:setProperty property="address" name="bean" value="<%=address %>"/>
+	<%
 	MemberDao mdao = MemberDao.getInstance();
 	int cnt = mdao.memberInsert(bean); 
 	String msg, url;

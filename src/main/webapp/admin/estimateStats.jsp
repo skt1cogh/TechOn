@@ -9,16 +9,17 @@
 <%-- 관리자 견적·주문 통계 --%>
 
 <%
-	// 관리자 확인
-	if(session.getAttribute("mem_id") == null || !session.getAttribute("mem_id").equals("admin")){
+    // 관리자 확인
+    String memRole = (String) session.getAttribute("mem_role");
+    if (memRole == null || !"ADMIN".equalsIgnoreCase(memRole.trim())) {
 %>
-		<script type="text/javascript">
-			alert('관리자만 볼 수 있습니다.');
-			location.href = "<%=request.getContextPath()%>/member/login.jsp";
-		</script>
+        <script type="text/javascript">
+            alert('관리자만 볼 수 있습니다.');
+            location.href = "<%=request.getContextPath()%>/member/login.jsp";
+        </script>
 <%
-		return;
-	}
+        return;
+    }
 
 	EstimateDao edao = EstimateDao.getInstance();
 	ArrayList<StatBean> topList = edao.getTopProducts();
