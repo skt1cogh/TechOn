@@ -135,6 +135,11 @@ $(document).ready(function(){
 	<section class="cat-box">
 
 	<ul class="cat-list">
+	
+		<li>
+			<a href="searchProduct.jsp">PC본체</a>          <!-- 왼쪽 검정 칸에 보이는 글자 -->
+			
+		</li>
 
 		<!-- 대분류 1개 = li 1개 (필요한 만큼 복사) -->
 		<li>
