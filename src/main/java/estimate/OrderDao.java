@@ -621,8 +621,10 @@ public class OrderDao {
 		ob.setTotal_price(rs.getInt("total_price"));
 		ob.setOrder_status(rs.getString("order_status"));
 		ob.setOrder_date(rs.getTimestamp("order_date"));
-		return ob; 
+		ob.setOrder_type(rs.getString("order_type"));
+		return ob;
 	}
+
 	// 1. 조건별 주문 총 건수 조회
     public int countOrder(String[] orderTypes, String[] statuses, String searchType, String keyword) {
         int count = 0;
@@ -898,7 +900,6 @@ public class OrderDao {
             }
         }
         return cnt;
-    } 
-	
-}
+    }
 
+}
