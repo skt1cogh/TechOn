@@ -7,8 +7,9 @@
 <link rel="stylesheet" href="<%=request.getContextPath()%>/css/main.css?v=12">
 <link rel="stylesheet" href="<%=request.getContextPath()%>/css/searchProduct.css?v=6">
 <style type="text/css">
-	a,a:visited {
-    color: inherit;         
+	/* 상품 표 안의 링크만 (헤더에는 적용 안 되게) */
+.prod-tbl a, .prod-tbl a:visited {
+    color: inherit;
     text-decoration: none;
 }
 </style>
@@ -39,10 +40,11 @@
 <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
 <script type="text/javascript">
 $(document).ready(function(){
+	
 
-	var middle = "";
+	var middle = "<%= "pc".equals(pc) ? "pc" : "" %>";
 	var middleName = "";
-	var s = "";
+	var s = "<%=keyword%>";
 	var filterList = "";
 
 	$(".cate_btn").click(function(){
@@ -152,20 +154,10 @@ $(document).ready(function(){
 
 		<div class="sp-box sp-finder">
 
-			<!-- 검색 (박스 안 입력칸) -->
 			<div class="em-search-box sp-search">
-				<form action="searchProduct.jsp" method="get">
-					<input type="search" name="keyword" value="<%=keyword%>" placeholder="제품,모델,제조사 검색" aria-label="검색어">
-					<button type="submit" aria-label="검색">
-						<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-							stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-							<circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.5-3.5"></path>
-						</svg>
-					</button>
-				</form>
-				<div id="searchResult" class="search-result"></div>
+				<input type="search" name="keyword" value="<%=keyword%>" placeholder="검색어 입력 후 필터 검색" aria-label="검색어">
 			</div>
-
+			
 			<!-- 카테고리 -->
 			<h2 class="sp-box-title sp-finder-title">카테고리</h2>
 			

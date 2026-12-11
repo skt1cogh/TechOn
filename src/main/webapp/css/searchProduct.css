@@ -331,3 +331,6 @@
 }
 .sp-side .cate_btn.pc-btn { all:unset; display:block; padding:12px 0; font-weight:700; cursor:pointer; }
 .sp-side .cate_btn.pc-btn.on { color:#3b82f6; }
+
+.sp-top-btns { display:flex; gap:8px; margin:10px 0 4px; }
+.sp-top-btns button { flex:1; }

@@ -282,7 +282,9 @@ $(document).ready(function(){
    		</thead>
    		
    		<tbody id="allProduct">
-   		<%for(int i=0; i<=10; i++){%>
+   		<%
+   		
+   		for(int i=0; i<=10; i++){%>
    		<%
    			// [파트 3] 숨김 상품은 목록에 안 보이게
    			String prodStat = list.get(i).getProd_stat();
