@@ -9,15 +9,6 @@
 <%-- 주문 상세 --%>
 <%@include file="mypage_top.jsp"%>
 <%
-	int order_num = Integer.parseInt(request.getParameter("order_num"));
-
-	OrderDao odao = OrderDao.getInstance();
-	OrderBean ob = odao.getOrder(order_num);
-	ArrayList<OrderItemBean> items = odao.getOrderDetail(order_num);
-
-	DecimalFormat df = new DecimalFormat("###,###");
-	SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd HH:mm");
-
 	// 로그인 확인
 	if(session.getAttribute("mem_num") == null){
 %>
@@ -29,6 +20,15 @@
 		return;
 	}
 	int mem_num = (Integer)session.getAttribute("mem_num");
+
+	int order_num = Integer.parseInt(request.getParameter("order_num"));
+
+	OrderDao odao = OrderDao.getInstance();
+	OrderBean ob = odao.getOrder(order_num);
+	ArrayList<OrderItemBean> items = odao.getOrderDetail(order_num);
+
+	DecimalFormat df = new DecimalFormat("###,###");
+	SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd HH:mm");
 
 	if(ob == null || ob.getMem_num() != mem_num){
 %>
@@ -48,7 +48,7 @@
 <script type="text/javascript">
 	// 주문 취소 확인
 	function checkCancel(order_num){
-		var answer = confirm('이 주문을 취소할까요?\n취소하면 되돌릴 수 없습니다.');
+		var answer = confirm('이 주문을 취소할까요?\n대여 주문인 경우 대여 결제 내역에서 다시 결제할 수 있습니다.');
 		if(answer){
 			location.href = "orderCancelPro.jsp?order_num=" + order_num;
 		}
@@ -131,7 +131,7 @@
 	<div class="btn-area">
 		<a href="orderList.jsp" class="btn-outline big">목록으로</a>
 	<%
-		if(ob.getOrder_status().equals("주문완료")){
+		if("주문완료".equals(ob.getOrder_status())){
 	%>
 		<input type="button" value="주문 취소" class="btn-outline big" onclick="checkCancel('<%=ob.getOrder_num() %>')">
 	<%

@@ -38,6 +38,9 @@ $(document).ready(function(){
 	var filterList = "";
 
 	$(".cate_btn").click(function(){
+		
+		$(".cate_btn").removeClass("on");
+		$(this).addClass("on");         
 
 		middle = $(this).val();
 		middleName = $(this).text();
@@ -48,6 +51,7 @@ $(document).ready(function(){
 				middleName : $(this).text()},
 			success : function(result){
 				$("#mainFilterBody").html(result);
+				$("#mainFilterBody").show();
 				$("#mainFilter").show();
 			},
 		});
@@ -55,6 +59,8 @@ $(document).ready(function(){
 
 
 	$("#filterSearch").click(function(){
+		
+		filterList = "";
 		
 		s = $("input[type=search]").val();
 
@@ -82,10 +88,25 @@ $(document).ready(function(){
 
 
 	$("#filterReset").click(function(){
+		
+		$(".cate_btn").removeClass("on");
+		
+		$("input[name=keyword]").val("");       
+		
+		       
+		
+		$("#searchResult").empty().hide();      
 
 		$(".value_checkbox").prop("checked", false);
 
 		$("#filterResult").empty();
+		
+		$("#mainFilterBody").empty().hide();
+		
+		middle = "";         
+		middleName = "";
+		filterList = "";
+		s = "";
 
 	}); // 필터 초기화
 	

@@ -1,4 +1,5 @@
 <%@page import="java.text.DecimalFormat"%>
+<%@page import="member.MemberBean"%>
 <%@page import="rental.RentalBean"%>
 <%@page import="rental.RentalDao"%>
 <%@ page language="java" contentType="text/html; charset=UTF-8"
@@ -25,6 +26,11 @@
         out.println("<script>alert('존재하지 않는 대여 내역입니다.'); location.href='rental_repair.jsp?category=" + java.net.URLEncoder.encode("대여", "UTF-8") + "&pageNum=" + pageNum + "';</script>");
         return;
     }
+    	MemberBean mb = rdao.getMember(rnb.getMem_num()); 
+        String memAddress = (mb != null && mb.getAddress() != null && !mb.getAddress().trim().isEmpty())
+                            ? mb.getAddress() : "등록된 주소가 없습니다.";
+        String memName = (mb != null && mb.getName() != null) ? mb.getName() : "-";
+        String memPhone = (mb != null && mb.getPhone() != null) ? mb.getPhone() : "-";
 
     String stat = (rnb.getRental_status() != null) ? rnb.getRental_status().trim() : "신청완료";
     String note = (rnb.getRental_note() != null) ? rnb.getRental_note() : "";
@@ -101,7 +107,22 @@
                             <label class="form-label">총 대여비</label>
                             <input type="text" class="form-control" value="<%=df.format(rnb.getRental_cost())%>원" readonly>
                         </div>
+                        <div class="form-group full">
+                            <label class="form-label">회원 주소 (배송지)</label>
+                            <input type="text" class="form-control" value="<%=memAddress%>" readonly>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">신청자 이름</label>
+                            <input type="text" class="form-control" value="<%=memName%>" readonly>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label">연락처</label>
+                            <input type="text" class="form-control" value="<%=memPhone%>" readonly>
+                        </div>
                     </div>
+                        
+                        
 
                     <div class="detail-bottom">
                         <div class="form-group">

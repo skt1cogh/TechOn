@@ -23,6 +23,9 @@ public class OrderDao {
 	private static OrderDao odao;
 	Context initContext;
 
+	// 대여 주문용으로 ORDERS_ITEM.prod_num에 넣을 PRODUCT 테이블의 상품 번호 (실제 존재하는 prod_num으로 변경하세요)
+	private static final int RENTAL_ORDER_PROD_NUM = 1;
+
 	public static OrderDao getInstance() {
 		if (odao == null) {
 			odao = new OrderDao();
@@ -79,8 +82,8 @@ public class OrderDao {
 			total_price += item.getTotalPrice();
 		}
 
-		String sql = "insert into orders(order_num, mem_num, receiver, phone, address, total_price, order_status, order_date) "
-				+ "values(seq_orders.nextval, ?, ?, ?, ?, ?, '주문완료', sysdate)";
+		String sql = "insert into orders(order_num, mem_num, receiver, phone, address, total_price, order_status, order_date, order_type) "
+				+ "values(seq_orders.nextval, ?, ?, ?, ?, ?, '주문완료', sysdate, '상품')";
 		try {
 			pstmt = conn.prepareStatement(sql);
 			pstmt.setInt(1, ob.getMem_num());
@@ -130,6 +133,57 @@ public class OrderDao {
 				} catch (SQLException e) {
 					e.printStackTrace();
 				}
+			}
+		}
+
+		return cnt;
+	}
+
+	// 대여 내역 -> 주문 테이블(ORDERS, ORDERS_ITEM) 저장
+	public int insertRentalOrder(int mem_num, String receiver, String phone, String address, int total_price) {
+		int cnt = -1;
+
+		String sql = "insert into orders(order_num, mem_num, receiver, phone, address, total_price, order_status, order_date, order_type) "
+				+ "values(seq_orders.nextval, ?, ?, ?, ?, ?, '주문완료', sysdate, '대여')";
+		try {
+			pstmt = conn.prepareStatement(sql);
+			pstmt.setInt(1, mem_num);
+			pstmt.setString(2, receiver);
+			pstmt.setString(3, phone);
+			pstmt.setString(4, address);
+			pstmt.setInt(5, total_price);
+			cnt = pstmt.executeUpdate();
+		} catch (SQLException e) {
+			e.printStackTrace();
+		} finally {
+			try {
+				if (pstmt != null)
+					pstmt.close();
+			} catch (SQLException e) {
+				e.printStackTrace();
+			}
+		}
+
+		if (cnt <= 0) {
+			return -1;
+		}
+
+		String sqlItem = "insert into orders_item(oitem_num, order_num, prod_num, qty, unit_price) "
+				+ "values(seq_orders_item.nextval, seq_orders.currval, ?, 1, ?)";
+		try {
+			pstmt = conn.prepareStatement(sqlItem);
+			pstmt.setInt(1, RENTAL_ORDER_PROD_NUM);
+			pstmt.setInt(2, total_price);
+			cnt += pstmt.executeUpdate();
+		} catch (SQLException e) {
+			e.printStackTrace();
+			cnt = -1;
+		} finally {
+			try {
+				if (pstmt != null)
+					pstmt.close();
+			} catch (SQLException e) {
+				e.printStackTrace();
 			}
 		}
 
@@ -191,9 +245,9 @@ public class OrderDao {
 	// 내 주문 목록 (페이징)
 	public ArrayList<OrderBean> getMyOrderList(int mem_num, int start, int end) {
 		ArrayList<OrderBean> lists = new ArrayList<OrderBean>();
-		String sql = "select order_num, mem_num, receiver, phone, address, total_price, order_status, order_date ";
-		sql += "from (select rownum as rank, order_num, mem_num, receiver, phone, address, total_price, order_status, order_date ";
-		sql += "from (select order_num, mem_num, receiver, phone, address, total_price, order_status, order_date ";
+		String sql = "select order_num, mem_num, receiver, phone, address, total_price, order_status, order_date, order_type ";
+		sql += "from (select rownum as rank, order_num, mem_num, receiver, phone, address, total_price, order_status, order_date, order_type ";
+		sql += "from (select order_num, mem_num, receiver, phone, address, total_price, order_status, order_date, order_type ";
 		sql += "from orders where mem_num=? ";
 		sql += "order by order_num desc)) ";
 		sql += "where rank between ? and ? ";
@@ -221,9 +275,17 @@ public class OrderDao {
 		return lists;
 	}
 
-	// 주문 취소 + 재고 되돌리기
+	// 주문 취소 + 상품 주문이면 재고 복구 / 대여 주문이면 대여 상태 복구(재결제 가능하도록)
 	public int cancelOrder(int order_num, int mem_num) {
 		int cnt = -1;
+		String orderType = null;
+		int totalPrice = 0;
+
+		OrderBean ob = getOrder(order_num);
+		if (ob != null) {
+			orderType = ob.getOrder_type();
+			totalPrice = ob.getTotal_price();
+		}
 
 		String sql = "update orders set order_status='주문취소' "
 				+ "where order_num=? and mem_num=? and order_status='주문완료'";
@@ -244,6 +306,30 @@ public class OrderDao {
 		}
 
 		if (cnt <= 0) {
+			return cnt;
+		}
+
+		if ("대여".equals(orderType)) {
+			String sqlRental = "update rental set rental_status='취소' "
+					+ "where rental_num = ("
+					+ "  select max(rental_num) from rental "
+					+ "  where mem_num=? and rental_cost=? and rental_status='결제 완료'"
+					+ ")";
+			try {
+				pstmt = conn.prepareStatement(sqlRental);
+				pstmt.setInt(1, mem_num);
+				pstmt.setInt(2, totalPrice);
+				pstmt.executeUpdate();
+			} catch (SQLException e) {
+				e.printStackTrace();
+			} finally {
+				try {
+					if (pstmt != null)
+						pstmt.close();
+				} catch (SQLException e) {
+					e.printStackTrace();
+				}
+			}
 			return cnt;
 		}
 
@@ -270,7 +356,6 @@ public class OrderDao {
 
 		return cnt;
 	}
-
 
 	// 통계: 최근 7일 날짜별 매출 (취소 주문 제외, 주문 없는 날은 0)
 	public ArrayList<StatBean> getDailySales() {
@@ -536,6 +621,284 @@ public class OrderDao {
 		ob.setTotal_price(rs.getInt("total_price"));
 		ob.setOrder_status(rs.getString("order_status"));
 		ob.setOrder_date(rs.getTimestamp("order_date"));
-		return ob;
+		return ob; 
 	}
+	// 1. 조건별 주문 총 건수 조회
+    public int countOrder(String[] orderTypes, String[] statuses, String searchType, String keyword) {
+        int count = 0;
+        ArrayList<String> params = new ArrayList<String>();
+        String sql = "select count(*) from orders o "
+                   + "left join members m on o.mem_num = m.mem_num "
+                   + "where 1=1 ";
+
+        if (orderTypes != null && orderTypes.length > 0) {
+            sql += "and o.order_type in (";
+            for (int i = 0; i < orderTypes.length; i++) {
+                sql += (i == 0) ? "?" : ", ?";
+                params.add(orderTypes[i]);
+            }
+            sql += ") ";
+        }
+
+        if (statuses != null && statuses.length > 0) {
+            sql += "and o.order_status in (";
+            for (int i = 0; i < statuses.length; i++) {
+                sql += (i == 0) ? "?" : ", ?";
+                params.add(statuses[i]);
+            }
+            sql += ") ";
+        }
+
+        if (keyword != null && !keyword.isEmpty()) {
+            if ("order_num".equals(searchType)) {
+                sql += "and to_char(o.order_num) like ? ";
+                params.add("%" + keyword + "%");
+            } else if ("mem_id".equals(searchType)) {
+                sql += "and (lower(m.id) like lower(?) or lower(m.name) like lower(?)) ";
+                params.add("%" + keyword + "%");
+                params.add("%" + keyword + "%");
+            } else if ("receiver".equals(searchType)) {
+                sql += "and lower(o.receiver) like lower(?) ";
+                params.add("%" + keyword + "%");
+            } else if ("phone".equals(searchType)) {
+                sql += "and o.phone like ? ";
+                params.add("%" + keyword + "%");
+            } else if ("address".equals(searchType)) {
+                sql += "and lower(o.address) like lower(?) ";
+                params.add("%" + keyword + "%");
+            } else {
+                sql += "and (to_char(o.order_num) like ? or lower(m.id) like lower(?) or lower(m.name) like lower(?) "
+                     + "or lower(o.receiver) like lower(?) or o.phone like ? or lower(o.address) like lower(?)) ";
+                params.add("%" + keyword + "%");
+                params.add("%" + keyword + "%");
+                params.add("%" + keyword + "%");
+                params.add("%" + keyword + "%");
+                params.add("%" + keyword + "%");
+                params.add("%" + keyword + "%");
+            }
+        }
+
+        try {
+            pstmt = conn.prepareStatement(sql);
+            for (int i = 0; i < params.size(); i++) {
+                pstmt.setString(i + 1, params.get(i));
+            }
+            rs = pstmt.executeQuery();
+            if (rs.next()) {
+                count = rs.getInt(1);
+            }
+        } catch (SQLException e) {
+            e.printStackTrace();
+        } finally {
+            try {
+                if (rs != null) rs.close();
+                if (pstmt != null) pstmt.close();
+            } catch (SQLException e) {
+                e.printStackTrace();
+            }
+        }
+        return count;
+    }
+
+    // 2. 조건별 주문 페이징 목록 조회
+    public ArrayList<OrderBean> selectOrderPaging(int startRow, int endRow, String[] orderTypes, String[] statuses, String searchType, String keyword) {
+        ArrayList<OrderBean> list = new ArrayList<OrderBean>();
+        ArrayList<String> params = new ArrayList<String>();
+
+        String innerSql = "select o.*, m.id as mem_id, m.name as mem_name from orders o "
+                        + "left join members m on o.mem_num = m.mem_num "
+                        + "where 1=1 ";
+
+        if (orderTypes != null && orderTypes.length > 0) {
+            innerSql += "and o.order_type in (";
+            for (int i = 0; i < orderTypes.length; i++) {
+                innerSql += (i == 0) ? "?" : ", ?";
+                params.add(orderTypes[i]);
+            }
+            innerSql += ") ";
+        }
+
+        if (statuses != null && statuses.length > 0) {
+            innerSql += "and o.order_status in (";
+            for (int i = 0; i < statuses.length; i++) {
+                innerSql += (i == 0) ? "?" : ", ?";
+                params.add(statuses[i]);
+            }
+            innerSql += ") ";
+        }
+
+        if (keyword != null && !keyword.isEmpty()) {
+            if ("order_num".equals(searchType)) {
+                innerSql += "and to_char(o.order_num) like ? ";
+                params.add("%" + keyword + "%");
+            } else if ("mem_id".equals(searchType)) {
+                innerSql += "and (lower(m.id) like lower(?) or lower(m.name) like lower(?)) ";
+                params.add("%" + keyword + "%");
+                params.add("%" + keyword + "%");
+            } else if ("receiver".equals(searchType)) {
+                innerSql += "and lower(o.receiver) like lower(?) ";
+                params.add("%" + keyword + "%");
+            } else if ("phone".equals(searchType)) {
+                innerSql += "and o.phone like ? ";
+                params.add("%" + keyword + "%");
+            } else if ("address".equals(searchType)) {
+                innerSql += "and lower(o.address) like lower(?) ";
+                params.add("%" + keyword + "%");
+            } else {
+                innerSql += "and (to_char(o.order_num) like ? or lower(m.id) like lower(?) or lower(m.name) like lower(?) "
+                          + "or lower(o.receiver) like lower(?) or o.phone like ? or lower(o.address) like lower(?)) ";
+                params.add("%" + keyword + "%");
+                params.add("%" + keyword + "%");
+                params.add("%" + keyword + "%");
+                params.add("%" + keyword + "%");
+                params.add("%" + keyword + "%");
+                params.add("%" + keyword + "%");
+            }
+        }
+
+        innerSql += "order by o.order_num desc";
+
+        String sql = "select * from ( "
+                   + "select rownum as rnum, a.* from (" + innerSql + ") a "
+                   + "where rownum <= ? "
+                   + ") where rnum >= ?";
+
+        try {
+            pstmt = conn.prepareStatement(sql);
+            int idx = 1;
+            for (int i = 0; i < params.size(); i++) {
+                pstmt.setString(idx++, params.get(i));
+            }
+            pstmt.setInt(idx++, endRow);
+            pstmt.setInt(idx, startRow);
+
+            rs = pstmt.executeQuery();
+            while (rs.next()) {
+                OrderBean ob = new OrderBean();
+                ob.setOrder_num(rs.getInt("order_num"));
+                ob.setMem_num(rs.getInt("mem_num"));
+                ob.setOrder_type(rs.getString("order_type"));
+                ob.setReceiver(rs.getString("receiver"));
+                ob.setPhone(rs.getString("phone"));
+                ob.setAddress(rs.getString("address"));
+                ob.setTotal_price(rs.getInt("total_price"));
+                ob.setOrder_status(rs.getString("order_status"));
+                ob.setOrder_date(rs.getTimestamp("order_date"));
+                ob.setMem_id(rs.getString("mem_id"));
+                ob.setMem_name(rs.getString("mem_name"));
+                list.add(ob);
+            }
+        } catch (SQLException e) {
+            e.printStackTrace();
+        } finally {
+            try {
+                if (rs != null) rs.close();
+                if (pstmt != null) pstmt.close();
+            } catch (SQLException e) {
+                e.printStackTrace();
+            }
+        }
+        return list;
+    }
+
+    // 3. 주문 단건 조회
+    public OrderBean selectOrderByNum(int order_num) {
+        OrderBean ob = null;
+        String sql = "select o.*, m.id as mem_id, m.name as mem_name "
+                   + "from orders o "
+                   + "left join members m on o.mem_num = m.mem_num "
+                   + "where o.order_num = ?";
+
+        try {
+            pstmt = conn.prepareStatement(sql);
+            pstmt.setInt(1, order_num);
+            rs = pstmt.executeQuery();
+
+            if (rs.next()) {
+                ob = new OrderBean();
+                ob.setOrder_num(rs.getInt("order_num"));
+                ob.setMem_num(rs.getInt("mem_num"));
+                ob.setOrder_type(rs.getString("order_type"));
+                ob.setReceiver(rs.getString("receiver"));
+                ob.setPhone(rs.getString("phone"));
+                ob.setAddress(rs.getString("address"));
+                ob.setTotal_price(rs.getInt("total_price"));
+                ob.setOrder_status(rs.getString("order_status"));
+                ob.setOrder_date(rs.getTimestamp("order_date"));
+                ob.setMem_id(rs.getString("mem_id"));
+                ob.setMem_name(rs.getString("mem_name"));
+            }
+        } catch (SQLException e) {
+            e.printStackTrace();
+        } finally {
+            try {
+                if (rs != null) rs.close();
+                if (pstmt != null) pstmt.close();
+            } catch (SQLException e) {
+                e.printStackTrace();
+            }
+        }
+        return ob;
+    }
+
+    // 4. 주문 상세 상품 목록 조회 (ORDERS_ITEM + PRODUCT)
+    public ArrayList<OrderItemBean> selectOrderItems(int order_num) {
+        ArrayList<OrderItemBean> list = new ArrayList<OrderItemBean>();
+        String sql = "select oi.*, p.prod_name "
+                   + "from orders_item oi "
+                   + "left join product p on oi.prod_num = p.prod_num "
+                   + "where oi.order_num = ? "
+                   + "order by oi.oitem_num asc";
+
+        try {
+            pstmt = conn.prepareStatement(sql);
+            pstmt.setInt(1, order_num);
+            rs = pstmt.executeQuery();
+
+            while (rs.next()) {
+                OrderItemBean item = new OrderItemBean();
+                item.setOitem_num(rs.getInt("oitem_num"));
+                item.setOrder_num(rs.getInt("order_num"));
+                item.setProd_num(rs.getInt("prod_num"));
+                item.setQty(rs.getInt("qty"));
+                item.setUnit_price(rs.getInt("unit_price"));
+                item.setProd_name(rs.getString("prod_name"));
+                list.add(item);
+            }
+        } catch (SQLException e) {
+            e.printStackTrace();
+        } finally {
+            try {
+                if (rs != null) rs.close();
+                if (pstmt != null) pstmt.close();
+            } catch (SQLException e) {
+                e.printStackTrace();
+            }
+        }
+        return list;
+    }
+
+    // 5. 주문 상태 변경
+    public int updateOrderStatus(int order_num, String order_status) {
+        int cnt = 0;
+        String sql = "update orders set order_status = ? where order_num = ?";
+
+        try {
+            pstmt = conn.prepareStatement(sql);
+            pstmt.setString(1, order_status);
+            pstmt.setInt(2, order_num);
+            cnt = pstmt.executeUpdate();
+        } catch (SQLException e) {
+            e.printStackTrace();
+        } finally {
+            try {
+                if (pstmt != null) pstmt.close();
+            } catch (SQLException e) {
+                e.printStackTrace();
+            }
+        }
+        return cnt;
+    } 
+	
 }
+

@@ -19,7 +19,7 @@
     }
 
     MemberDao mdao = MemberDao.getInstance();
-    MemberBean mb = mdao.selectMemberByNum(mem_num); 
+    MemberBean mb = mdao.selectMemberByNum(mem_num);
     if (mb == null) {
         out.println("<script>alert('존재하지 않는 회원입니다.'); location.href='member_list.jsp?pageNum=" + pageNum + "';</script>");
         return;
@@ -73,12 +73,12 @@
 
                         <div class="form-group">
                             <label class="form-label">회원 권한<span class="req">*</span></label>
-                              <select name="role" class="form-control" autocomplete="off" required>
-							    <option value="USER" <%= "USER".equals(roleVal) ? "selected" : "" %>>일반회원 (USER)</option>
-							    <option value="ADMIN" <%= "ADMIN".equals(roleVal) ? "selected" : "" %>>관리자 (ADMIN)</option>
-							    <option value="BAN" <%= "BAN".equals(roleVal) ? "selected" : "" %>>정지회원 (BAN)</option>
-							    <option value="OUT" <%= "OUT".equals(roleVal) ? "selected" : "" %>>탈퇴회원 (OUT)</option>
-							</select>
+                            <select name="role" class="form-control" autocomplete="off" required>
+                                <option value="USER" <%= "USER".equals(roleVal) ? "selected" : "" %>>일반회원 (USER)</option>
+                                <option value="ADMIN" <%= "ADMIN".equals(roleVal) ? "selected" : "" %>>관리자 (ADMIN)</option>
+                                <option value="BAN" <%= "BAN".equals(roleVal) ? "selected" : "" %>>정지회원 (BAN)</option>
+                                <option value="OUT" <%= "OUT".equals(roleVal) ? "selected" : "" %>>탈퇴회원 (OUT)</option>
+                            </select>
                         </div>
 
                         <div class="form-group">
