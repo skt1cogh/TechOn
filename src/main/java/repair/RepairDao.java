@@ -10,8 +10,6 @@ import javax.naming.Context;
 import javax.naming.InitialContext;
 import javax.sql.DataSource;
 
-import rental.RentalBean;
-
 public class RepairDao {
 
 	Connection conn = null;
@@ -166,4 +164,122 @@ public class RepairDao {
 	}
 	
 	
+	public int insertRepair(RepairBean rb) {
+		int cnt = -1;
+		String sql = "insert into repair(repair_num, mem_num, repair_category, model_name, symptom, repair_method, repair_status, reg_date) "
+				+ "values(seq_repair.nextval,?,?,?,?,?,'접수대기',sysdate)";
+		try {
+			pstmt = conn.prepareStatement(sql);
+			pstmt.setInt(1, rb.getMem_num());
+			pstmt.setString(2, rb.getRepair_category());
+			pstmt.setString(3, rb.getModel_name());
+			pstmt.setString(4, rb.getSymptom());
+			pstmt.setString(5, rb.getRepair_method());
+
+			cnt = pstmt.executeUpdate();
+
+		} catch (SQLException e) {
+			e.printStackTrace();
+		} finally {
+			try {
+				if(pstmt != null)
+					pstmt.close();
+			} catch (SQLException e) {
+				e.printStackTrace();
+			}
+		}
+		return cnt;
+	}//insertRepair
+
+	public ArrayList<RepairBean> getRepairList(int mem_num) {
+		ArrayList<RepairBean> lists = new ArrayList<RepairBean>();
+		String sql = "select repair_num, mem_num, repair_category, model_name, symptom, repair_method, repair_cost, diagnosis, repair_status, "
+				+ "to_char(reg_date,'YYYY-MM-DD') as reg_date from repair where mem_num=? order by repair_num desc";
+		try {
+			pstmt = conn.prepareStatement(sql);
+			pstmt.setInt(1, mem_num);
+			rs = pstmt.executeQuery();
+			while(rs.next()) {
+				RepairBean rb = makeRepairBean(rs);
+				lists.add(rb);
+			}
+		} catch (SQLException e) {
+			e.printStackTrace();
+		} finally {
+			try {
+				if(rs != null)
+					rs.close();
+				if(pstmt != null)
+					pstmt.close();
+			} catch (SQLException e) {
+				e.printStackTrace();
+			}
+		}
+		return lists;
+	}//getRepairList
+
+	public RepairBean selectByRepairNum(int repair_num) {
+		RepairBean rb = null;
+		String sql = "select repair_num, mem_num, repair_category, model_name, symptom, repair_method, repair_cost, diagnosis, repair_status, "
+				+ "to_char(reg_date,'YYYY-MM-DD') as reg_date from repair where repair_num=?";
+		try {
+			pstmt = conn.prepareStatement(sql);
+			pstmt.setInt(1, repair_num);
+			rs = pstmt.executeQuery();
+			if(rs.next()) {
+				rb = makeRepairBean(rs);
+			}
+		} catch (SQLException e) {
+			e.printStackTrace();
+		} finally {
+			try {
+				if(rs != null)
+					rs.close();
+				if(pstmt != null)
+					pstmt.close();
+			} catch (SQLException e) {
+				e.printStackTrace();
+			}
+		}
+		return rb;
+	}//selectByRepairNum
+
+	public int cancelRepair(int repair_num, int mem_num) {
+		int cnt = -1;
+		String sql = "update repair set repair_status='취소' where repair_num=? and mem_num=? and repair_status='접수대기'";
+		try {
+			pstmt = conn.prepareStatement(sql);
+			pstmt.setInt(1, repair_num);
+			pstmt.setInt(2, mem_num);
+
+			cnt = pstmt.executeUpdate();
+
+		} catch (SQLException e) {
+			e.printStackTrace();
+		} finally {
+			try {
+				if(pstmt != null)
+					pstmt.close();
+			} catch (SQLException e) {
+				e.printStackTrace();
+			}
+		}
+		return cnt;
+	}//cancelRepair
+
+	public RepairBean makeRepairBean(ResultSet rs) throws SQLException {
+		RepairBean rb = new RepairBean();
+		rb.setRepair_num(rs.getInt("repair_num"));
+		rb.setMem_num(rs.getInt("mem_num"));
+		rb.setRepair_category(rs.getString("repair_category"));
+		rb.setModel_name(rs.getString("model_name"));
+		rb.setSymptom(rs.getString("symptom"));
+		rb.setRepair_method(rs.getString("repair_method"));
+		rb.setRepair_cost(rs.getInt("repair_cost"));
+		rb.setDiagnosis(rs.getString("diagnosis"));
+		rb.setRepair_status(rs.getString("repair_status"));
+		rb.setReg_date(rs.getString("reg_date"));
+		return rb;
+	}//makeRepairBean
+
 }
