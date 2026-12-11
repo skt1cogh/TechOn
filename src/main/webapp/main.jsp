@@ -92,7 +92,7 @@
 				<a href="<%=request.getContextPath() %>/rental/rental_main.jsp" class="btn-primary service-btn">대여 상품 보러 가기 →</a>
 			</div> 
 		</div>
-
+ 
 	</div> 
 </div>
 

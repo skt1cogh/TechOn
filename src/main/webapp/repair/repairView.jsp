@@ -39,7 +39,7 @@
 	String statusClass = "completed";
 	if(status.equals("접수대기") || status.equals("검토중")){
 		statusClass = "waiting";
-	}else if(status.equals("수리중")){
+	}else if(status.equals("수리중") || status.equals("진단완료")){
 		statusClass = "renting";
 	}
 
@@ -53,6 +53,7 @@
 	}
 
 	DecimalFormat df = new DecimalFormat("###,###");
+	String costStr = df.format(rb.getRepair_cost());
 %>
 <!DOCTYPE html>
 <html>
@@ -65,6 +66,12 @@
 		var answer = confirm("수리 신청을 취소하시겠습니까?");
 		if(answer){
 			location.href = "repairCancelPro.jsp?repair_num=" + repair_num;
+		}
+	}
+	function checkPay(repair_num, costText){
+		var answer = confirm("수리 비용 " + costText + "원을 결제하시겠습니까?");
+		if(answer){
+			location.href = "repairOrderPro.jsp?repair_num=" + repair_num;
 		}
 	}
 </script>
@@ -119,7 +126,7 @@
 		<%
 			}else{
 		%>
-			<strong><%=df.format(rb.getRepair_cost())%>원</strong>
+			<strong><%=costStr%>원</strong>
 		<%
 			}
 		%>
@@ -129,9 +136,17 @@
 	<div class="button-row">
 		<input type="button" class="btn-outline" value="목록으로" onclick="location.href='list.jsp'">
 	<%
-		if(status.equals("접수대기")){
+		if("접수대기".equals(status)){
 	%>
 		<input type="button" class="rental-btn" value="신청 취소" onclick="checkCancel('<%=rb.getRepair_num()%>')">
+	<%
+		}else if("진단완료".equals(status) && rb.getRepair_cost() > 0){
+	%>
+		<input type="button" class="rental-btn" value="결제하기" onclick="checkPay('<%=rb.getRepair_num()%>', '<%=costStr%>')">
+	<%
+		}else if("결제 완료".equals(status)){
+	%>
+		<input type="button" class="btn-small" value="결제 완료" disabled>
 	<%
 		}
 	%>
