@@ -23,29 +23,21 @@
 	MemberBean mb = rdao.getMember(mem_num);
 	ArrayList<RentalBean> plists = rdao.productAll();
 
-	String[] category = {"NOTEBOOK", "DESKTOP", "MONITOR", "MOBILE", "APPLIANCE"};
-	String[] categoryName = {"노트북", "데스크톱", "모니터", "모바일", "가전 제품"};
+	String[] category = {"NOTEBOOK", "DESKTOP", "MONITOR", "MOBILE", "APPLIANCE", "ETC"};
+	String[] categoryName = {"노트북", "데스크톱", "모니터", "모바일", "가전 제품", "기타"};
 
 	int[] group = new int[plists.size()];
-	int etcCount = 0;
 	for(int j=0; j<plists.size(); j++){
 		String code = "";
 		if(plists.get(j).getCategory_code() != null){
 			code = plists.get(j).getCategory_code().trim().replace(" ", "");
 		}
-		group[j] = category.length;
+		group[j] = category.length - 1;
 		for(int i=0; i<category.length; i++){
 			if(category[i].equals(code.toUpperCase()) || categoryName[i].replace(" ", "").equals(code)){
 				group[j] = i;
 			}
 		}
-		if(group[j] == category.length){
-			etcCount++;
-		}
-	}
-	int groupCount = category.length;
-	if(etcCount > 0){
-		groupCount = category.length + 1;
 	}
 
 	int selNum = 0;
@@ -78,13 +70,9 @@
 	var s_selImage = new Array(); 
 	var s_selDetail = new Array();
 <%
-	for(int i=0; i<groupCount; i++){
-		String fName = "기타";
-		if(i < category.length){
-			fName = categoryName[i];
-		}
+	for(int i=0; i<category.length; i++){
 %>
-	f_sel[<%=i%>] = '<%=fName%>';
+	f_sel[<%=i%>] = '<%=categoryName[i]%>';
 	s_selText[<%=i%>] = new Array();
 	s_selNum[<%=i%>] = new Array();
 	s_selPrice[<%=i%>] = new Array();
