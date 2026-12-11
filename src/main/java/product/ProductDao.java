@@ -86,7 +86,7 @@ public class ProductDao {
 
 		ArrayList<ProductBean> plist = new ArrayList<ProductBean>();
 
-		String sql = "select * from product";
+		String sql = "select * from product oreder by prod_num desc"; 
 
 		try {
 			pstmt = conn.prepareStatement(sql);
