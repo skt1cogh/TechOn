@@ -24,7 +24,7 @@
 			continue;
 		}
 	%>
-	<a class="search-item" href="#">
+	<a class="search-item" href="productDetail.jsp?prod_num=<%=plist.get(i).getProd_num()%>">
 		<img src="<%=requestFd%>/images/<%=plist.get(i).getProd_img()%>">
 		<span class="name"><%=plist.get(i).getProd_name()%></span>
 		<span class="price"><%=df.format(plist.get(i).getPrice())%>원</span>

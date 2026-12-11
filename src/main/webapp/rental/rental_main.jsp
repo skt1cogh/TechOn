@@ -26,6 +26,28 @@
 	String[] category = {"NOTEBOOK", "DESKTOP", "MONITOR", "MOBILE", "APPLIANCE"};
 	String[] categoryName = {"노트북", "데스크톱", "모니터", "모바일", "가전 제품"};
 
+	int[] group = new int[plists.size()];
+	int etcCount = 0;
+	for(int j=0; j<plists.size(); j++){
+		String code = "";
+		if(plists.get(j).getCategory_code() != null){
+			code = plists.get(j).getCategory_code().trim().replace(" ", "");
+		}
+		group[j] = category.length;
+		for(int i=0; i<category.length; i++){
+			if(category[i].equals(code.toUpperCase()) || categoryName[i].replace(" ", "").equals(code)){
+				group[j] = i;
+			}
+		}
+		if(group[j] == category.length){
+			etcCount++;
+		}
+	}
+	int groupCount = category.length;
+	if(etcCount > 0){
+		groupCount = category.length + 1;
+	}
+
 	int selNum = 0;
 	if(request.getParameter("rental_prod_num") != null){
 		selNum = Integer.parseInt(request.getParameter("rental_prod_num"));
@@ -56,9 +78,13 @@
 	var s_selImage = new Array(); 
 	var s_selDetail = new Array();
 <%
-	for(int i=0; i<category.length; i++){
+	for(int i=0; i<groupCount; i++){
+		String fName = "기타";
+		if(i < category.length){
+			fName = categoryName[i];
+		}
 %>
-	f_sel[<%=i%>] = '<%=categoryName[i]%>';
+	f_sel[<%=i%>] = '<%=fName%>';
 	s_selText[<%=i%>] = new Array();
 	s_selNum[<%=i%>] = new Array();
 	s_selPrice[<%=i%>] = new Array();
@@ -66,8 +92,9 @@
 	s_selDetail[<%=i%>] = new Array();
 <%
 		int k = 0;
-		for(RentalBean pb : plists){
-			if(category[i].equals(pb.getCategory_code())){
+		for(int j=0; j<plists.size(); j++){
+			RentalBean pb = plists.get(j);
+			if(group[j] == i){
 				String image = "";
 				if(pb.getRental_img() != null){
 					image = pb.getRental_img();
@@ -345,7 +372,7 @@
 						type="radio" name="rental_method" value="배송"> 배송</label>
 				</div>
 
-				<label class="field-label">요청사항</label>
+				<label class="f	ield-label">요청사항</label>
 				<textarea name="rental_note" rows="4" maxlength="160"
 					placeholder="필요한 요청사항을 적어 주세요. (선택)"></textarea>
 
