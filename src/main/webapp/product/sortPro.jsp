@@ -12,7 +12,7 @@
 	String search = request.getParameter("search");
 	String spec = request.getParameter("spec");
 	
-	System.out.println(middle);
+	System.out.println(sort);
 	System.out.println(search);
 	System.out.println(spec);
 	
@@ -20,7 +20,9 @@
 	
 	ArrayList<ProductBean> plist = null;
 	
-	if(spec !=null || middle !=null || search !=null){
+	
+	
+	if( !spec.equals("") || !middle.equals("") || !spec.equals("") ){
 		plist = pdao.sortProductFilter(sort, middle, spec, search);
 	}else{
 		plist = pdao.sortProduct(sort);

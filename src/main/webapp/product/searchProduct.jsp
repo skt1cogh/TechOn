@@ -5,7 +5,7 @@
 <%@ page language="java" contentType="text/html; charset=UTF-8"
     pageEncoding="UTF-8"%>
 <link rel="stylesheet" href="<%=request.getContextPath()%>/css/main.css?v=12">
-<link rel="stylesheet" href="<%=request.getContextPath()%>/css/searchProduct.css?v=4">
+<link rel="stylesheet" href="<%=request.getContextPath()%>/css/searchProduct.css?v=5">
 <style type="text/css">
 	a,a:visited {
     color: inherit;         
@@ -171,7 +171,12 @@ $(document).ready(function(){
 			<details class="sp-acc">
 				<summary>모바일</summary>
 				<div class="sp-sub">
-					<!-- 여기 채우기 -->
+					<button value="phone" class="cate_btn">휴대폰</button>
+					<button value="tablet" class="cate_btn">태블릿</button>
+					<button value="smartwatch" class="cate_btn">스마트워치</button>
+					<button value="laptop" class="cate_btn">노트북</button>
+					<button value="earbuds" class="cate_btn">이어버드</button>
+				
 				</div>
 			</details>
 		</div>
