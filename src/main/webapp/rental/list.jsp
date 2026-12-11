@@ -61,13 +61,14 @@
 				<th>상태</th>
 				<th>신청서</th>
 				<th>신청 취소</th>
+				<th>결제</th>
 			</tr>
 		<%
 			if(lists.size() == 0){
-				out.println("<tr><td colspan=8 class='empty-row'>신청한 대여 내역이 없습니다.</td></tr>");
+				out.println("<tr><td colspan=9 class='empty-row'>신청한 대여 내역이 없습니다.</td></tr>");
 			}else{
 				for(RentalBean rb : lists){
-					String status = rb.getRental_status();
+					String status = rb.getRental_status() != null ? rb.getRental_status() : "";
 					String statusClass = "completed";
 					if(status.equals("신청완료")){
 						statusClass = "waiting";
@@ -88,6 +89,21 @@
 					if(status.equals("신청완료")){
 				%>
 					<input type="button" value="취소" class="btn-small" onclick="checkCancel('<%=rb.getRental_num()%>')">
+				<%
+					}else{
+						out.print("-");
+					}
+				%>
+				</td>
+				<td>
+				<%
+					if("결제 완료".equals(status)){
+				%>
+					<input type="button" value="결제 완료" class="btn-small" disabled>
+				<%
+					}else if("신청완료".equals(status)){
+				%>
+					<input type="button" value="결제하기" class="btn-small btn-view" onclick="location.href='rentalOrderPro.jsp?rental_num=<%=rb.getRental_num()%>'">
 				<%
 					}else{
 						out.print("-");

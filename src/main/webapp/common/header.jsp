@@ -4,7 +4,6 @@
     pageEncoding="UTF-8"%>
 <%
     String uri = request.getRequestURI();
-	
 
 	int header_mem_num = CommunityUtilDao.memberNum(session);
 
@@ -174,5 +173,4 @@ html, body {
 			<% } %>
 		</td>
 	</tr>
-	</table>
-
+</table>

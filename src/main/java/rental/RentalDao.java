@@ -14,7 +14,7 @@ import com.oreilly.servlet.MultipartRequest;
 
 import member.MemberBean;
 
-public class RentalDao {
+public class RentalDao { 
 
 	Connection conn = null;
 	PreparedStatement pstmt = null;
@@ -564,6 +564,31 @@ public class RentalDao {
 		return cnt;
 	}//cancelRental
 
+	public int payRental(int rental_num, int mem_num) {
+		int cnt = 0;
+		String sql = "update rental set rental_status='결제 완료' "
+				+ "where rental_num=? and mem_num=? and rental_status='신청완료'";
+		try {
+			pstmt = conn.prepareStatement(sql);
+			pstmt.setInt(1, rental_num);
+			pstmt.setInt(2, mem_num);
+
+			cnt = pstmt.executeUpdate();
+
+		} catch (SQLException e) {
+			e.printStackTrace();
+			cnt = -1;
+		} finally {
+			try {
+				if(pstmt != null)
+					pstmt.close();
+			} catch (SQLException e) {
+				e.printStackTrace();
+			}
+		}
+		return cnt;
+	}//payRental
+
 	public int updateStatus(int rental_num, String rental_status) {
 		int cnt = -1;
 		String sql = "update rental set rental_status=? where rental_num=?";
@@ -586,6 +611,10 @@ public class RentalDao {
 		}
 		return cnt;
 	}//updateStatus
+
+	public int updateRentalStatus(int rental_num, String rental_status) {
+		return updateStatus(rental_num, rental_status);
+	}//updateRentalStatus
 
 	public RentalBean makeRentalBean(ResultSet rs) throws SQLException {
 		RentalBean rb = new RentalBean();
