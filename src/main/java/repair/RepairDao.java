@@ -37,12 +37,7 @@ public class RepairDao {
 		}
 		return m;
 	}
-	
-	
-	
-	
-	
-	
+
 	// 1. 수리 목록 개수 조회 (필터 적용)
 	public int countRepair(String[] statuses, String deviceType, String keyword) {
 		int count = 0;
@@ -137,7 +132,7 @@ public class RepairDao {
 
 			rs = pstmt.executeQuery();
 			while(rs.next()) {
-				RepairBean rb = new RepairBean(); 
+				RepairBean rb = new RepairBean();
 				rb.setRepair_num(rs.getInt("repair_num"));
 				rb.setMem_num(rs.getInt("mem_num"));
 				rb.setRepair_category(rs.getString("repair_category"));
@@ -162,8 +157,7 @@ public class RepairDao {
 		}
 		return list;
 	}
-	
-	
+
 	public int insertRepair(RepairBean rb) {
 		int cnt = -1;
 		String sql = "insert into repair(repair_num, mem_num, repair_category, model_name, symptom, repair_method, repair_status, reg_date) "
@@ -267,6 +261,29 @@ public class RepairDao {
 		return cnt;
 	}//cancelRepair
 
+	// 수리 결제 완료 처리
+	public int payRepair(int repair_num, int mem_num) {
+		int cnt = -1;
+		String sql = "update repair set repair_status='결제 완료' "
+				+ "where repair_num=? and mem_num=? and repair_status='진단완료' and repair_cost > 0";
+		try {
+			pstmt = conn.prepareStatement(sql);
+			pstmt.setInt(1, repair_num);
+			pstmt.setInt(2, mem_num);
+			cnt = pstmt.executeUpdate();
+		} catch (SQLException e) {
+			e.printStackTrace();
+		} finally {
+			try {
+				if(pstmt != null)
+					pstmt.close();
+			} catch (SQLException e) {
+				e.printStackTrace();
+			}
+		}
+		return cnt;
+	}//payRepair
+
 	public RepairBean makeRepairBean(ResultSet rs) throws SQLException {
 		RepairBean rb = new RepairBean();
 		rb.setRepair_num(rs.getInt("repair_num"));
@@ -282,7 +299,6 @@ public class RepairDao {
 		return rb;
 	}//makeRepairBean
 
-	
 	// 1. 수리 단건 조회
 	public RepairBean selectRepairByNum(int repair_num) {
 	    RepairBean rb = null;
@@ -304,7 +320,7 @@ public class RepairDao {
 	            rb.setRepair_cost(rs.getInt("repair_cost"));
 	            rb.setDiagnosis(rs.getString("diagnosis"));
 	            rb.setRepair_status(rs.getString("repair_status"));
-	            rb.setReg_date(String.valueOf(rs.getDate("reg_date"))); 
+	            rb.setReg_date(String.valueOf(rs.getDate("reg_date")));
 	        }
 	    } catch (SQLException e) {
 	        e.printStackTrace();
