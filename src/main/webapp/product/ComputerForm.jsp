@@ -88,7 +88,7 @@
 
     
 <%
-	
+	String pageNum = request.getParameter("pageNum"); //페이지 번호
 	ProductDao pdao = ProductDao.getInstance();
 	
 	
