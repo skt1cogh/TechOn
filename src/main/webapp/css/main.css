@@ -782,3 +782,18 @@ aside.em-cart a{text-decoration:none}
   .detail-layout .detail-img{padding:0 0 24px}
   .detail-img img{width:100%;height:auto;aspect-ratio:1/1}
 }
+
+/* 메뉴 판이 배너 위로 올라오게 */
+.cat-box { position: relative; }
+
+.cat-sub {
+	z-index: 20;                      /* 메뉴 판 : 위 */
+}
+
+.cat-guide-banner,
+.cat-guide-banner .carousel {
+	position: relative;
+	z-index: 1;                       /* 배너 : 아래 */
+}
+.prod-tbl .ic-fire  { color: #f97316; }
+.prod-tbl .cap-more { float: right; font-size: 14px; font-weight: 600; color: #6b7280; line-height: 32px; }
