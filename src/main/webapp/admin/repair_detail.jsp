@@ -84,6 +84,7 @@
                             <select name="repair_status" class="form-control" autocomplete="off" required>
                                 <option value="접수대기" <%= "접수대기".equals(stat) ? "selected" : "" %>>접수대기</option>
                                 <option value="진단중" <%= "진단중".equals(stat) ? "selected" : "" %>>진단중</option>
+                                <option value="진단완료" <%= "진단완료".equals(stat) ? "selected" : "" %>>진단완료</option>
                                 <option value="수리중" <%= "수리중".equals(stat) ? "selected" : "" %>>수리중</option>
                                 <option value="수리완료" <%= "수리완료".equals(stat) ? "selected" : "" %>>수리완료</option>
                                 <option value="취소" <%= "취소".equals(stat) ? "selected" : "" %>>취소</option>
