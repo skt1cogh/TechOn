@@ -4,7 +4,9 @@
 <%@page import="product.ProductDao"%>
 <%@ page language="java" contentType="text/html; charset=UTF-8"
     pageEncoding="UTF-8"%>
-<link rel="stylesheet" href="<%=request.getContextPath()%>/css/main.css?v=16">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+<link rel="stylesheet" href="<%=request.getContextPath()%>/css/main.css?v=18">
 <style type="text/css">
 	/* 상품 표 안의 링크만 (헤더 메뉴에는 적용 안 되게) */
 	.prod-tbl a, .prod-tbl a:visited {
@@ -14,6 +16,7 @@
 </style>
 
 <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 <script type="text/javascript">
 $(document).ready(function(){
 	
@@ -197,13 +200,24 @@ $(document).ready(function(){
 	</ul>
 	
 
-
-	<!-- 아무 메뉴에도 마우스를 안 올렸을 때 보이는 칸 -->
+ <!-- 이미지 슬라이드 (부트스트랩 캐러셀) -->
 	<div class="cat-guide cat-guide-banner">
-	<img src="<%=request.getContextPath()%>/images/banner1.png" alt="메인페이지 배너">   
-	<img src="<%=request.getContextPath()%>/images/banner2.png" alt="메인페이지 배너">   
-	<img src="<%=request.getContextPath()%>/images/banner3.png" alt="메인페이지 배너">   
-	<img src="<%=request.getContextPath()%>/images/banner4.png" alt="메인페이지 배너">   
+  <div id="mainBanner" class="carousel slide" data-bs-ride="carousel" data-bs-interval="5000" data-bs-pause="true">
+    <div class="carousel-inner">
+      <div class="carousel-item active">
+        <img src="<%=request.getContextPath()%>/images/banner1.png" class="d-block w-100" alt="메인 배너 1">
+      </div>
+      <div class="carousel-item">
+        <img src="<%=request.getContextPath()%>/images/banner2.png" class="d-block w-100" alt="메인 배너 2">
+      </div>
+      <div class="carousel-item">
+        <img src="<%=request.getContextPath()%>/images/banner3.png" class="d-block w-100" alt="메인 배너 3">
+      </div>
+      <div class="carousel-item">
+        <img src="<%=request.getContextPath()%>/images/banner4.png" class="d-block w-100" alt="메인 배너 4">
+      </div>
+    </div>
+  </div>
 </div>
 
 </section>
@@ -233,7 +247,9 @@ $(document).ready(function(){
    	
    	ProductDao pdao = ProductDao.getInstance(); 
    	
-   	ArrayList<ProductBean> list = pdao.selectAllProduct();
+   	String order = "new";
+   	
+   	ArrayList<ProductBean> list = pdao.sortProduct(order);
    	
    	String requestFd = request.getContextPath();
    	
@@ -245,13 +261,8 @@ $(document).ready(function(){
    	
    	<table class="prod-tbl">
    		<caption>
-			전체 상품
-			<select name="sort" class="prod-sort">
-				<option value="">정렬</option>
-				<option value="new">최신등록순</option>
-				<option value="expensive">가격높은순</option>
-				<option value="cheap">가격낮은순</option>
-			</select>
+		<i class="bi bi-fire ic-fire"></i> 최신 등록 상품
+		<a href="searchProduct.jsp" class="cap-more">전체 상품 보기 <i class="bi bi-chevron-right"></i></a>
 		</caption>
 		<thead>
    		<tr>
@@ -266,7 +277,7 @@ $(document).ready(function(){
    		</thead>
    		
    		<tbody id="allProduct">
-   		<%for(int i=0; i<list.size(); i++){%>
+   		<%for(int i=0; i<=10; i++){%>
    		<%
    			// [파트 3] 숨김 상품은 목록에 안 보이게
    			String prodStat = list.get(i).getProd_stat();
