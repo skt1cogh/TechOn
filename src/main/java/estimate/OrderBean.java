@@ -13,6 +13,7 @@ public class OrderBean {
 	private int total_price;
 	private String order_status;
 	private Timestamp order_date;
+	private String order_type;
 
 	public int getOrder_num() {
 		return order_num;
@@ -61,5 +62,11 @@ public class OrderBean {
 	}
 	public void setOrder_date(Timestamp order_date) {
 		this.order_date = order_date;
+	}
+	public String getOrder_type() {
+		return order_type;
+	}
+	public void setOrder_type(String order_type) {
+		this.order_type = order_type;
 	}
 }

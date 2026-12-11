@@ -23,6 +23,9 @@ public class OrderDao {
 	private static OrderDao odao;
 	Context initContext;
 
+	// 대여 주문용으로 ORDERS_ITEM.prod_num에 넣을 PRODUCT 테이블의 상품 번호 (실제 존재하는 prod_num으로 변경하세요)
+	private static final int RENTAL_ORDER_PROD_NUM = 1;
+
 	public static OrderDao getInstance() {
 		if (odao == null) {
 			odao = new OrderDao();
@@ -79,8 +82,8 @@ public class OrderDao {
 			total_price += item.getTotalPrice();
 		}
 
-		String sql = "insert into orders(order_num, mem_num, receiver, phone, address, total_price, order_status, order_date) "
-				+ "values(seq_orders.nextval, ?, ?, ?, ?, ?, '주문완료', sysdate)";
+		String sql = "insert into orders(order_num, mem_num, receiver, phone, address, total_price, order_status, order_date, order_type) "
+				+ "values(seq_orders.nextval, ?, ?, ?, ?, ?, '주문완료', sysdate, '상품')";
 		try {
 			pstmt = conn.prepareStatement(sql);
 			pstmt.setInt(1, ob.getMem_num());
@@ -130,6 +133,57 @@ public class OrderDao {
 				} catch (SQLException e) {
 					e.printStackTrace();
 				}
+			}
+		}
+
+		return cnt;
+	}
+
+	// 대여 내역 -> 주문 테이블(ORDERS, ORDERS_ITEM) 저장
+	public int insertRentalOrder(int mem_num, String receiver, String phone, String address, int total_price) {
+		int cnt = -1;
+
+		String sql = "insert into orders(order_num, mem_num, receiver, phone, address, total_price, order_status, order_date, order_type) "
+				+ "values(seq_orders.nextval, ?, ?, ?, ?, ?, '주문완료', sysdate, '대여')";
+		try {
+			pstmt = conn.prepareStatement(sql);
+			pstmt.setInt(1, mem_num);
+			pstmt.setString(2, receiver);
+			pstmt.setString(3, phone);
+			pstmt.setString(4, address);
+			pstmt.setInt(5, total_price);
+			cnt = pstmt.executeUpdate();
+		} catch (SQLException e) {
+			e.printStackTrace();
+		} finally {
+			try {
+				if (pstmt != null)
+					pstmt.close();
+			} catch (SQLException e) {
+				e.printStackTrace();
+			}
+		}
+
+		if (cnt <= 0) {
+			return -1;
+		}
+
+		String sqlItem = "insert into orders_item(oitem_num, order_num, prod_num, qty, unit_price) "
+				+ "values(seq_orders_item.nextval, seq_orders.currval, ?, 1, ?)";
+		try {
+			pstmt = conn.prepareStatement(sqlItem);
+			pstmt.setInt(1, RENTAL_ORDER_PROD_NUM);
+			pstmt.setInt(2, total_price);
+			cnt += pstmt.executeUpdate();
+		} catch (SQLException e) {
+			e.printStackTrace();
+			cnt = -1;
+		} finally {
+			try {
+				if (pstmt != null)
+					pstmt.close();
+			} catch (SQLException e) {
+				e.printStackTrace();
 			}
 		}
 
@@ -191,9 +245,9 @@ public class OrderDao {
 	// 내 주문 목록 (페이징)
 	public ArrayList<OrderBean> getMyOrderList(int mem_num, int start, int end) {
 		ArrayList<OrderBean> lists = new ArrayList<OrderBean>();
-		String sql = "select order_num, mem_num, receiver, phone, address, total_price, order_status, order_date ";
-		sql += "from (select rownum as rank, order_num, mem_num, receiver, phone, address, total_price, order_status, order_date ";
-		sql += "from (select order_num, mem_num, receiver, phone, address, total_price, order_status, order_date ";
+		String sql = "select order_num, mem_num, receiver, phone, address, total_price, order_status, order_date, order_type ";
+		sql += "from (select rownum as rank, order_num, mem_num, receiver, phone, address, total_price, order_status, order_date, order_type ";
+		sql += "from (select order_num, mem_num, receiver, phone, address, total_price, order_status, order_date, order_type ";
 		sql += "from orders where mem_num=? ";
 		sql += "order by order_num desc)) ";
 		sql += "where rank between ? and ? ";
@@ -221,9 +275,17 @@ public class OrderDao {
 		return lists;
 	}
 
-	// 주문 취소 + 재고 되돌리기
+	// 주문 취소 + 상품 주문이면 재고 복구 / 대여 주문이면 대여 상태 복구(재결제 가능하도록)
 	public int cancelOrder(int order_num, int mem_num) {
 		int cnt = -1;
+		String orderType = null;
+		int totalPrice = 0;
+
+		OrderBean ob = getOrder(order_num);
+		if (ob != null) {
+			orderType = ob.getOrder_type();
+			totalPrice = ob.getTotal_price();
+		}
 
 		String sql = "update orders set order_status='주문취소' "
 				+ "where order_num=? and mem_num=? and order_status='주문완료'";
@@ -244,6 +306,30 @@ public class OrderDao {
 		}
 
 		if (cnt <= 0) {
+			return cnt;
+		}
+
+		if ("대여".equals(orderType)) {
+			String sqlRental = "update rental set rental_status='취소' "
+					+ "where rental_num = ("
+					+ "  select max(rental_num) from rental "
+					+ "  where mem_num=? and rental_cost=? and rental_status='결제 완료'"
+					+ ")";
+			try {
+				pstmt = conn.prepareStatement(sqlRental);
+				pstmt.setInt(1, mem_num);
+				pstmt.setInt(2, totalPrice);
+				pstmt.executeUpdate();
+			} catch (SQLException e) {
+				e.printStackTrace();
+			} finally {
+				try {
+					if (pstmt != null)
+						pstmt.close();
+				} catch (SQLException e) {
+					e.printStackTrace();
+				}
+			}
 			return cnt;
 		}
 
@@ -270,7 +356,6 @@ public class OrderDao {
 
 		return cnt;
 	}
-
 
 	// 통계: 최근 7일 날짜별 매출 (취소 주문 제외, 주문 없는 날은 0)
 	public ArrayList<StatBean> getDailySales() {
@@ -536,6 +621,7 @@ public class OrderDao {
 		ob.setTotal_price(rs.getInt("total_price"));
 		ob.setOrder_status(rs.getString("order_status"));
 		ob.setOrder_date(rs.getTimestamp("order_date"));
+		ob.setOrder_type(rs.getString("order_type"));
 		return ob;
 	}
 }

@@ -154,11 +154,16 @@
 	</div>
 
 	<div class="button-row">
-		<input type="button" class="btn-outline" value="목록으로" onclick="location.href='list.jsp'">
+		<input type="button" class="rental-btn btn-outline" value="목록으로" onclick="location.href='list.jsp'">
 	<%
 		if(status.equals("신청완료")){
 	%>
-		<input type="button" class="rental-btn" value="신청 취소" onclick="checkCancel('<%=rb.getRental_num()%>')">
+		<input type="button" class="rental-btn btn-cancel" value="신청 취소" onclick="checkCancel('<%=rb.getRental_num()%>')">
+	<%
+		}
+		if(!status.equals("취소")){
+	%>
+		<input type="button" class="rental-btn" value="결제하기" onclick="location.href='rentalOrderPro.jsp?rental_num=<%=rb.getRental_num()%>'">
 	<%
 		}
 	%>

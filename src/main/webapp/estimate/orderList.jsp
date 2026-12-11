@@ -41,6 +41,11 @@
 <style>
 	.badge-cancel { display: inline-block; padding: 2px 10px; border-radius: 20px; font-size: 12px;
 		font-weight: 700; background-color: #fdecec; color: #e03131; }
+	.type-badge { display: inline-block; padding: 2px 9px; border-radius: 6px; font-size: 12px;
+		font-weight: 700; background-color: #f1f3f5; color: #343a40; }
+	.type-rental { background-color: #e7f5ff; color: #1971c2; }
+	.type-repair { background-color: #fff4e6; color: #d9480f; }
+	.type-product { background-color: #ebfbee; color: #2b8a3e; }
 </style>
 	<h2 class="page-title">주문 내역</h2>
 	<p class="page-desc">주문 <%=count %>건 · 주문 번호를 누르면 주문 상품과 배송 정보를 볼 수 있어요.</p>
@@ -49,6 +54,7 @@
 		<table class="cart-table">
 			<tr>
 				<th>주문 번호</th>
+				<th>주문 종류</th>
 				<th>받는 분</th>
 				<th>결제 금액</th>
 				<th>주문일</th>
@@ -58,11 +64,22 @@
 	if(lists.size() == 0){
 %>
 			<tr>
-				<td colspan="5">주문 내역이 없습니다.</td>
+				<td colspan="6">주문 내역이 없습니다.</td>
 			</tr>
 <%
 	}else{
 		for(OrderBean ob : lists){
+			String orderType = ob.getOrder_type() != null ? ob.getOrder_type().trim() : "";
+			String typeLabel = "상품 주문";
+			String typeClass = "type-product";
+
+			if("대여".equals(orderType)){
+				typeLabel = "대여";
+				typeClass = "type-rental";
+			}else if("수리".equals(orderType)){
+				typeLabel = "수리";
+				typeClass = "type-repair";
+			}
 %>
 			<tr>
 				<td>
@@ -70,6 +87,7 @@
 						<%=ob.getOrder_num() %>
 					</a>
 				</td>
+				<td><span class="type-badge <%=typeClass %>"><%=typeLabel %></span></td>
 				<td><%=ob.getReceiver() %></td>
 				<td class="money"><b><%=df.format(ob.getTotal_price()) %>원</b></td>
 				<td><%=sdf.format(ob.getOrder_date()) %></td>
