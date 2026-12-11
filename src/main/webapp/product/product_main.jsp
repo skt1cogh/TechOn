@@ -137,7 +137,7 @@ $(document).ready(function(){
 	<ul class="cat-list">
 	
 		<li>
-			<a href="searchProduct.jsp">PC본체</a>          <!-- 왼쪽 검정 칸에 보이는 글자 -->
+			<a href="searchProduct.jsp?pc=pc">PC본체</a>          <!-- 왼쪽 검정 칸에 보이는 글자 -->
 			
 		</li>
 

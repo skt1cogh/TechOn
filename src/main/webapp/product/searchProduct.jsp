@@ -18,12 +18,20 @@
 	if (keyword == null) keyword = "";
 
 	ProductDao pdao = ProductDao.getInstance();
+	
+	ArrayList<ProductBean> plist = null;
 
-	ArrayList<ProductBean> plist = pdao.searchProductButton(keyword);
+	plist = pdao.searchProductButton(keyword);
 
 	DecimalFormat df = new DecimalFormat("###,###");
 
 	String requestFd = request.getContextPath();
+	
+	
+	String pc = request.getParameter("pc");
+	if ("pc".equals(pc)) {
+		plist = pdao.selectByCategory("pc");
+	}
 %>
 
 
