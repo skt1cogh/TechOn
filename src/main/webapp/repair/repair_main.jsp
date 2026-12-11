@@ -109,6 +109,7 @@
 				<div class="method-row">
 					<label class="choice"><input type="radio" name="repair_method" value="방문" checked> 방문 (매장에 직접 맡기기)</label>
 					<label class="choice"><input type="radio" name="repair_method" value="출장"> 출장 (기사님 방문)</label>
+					<label class="choice"><input type="radio" name="repair_method" value="택배"> 택배 (택배로 보내기)</label>
 				</div>
 
 				<p class="field-help">수리 비용은 기기를 진단한 뒤 관리자가 안내해 드립니다.</p>

@@ -35,6 +35,12 @@
 			location.href = "repairCancelPro.jsp?repair_num=" + repair_num;
 		}
 	}
+	function checkPay(repair_num, costText){
+		var answer = confirm("수리 비용 " + costText + "원을 결제하시겠습니까?");
+		if(answer){
+			location.href = "repairOrderPro.jsp?repair_num=" + repair_num;
+		}
+	}
 </script>
 </head>
 <body class="rental-page">
@@ -60,7 +66,7 @@
 				<th>상태</th>
 				<th>신청일</th>
 				<th>신청서</th>
-				<th>신청 취소</th>
+				<th>신청 취소 / 결제</th>
 			</tr>
 		<%
 			if(lists.size() == 0){
@@ -71,9 +77,11 @@
 					String statusClass = "completed";
 					if(status.equals("접수대기") || status.equals("검토중")){
 						statusClass = "waiting";
-					}else if(status.equals("수리중")){
+					}else if(status.equals("수리중") || status.equals("진단완료")){
 						statusClass = "renting";
 					}
+
+					String costStr = df.format(rb.getRepair_cost());
 		%>
 			<tr>
 				<td><%=rb.getRepair_num()%></td>
@@ -85,7 +93,7 @@
 					if(rb.getRepair_cost() == 0){
 						out.print("견적 대기");
 					}else{
-						out.print(df.format(rb.getRepair_cost()) + "원");
+						out.print(costStr + "원");
 					}
 				%>
 				</td>
@@ -94,9 +102,17 @@
 				<td><input type="button" value="보기" class="btn-small btn-view" onclick="location.href='repairView.jsp?repair_num=<%=rb.getRepair_num()%>'"></td>
 				<td>
 				<%
-					if(status.equals("접수대기")){
+					if("접수대기".equals(status)){
 				%>
 					<input type="button" value="취소" class="btn-small" onclick="checkCancel('<%=rb.getRepair_num()%>')">
+				<%
+					}else if("진단완료".equals(status) && rb.getRepair_cost() > 0){
+				%>
+					<input type="button" value="결제하기" class="btn-small btn-view" onclick="checkPay('<%=rb.getRepair_num()%>', '<%=costStr%>')">
+				<%
+					}else if("결제 완료".equals(status)){
+				%>
+					<input type="button" value="결제 완료" class="btn-small" disabled>
 				<%
 					}else{
 						out.print("-");
