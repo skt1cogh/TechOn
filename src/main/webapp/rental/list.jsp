@@ -35,6 +35,9 @@
 			location.href = "rentalCancelPro.jsp?rental_num=" + rental_num;
 		}
 	}
+	function goPay(rental_num){
+		location.href = "<%=request.getContextPath()%>/common/payForm.jsp?type=rental&rental_num=" + rental_num;
+	}
 </script>
 </head>
 <body class="rental-page">
@@ -103,7 +106,7 @@
 				<%
 					}else if("신청완료".equals(status)){
 				%>
-					<input type="button" value="결제하기" class="btn-small btn-view" onclick="location.href='rentalOrderPro.jsp?rental_num=<%=rb.getRental_num()%>'">
+					<input type="button" value="결제하기" class="btn-small btn-view" onclick="goPay('<%=rb.getRental_num()%>')">
 				<%
 					}else{
 						out.print("-");

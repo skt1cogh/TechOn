@@ -35,11 +35,8 @@
 			location.href = "repairCancelPro.jsp?repair_num=" + repair_num;
 		}
 	}
-	function checkPay(repair_num, costText){
-		var answer = confirm("수리 비용 " + costText + "원을 결제하시겠습니까?");
-		if(answer){
-			location.href = "repairOrderPro.jsp?repair_num=" + repair_num;
-		}
+	function goPay(repair_num){
+		location.href = "<%=request.getContextPath()%>/common/payForm.jsp?type=repair&repair_num=" + repair_num;
 	}
 </script>
 </head>
@@ -108,7 +105,7 @@
 				<%
 					}else if("진단완료".equals(status) && rb.getRepair_cost() > 0){
 				%>
-					<input type="button" value="결제하기" class="btn-small btn-view" onclick="checkPay('<%=rb.getRepair_num()%>', '<%=costStr%>')">
+					<input type="button" value="결제하기" class="btn-small btn-view" onclick="goPay('<%=rb.getRepair_num()%>')">
 				<%
 					}else if("결제 완료".equals(status)){
 				%>

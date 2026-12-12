@@ -67,7 +67,7 @@
 			document.orderForm.address.focus();
 			return false;
 		}
-		return confirm('주문하시겠습니까?');
+		return true;
 	}
 </script>
 
@@ -116,7 +116,7 @@
 		</table>
 	</div>
 
-	<form name="orderForm" method="post" action="orderPro.jsp" onsubmit="return orderCheck()">
+	<form name="orderForm" method="post" action="<%=request.getContextPath()%>/common/payForm.jsp?type=product" onsubmit="return orderCheck()">
 
 		<!-- 배송 정보 -->
 		<h3 class="section-title">배송 정보</h3>
