@@ -740,32 +740,42 @@ String sql = "update product set category_code = ? , prod_stat = ? , prod_name =
 		
 		ArrayList<ProductBean> plist = new ArrayList<ProductBean>();
 		
-		sql += "select * from product where (upper(prod_name) like ? or upper(company) like ?) and category_code=? and spec_detail like ? ";
+		// 카테고리 조건을 빼고 시작
+		sql += "select * from product where (upper(prod_name) like ? or upper(company) like ?) ";
 		
-		for(int i=0; i<specSplit.length-1; i++) { 
+		//  카테고리가 있을 때만 조건 추가
+		if(!middle.isEmpty()) {
+			sql += " and category_code=? ";
+		}
+		
+		// [수정] 스펙 조건 (스펙 개수만큼)
+		for(int i=0; i<specSplit.length; i++) { 
 			sql += " and spec_detail like ? ";
 		}
 		
 		if(sort.equals("expensive")) {
-			sql += "order by price desc";
+			sql += " order by price desc";
 		}else if(sort.equals("cheap")) {
-			sql += "order by price asc";
+			sql += " order by price asc";
 		}else{
-			sql += "order by prod_num desc";
+			sql += " order by prod_num desc";
 		}
-		
 		
 		try {
 			pstmt = conn.prepareStatement(sql);
 			
-			pstmt.setString(1, "%"+searchUpper+"%");
-			pstmt.setString(2, "%"+searchUpper+"%");
-			pstmt.setString(3, middle);
+			int idx = 1;   // [수정] ? 번호를 차례대로 셀 변수
 			
-			for(int i=0; i<specSplit.length; i++) {
-				pstmt.setString(i+4, "%"+ specSplit[i] + "%"); 
+			pstmt.setString(idx++, "%"+searchUpper+"%");   // 1번
+			pstmt.setString(idx++, "%"+searchUpper+"%");   // 2번
+			
+			if(!middle.isEmpty()) {
+				pstmt.setString(idx++, middle);            // 카테고리 있을 때만 3번
 			}
 			
+			for(int i=0; i<specSplit.length; i++) {
+				pstmt.setString(idx++, "%"+ specSplit[i] + "%");   // 그다음 번호부터 스펙
+			}
 			
 			rs = pstmt.executeQuery();
 			
@@ -786,7 +796,6 @@ String sql = "update product set category_code = ? , prod_stat = ? , prod_name =
 				
 				plist.add(pb);
 			}
-	
 			
 		} catch (SQLException e) {
 			e.printStackTrace();
@@ -799,12 +808,11 @@ String sql = "update product set category_code = ? , prod_stat = ? , prod_name =
 			} catch (SQLException e) {
 				e.printStackTrace();
 			}
-	}
-	
-	return plist;
-	
+		}
 		
-	} // 상품 필터 검색 후 정렬
+		return plist;
+		
+	} // 상품 필터 검색 후 정렬 (카테고리 없어도 동작)
 	
 	public ArrayList<ProductBean> selectByCategory(String category) {
 		
@@ -853,7 +861,12 @@ String sql = "update product set category_code = ? , prod_stat = ? , prod_name =
 	return plist;
 		
 		
-	}
+	} // 카테고리별 상품 조회
+	
+	public void selectMainProduct() {
+		
+		String sql = "";
+	} // 메인화면에 보여줄 상품
 	
 	
 	

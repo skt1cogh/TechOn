@@ -22,7 +22,7 @@
 	
 	
 	
-	if( !spec.equals("") || !middle.equals("") || !spec.equals("") ){
+	if( !spec.equals("") || !middle.equals("") || !search.equals("") ){
 		plist = pdao.sortProductFilter(sort, middle, spec, search);
 	}else{
 		plist = pdao.sortProduct(sort);

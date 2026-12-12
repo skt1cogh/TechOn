@@ -5,6 +5,11 @@
 <%@page import="product.ProductDao"%>
 <%@ page language="java" contentType="text/html; charset=UTF-8"
     pageEncoding="UTF-8"%>
+
+
+
+
+</script>
 <%
 	String category = request.getParameter("category");
 	String spec = request.getParameter("spec");

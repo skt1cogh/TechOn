@@ -334,3 +334,10 @@
 
 .sp-top-btns { display:flex; gap:8px; margin:10px 0 4px; }
 .sp-top-btns button { flex:1; }
+
+/* 필터검색/초기화 버튼은 처음부터 보이게 */
+.sp-side .sp-spec { display: block; }
+
+/* 세부 스펙 칸은 내용이 없을 때만 숨김 */
+.sp-spec #mainFilterBody:empty { display: none; }
+.sp-spec #mainFilterBody:empty + .sp-spec-btns { margin-top: 0; }

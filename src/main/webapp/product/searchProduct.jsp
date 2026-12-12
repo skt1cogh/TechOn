@@ -5,7 +5,7 @@
 <%@ page language="java" contentType="text/html; charset=UTF-8"
     pageEncoding="UTF-8"%>
 <link rel="stylesheet" href="<%=request.getContextPath()%>/css/main.css?v=12">
-<link rel="stylesheet" href="<%=request.getContextPath()%>/css/searchProduct.css?v=6">
+<link rel="stylesheet" href="<%=request.getContextPath()%>/css/searchProduct.css?v=7">
 <style type="text/css">
 	/* 상품 표 안의 링크만 (헤더에는 적용 안 되게) */
 .prod-tbl a, .prod-tbl a:visited {
