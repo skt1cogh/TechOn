@@ -188,6 +188,9 @@ public class CommunityDao {
         }
 
         if (hot) {
+            
+            sql += "and (select count(*) from board_like l "
+                + "where l.board_num=c.board_num) >= 5 ";
             sql += "order by actual_like_count desc, "
                 + "c.view_count desc, c.board_num desc";
         } else {
@@ -326,12 +329,12 @@ public class CommunityDao {
     }
 
 
-    public ArrayList<String> getImageNames(int board_num) {
+    public ArrayList<Integer> getImageNums(int board_num) {
 
-        ArrayList<String> lists = new ArrayList<String>();
+        ArrayList<Integer> lists = new ArrayList<Integer>();
 
-        String sql = "select image_name from board_image "
-                   + "where board_num=? order by image_num";
+        String sql = "select image_num from board_image "
+            + "where board_num=? order by image_num";
 
         try (Connection conn = getConnection();
              PreparedStatement pstmt = conn.prepareStatement(sql)) {
@@ -341,6 +344,36 @@ public class CommunityDao {
             try (ResultSet rs = pstmt.executeQuery()) {
 
                 while (rs.next()) {
+
+                    lists.add(rs.getInt("image_num"));
+                }
+            }
+
+            return lists;
+
+        } catch (Exception e) {
+
+            throw new IllegalStateException("사진 조회 실패", e);
+        }
+    }
+
+
+    public ArrayList<String> getImageNames(int board_num) {
+
+        ArrayList<String> lists = new ArrayList<String>();
+
+        String sql = "select image_name from board_image "
+            + "where board_num=? order by image_num";
+
+        try (Connection conn = getConnection();
+             PreparedStatement pstmt = conn.prepareStatement(sql)) {
+
+            pstmt.setInt(1, board_num);
+
+            try (ResultSet rs = pstmt.executeQuery()) {
+
+                while (rs.next()) {
+
                     lists.add(rs.getString("image_name"));
                 }
             }
@@ -349,9 +382,7 @@ public class CommunityDao {
 
         } catch (Exception e) {
 
-            e.printStackTrace();
-
-            return lists;
+            throw new IllegalStateException("사진 조회 실패", e);
         }
     }
 
@@ -361,7 +392,7 @@ public class CommunityDao {
         return getImageName(image_num, 0);
     }
 
-    
+    // 차단·삭제 게시글의 첨부 이미지도 관리자만 열람
     public String getImageName(int image_num, int mem_num) {
 
         String sql = "select i.image_name from board_image i "
