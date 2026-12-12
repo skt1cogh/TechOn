@@ -183,6 +183,67 @@
     overflow-wrap: anywhere;
 }
 
+
+.comment-delete-form {
+    float: right;
+    margin: 0;
+}
+
+.comment-delete-btn {
+    background-color: white;
+    color: #b91c1c;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    padding: 4px 10px;
+    font-size: 12px;
+    cursor: pointer;
+}
+
+.comment-delete-btn:hover {
+    background-color: #fef2f2;
+}
+
+.comment-edit-btn {
+    float: right;
+    margin-right: 6px;
+    background-color: white;
+    color: #2563eb;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    padding: 4px 10px;
+    font-size: 12px;
+    cursor: pointer;
+}
+
+.comment-edit-btn:hover {
+    background-color: #eff6ff;
+}
+
+.comment-edit-form {
+    clear: both;
+    margin-top: 12px;
+    text-align: right;
+}
+
+.comment-edit-form[hidden], .comment-content[hidden] {
+    display: none;
+}
+
+.comment-edit-form textarea {
+    width: 100%;
+    height: 100px;
+    padding: 10px;
+    border: 1px solid #ccc;
+    border-radius: 5px;
+    box-sizing: border-box;
+    resize: vertical;
+    margin-bottom: 10px;
+}
+
+.comment-content {
+    clear: both;
+}
+
 .comment-form {
     margin-top: 20px;
     text-align: right;
@@ -270,6 +331,45 @@
 
             document.commentForm.content.focus();
 
+            return false;
+        }
+
+        return true;
+    }
+
+    function commentEditOpen(comment_num){
+
+        var form = document.getElementById("commentEditForm-" + comment_num);
+        var body = document.getElementById("commentBody-" + comment_num);
+
+        form.hidden = false;
+        body.hidden = true;
+        form.elements["content"].focus();
+    }
+
+    function commentEditCancel(comment_num){
+
+        var form = document.getElementById("commentEditForm-" + comment_num);
+        var body = document.getElementById("commentBody-" + comment_num);
+
+        form.reset();
+        form.hidden = true;
+        body.hidden = false;
+    }
+
+    function commentEditCheck(form){
+
+        var value = form.elements["content"].value;
+
+        if(value.trim() == ""){
+            alert("댓글 내용을 입력하세요.");
+            form.elements["content"].focus();
+            return false;
+        }
+
+        if(new TextEncoder().encode(value).length > 1000){
+            alert("댓글은 1000바이트 이내로 입력하세요.");
+            form.elements["content"].focus();
             return false;
         }
 
@@ -578,7 +678,7 @@
                 for(BoardCommentBean bcb : comments){
         %>
 
-            <div class="comment-item">
+            <div class="comment-item" id="comment-<%=bcb.getComment_num()%>">
 
                 <span class="comment-writer">
 
@@ -593,7 +693,69 @@
 
                 </span>
 
-                <div class="comment-content"><%=CommunityUtilDao.html(bcb.getContent())%></div>
+                <% if(!moderated && mem_num > 0
+                    && (mem_num == bcb.getMem_num() || admin)){ %>
+
+                    <form method="post" action="commentDeletePro.jsp"
+                        class="comment-delete-form"
+                        onsubmit="return confirm('댓글을 삭제하시겠습니까?');">
+
+                        <input type="hidden" name="board_num"
+                            value="<%=board_num%>">
+
+                        <input type="hidden" name="comment_num"
+                            value="<%=bcb.getComment_num()%>">
+
+                        <input type="hidden" name="csrf"
+                            value="<%=CommunityUtilDao.html(csrf)%>">
+
+                        <input type="submit" value="삭제"
+                            class="comment-delete-btn">
+
+                    </form>
+
+                <% } %>
+
+                <% if(!moderated && mem_num > 0
+                    && mem_num == bcb.getMem_num()){ %>
+
+                    <input type="button" value="수정"
+                        class="comment-edit-btn"
+                        onclick="commentEditOpen(<%=bcb.getComment_num()%>)">
+
+                <% } %>
+
+                <div class="comment-content" id="commentBody-<%=bcb.getComment_num()%>"><%=CommunityUtilDao.html(bcb.getContent())%></div>
+
+                <% if(!moderated && mem_num > 0
+                    && mem_num == bcb.getMem_num()){ %>
+
+                    <form method="post" action="commentUpdatePro.jsp"
+                        class="comment-edit-form"
+                        id="commentEditForm-<%=bcb.getComment_num()%>"
+                        onsubmit="return commentEditCheck(this);" hidden>
+
+                        <input type="hidden" name="board_num"
+                            value="<%=board_num%>">
+
+                        <input type="hidden" name="comment_num"
+                            value="<%=bcb.getComment_num()%>">
+
+                        <input type="hidden" name="csrf"
+                            value="<%=CommunityUtilDao.html(csrf)%>">
+
+                        <textarea name="content" maxlength="1000" aria-label="댓글 수정 내용"><%=CommunityUtilDao.html(bcb.getContent())%></textarea>
+
+                        <input type="submit" value="수정 완료"
+                            class="content-btn">
+
+                        <input type="button" value="취소"
+                            class="content-btn"
+                            onclick="commentEditCancel(<%=bcb.getComment_num()%>)">
+
+                    </form>
+
+                <% } %>
 
             </div>
 

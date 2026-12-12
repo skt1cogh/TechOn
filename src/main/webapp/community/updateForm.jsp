@@ -95,6 +95,27 @@
     max-width: 200px;
     max-height: 200px;
     margin: 5px;
+    display: block;
+}
+
+.update-image-item {
+    display: inline-block;
+    vertical-align: top;
+    padding: 10px;
+    margin: 5px;
+    border: 1px solid #ddd;
+    border-radius: 5px;
+}
+
+.update-image-item label {
+    color: #b91c1c;
+    cursor: pointer;
+}
+
+.update-image-help {
+    font-size: 13px;
+    color: #666;
+    margin-top: 10px;
 }
 
 .update-buttons {
@@ -152,6 +173,7 @@
 
     <form name="myform" method="post"
         action="updatePro.jsp"
+        enctype="multipart/form-data"
         onsubmit="return check()">
 
         <input type="hidden" name="board_num"
@@ -236,6 +258,8 @@
                                         .replace("+", "%20");
                         %>
 
+                        <div class="update-image-item">
+
                             <img class="update-image"
                                 src="<%=CommunityUtilDao.html(imageUrl)%>"
                                 alt="첨부 사진"
@@ -249,12 +273,33 @@
 
                             </span>
 
+                            <label>
+                                <input type="checkbox" name="delete_image"
+                                    value="<%=CommunityUtilDao.html(image_name)%>">
+                                사진 삭제
+                            </label>
+
+                        </div>
+
                         <% } %>
 
                     <% } %>
 
                 </td>
 
+            </tr>
+
+            <tr>
+                <th>새 사진 첨부</th>
+                <td>
+                    <input type="file" name="image"
+                        accept="image/jpeg,image/png,image/gif,image/webp">
+                    <div class="update-image-help">
+                        JPG, PNG, GIF, WEBP / 요청 전체 10MB 이내<br>
+                        기존 사진은 삭제를 체크하지 않으면 유지됩니다.<br>
+                        새 사진은 수정 버튼을 누르면 추가됩니다.
+                    </div>
+                </td>
             </tr>
 
         </table>
