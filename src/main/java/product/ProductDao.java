@@ -741,7 +741,7 @@ String sql = "update product set category_code = ? , prod_stat = ? , prod_name =
 		ArrayList<ProductBean> plist = new ArrayList<ProductBean>();
 		
 		// 카테고리 조건을 빼고 시작
-		sql += "select * from product where (upper(prod_name) like ? or upper(company) like ?) ";
+		sql += "select * from product where (upper(prod_name) like ? or upper(company) like ? or upper(spec_detail) like ?) ";
 		
 		//  카테고리가 있을 때만 조건 추가
 		if(!middle.isEmpty()) {
@@ -768,6 +768,7 @@ String sql = "update product set category_code = ? , prod_stat = ? , prod_name =
 			
 			pstmt.setString(idx++, "%"+searchUpper+"%");   // 1번
 			pstmt.setString(idx++, "%"+searchUpper+"%");   // 2번
+			pstmt.setString(idx++, "%"+searchUpper+"%");   
 			
 			if(!middle.isEmpty()) {
 				pstmt.setString(idx++, middle);            // 카테고리 있을 때만 3번
