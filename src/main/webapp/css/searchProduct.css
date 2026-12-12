@@ -341,3 +341,12 @@
 /* 세부 스펙 칸은 내용이 없을 때만 숨김 */
 .sp-spec #mainFilterBody:empty { display: none; }
 .sp-spec #mainFilterBody:empty + .sp-spec-btns { margin-top: 0; }
+/* ===== 페이지 번호 ===== */
+.sp-pager { display:flex; justify-content:center; gap:6px; margin:24px 0; }
+.sp-pager .pg {
+	min-width:36px; height:36px; padding:0 10px;
+	border:1px solid #e5e7eb; border-radius:8px; background:#fff;
+	font:inherit; font-size:13px; color:#111827; cursor:pointer;
+}
+.sp-pager .pg:hover { border-color:#111827; }
+.sp-pager .pg.on { background:#111827; border-color:#111827; color:#fff; font-weight:700; }

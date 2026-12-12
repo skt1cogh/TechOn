@@ -7,27 +7,21 @@
 <%
 	request.setCharacterEncoding("UTF-8");
 
-	String sort = request.getParameter("sort");
+	String sort   = request.getParameter("sort");
 	String middle = request.getParameter("middle");
 	String search = request.getParameter("search");
-	String spec = request.getParameter("spec");
-	
-	
-	ProductDao pdao = ProductDao.getInstance();
-	
-	ArrayList<ProductBean> plist = null;
-	
-	
-	
-	plist = pdao.sortProductFilter(sort, middle, spec, search);
+	String spec   = request.getParameter("spec");
+	if (sort == null) sort = "";
+	if (middle == null) middle = "";
+	if (search == null) search = "";
+	if (spec == null) spec = "";
 
-	
-	
-	
-	  
-	
+	ProductDao pdao = ProductDao.getInstance();
+
+	// 정렬 : 지금 조건 그대로 + 정렬
+	ArrayList<ProductBean> plist = pdao.sortProductFilter(sort, middle, spec, search.trim());
+
 	DecimalFormat df = new DecimalFormat("###,###");
-	
 	String requestFd = request.getContextPath();
 %>
 

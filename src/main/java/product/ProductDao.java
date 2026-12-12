@@ -731,89 +731,191 @@ String sql = "update product set category_code = ? , prod_stat = ? , prod_name =
 	} // 상품 필터 검색(검색어까지 추가)
 
 	public ArrayList<ProductBean> sortProductFilter(String sort, String middle, String spec, String search) {
-		
-		String sql = "";
-		
-		String searchUpper = search.toUpperCase();
-		
-		String[] specSplit = spec.split("\\|");
-		
+
 		ArrayList<ProductBean> plist = new ArrayList<ProductBean>();
-		
-		// 카테고리 조건을 빼고 시작
-		sql += "select * from product where (upper(prod_name) like ? or upper(company) like ? or upper(spec_detail) like ?) ";
-		
-		//  카테고리가 있을 때만 조건 추가
-		if(!middle.isEmpty()) {
-			sql += " and category_code=? ";
+		String searchUpper = search.toUpperCase();
+		String[] specSplit = spec.split("\\|");
+
+		// 숨김 제외 + 검색어(상품명/제조사/세부스펙)
+		String sql = "select * from product where (prod_stat != '숨김' or prod_stat is null) "
+		           + " and (upper(prod_name) like ? or upper(company) like ? or upper(spec_detail) like ?) ";
+
+		// 카테고리가 있을 때만
+		if (!middle.isEmpty()) {
+			sql += " and category_code = ? ";
 		}
-		
-		// [수정] 스펙 조건 (스펙 개수만큼)
-		for(int i=0; i<specSplit.length; i++) { 
+
+		// 스펙 (체크한 개수만큼)
+		for (int i = 0; i < specSplit.length; i++) {
 			sql += " and spec_detail like ? ";
 		}
-		
-		if(sort.equals("expensive")) {
-			sql += " order by price desc";
-		}else if(sort.equals("cheap")) {
-			sql += " order by price asc";
-		}else{
-			sql += " order by prod_num desc";
-		}
-		
+
+		// 정렬 (빈 값이면 최신순)
+		if (sort.equals("expensive"))  sql += " order by price desc";
+		else if (sort.equals("cheap")) sql += " order by price asc";
+		else                           sql += " order by prod_num desc";
+
 		try {
 			pstmt = conn.prepareStatement(sql);
-			
-			int idx = 1;   // [수정] ? 번호를 차례대로 셀 변수
-			
-			pstmt.setString(idx++, "%"+searchUpper+"%");   // 1번
-			pstmt.setString(idx++, "%"+searchUpper+"%");   // 2번
-			pstmt.setString(idx++, "%"+searchUpper+"%");   
-			
-			if(!middle.isEmpty()) {
-				pstmt.setString(idx++, middle);            // 카테고리 있을 때만 3번
+
+			int idx = 1;
+			pstmt.setString(idx++, "%" + searchUpper + "%");   // 상품명
+			pstmt.setString(idx++, "%" + searchUpper + "%");   // 제조사
+			pstmt.setString(idx++, "%" + searchUpper + "%");   // 세부스펙
+			if (!middle.isEmpty()) {
+				pstmt.setString(idx++, middle);                // 카테고리
 			}
-			
-			for(int i=0; i<specSplit.length; i++) {
-				pstmt.setString(idx++, "%"+ specSplit[i] + "%");   // 그다음 번호부터 스펙
+			for (int i = 0; i < specSplit.length; i++) {
+				pstmt.setString(idx++, "%" + specSplit[i] + "%");   // 스펙
 			}
-			
+
 			rs = pstmt.executeQuery();
-			
-			while(rs.next()) {
-				
+
+			while (rs.next()) {
 				ProductBean pb = new ProductBean();
-				
 				pb.setProd_num(rs.getInt("prod_num"));
-				pb.setCategory_code(rs.getString("category_code")); 
-				pb.setProd_name(rs.getString("prod_name")); 
-				pb.setCompany(rs.getString("company")); 
-				pb.setPrice(rs.getInt("price")); 
-				pb.setStock(rs.getInt("stock")); 
-				pb.setSpec_detail(rs.getString("spec_detail")); 
-				pb.setProd_img(rs.getString("prod_img")); 
-				pb.setProd_stat(rs.getString("prod_stat")); 
-				pb.setProd_date(rs.getString("prod_date")); 
-				
+				pb.setCategory_code(rs.getString("category_code"));
+				pb.setProd_name(rs.getString("prod_name"));
+				pb.setCompany(rs.getString("company"));
+				pb.setPrice(rs.getInt("price"));
+				pb.setStock(rs.getInt("stock"));
+				pb.setSpec_detail(rs.getString("spec_detail"));
+				pb.setProd_img(rs.getString("prod_img"));
+				pb.setProd_stat(rs.getString("prod_stat"));
+				pb.setProd_date(rs.getString("prod_date"));
 				plist.add(pb);
 			}
-			
+
 		} catch (SQLException e) {
 			e.printStackTrace();
-		}finally {
+		} finally {
 			try {
-				if(rs!=null)
-					rs.close();
-				if(pstmt!=null)
-					pstmt.close();
+				if (rs != null) rs.close();
+				if (pstmt != null) pstmt.close();
 			} catch (SQLException e) {
 				e.printStackTrace();
 			}
 		}
-		
+
 		return plist;
-		
-	} // 상품 필터 검색 후 정렬 (카테고리 없어도 동작)
+	} // searchProduct 목록 (처음 화면 / 필터 검색 / 정렬 공용)
+	
+	// ===== 페이징용 : 필터 조건에 맞는 전체 개수 =====
+	public int countProductFilter(String middle, String spec, String search) {
+
+		int count = 0;
+		String searchUpper = search.toUpperCase();
+		String[] specSplit = spec.split("\\|");
+
+		String sql = "select count(*) from product where (prod_stat != '숨김' or prod_stat is null) "
+		           + " and (upper(prod_name) like ? or upper(company) like ? or upper(spec_detail) like ?) ";
+		if (!middle.isEmpty()) {
+			sql += " and category_code = ? ";
+		}
+		for (int i = 0; i < specSplit.length; i++) {
+			sql += " and spec_detail like ? ";
+		}
+
+		try {
+			pstmt = conn.prepareStatement(sql);
+			int idx = 1;
+			pstmt.setString(idx++, "%" + searchUpper + "%");   // 상품명
+			pstmt.setString(idx++, "%" + searchUpper + "%");   // 제조사
+			pstmt.setString(idx++, "%" + searchUpper + "%");   // 세부스펙
+			if (!middle.isEmpty()) {
+				pstmt.setString(idx++, middle);                // 카테고리
+			}
+			for (int i = 0; i < specSplit.length; i++) {
+				pstmt.setString(idx++, "%" + specSplit[i] + "%");   // 스펙
+			}
+
+			rs = pstmt.executeQuery();
+			if (rs.next()) {
+				count = rs.getInt(1);
+			}
+		} catch (SQLException e) {
+			e.printStackTrace();
+		} finally {
+			try {
+				if (rs != null) rs.close();
+				if (pstmt != null) pstmt.close();
+			} catch (SQLException e) {
+				e.printStackTrace();
+			}
+		}
+		return count;
+	} // 필터 조건에 맞는 전체 개수
+
+
+	// ===== 페이징용 : 필터 + 정렬 + 페이지 (오버로딩, 인자 6개) =====
+	public ArrayList<ProductBean> sortProductFilter(String sort, String middle, String spec, String search, int startRow, int endRow) {
+
+		ArrayList<ProductBean> plist = new ArrayList<ProductBean>();
+		String searchUpper = search.toUpperCase();
+		String[] specSplit = spec.split("\\|");
+
+		// 1) 조건
+		String sql = "select * from product where (prod_stat != '숨김' or prod_stat is null) "
+		           + " and (upper(prod_name) like ? or upper(company) like ? or upper(spec_detail) like ?) ";
+		if (!middle.isEmpty()) {
+			sql += " and category_code = ? ";
+		}
+		for (int i = 0; i < specSplit.length; i++) {
+			sql += " and spec_detail like ? ";
+		}
+
+		// 2) 정렬
+		if (sort.equals("expensive"))  sql += " order by price desc";
+		else if (sort.equals("cheap")) sql += " order by price asc";
+		else                           sql += " order by prod_num desc";
+
+		// 3) 정렬된 결과에 번호(rnum)를 붙이고, 그 페이지만 남기기
+		sql = "select * from ("
+		    + " select rownum rnum, a.* from (" + sql + ") a"
+		    + ") where rnum between ? and ?";
+
+		try {
+			pstmt = conn.prepareStatement(sql);
+			int idx = 1;
+			pstmt.setString(idx++, "%" + searchUpper + "%");   // 상품명
+			pstmt.setString(idx++, "%" + searchUpper + "%");   // 제조사
+			pstmt.setString(idx++, "%" + searchUpper + "%");   // 세부스펙
+			if (!middle.isEmpty()) {
+				pstmt.setString(idx++, middle);                // 카테고리
+			}
+			for (int i = 0; i < specSplit.length; i++) {
+				pstmt.setString(idx++, "%" + specSplit[i] + "%");   // 스펙
+			}
+			pstmt.setInt(idx++, startRow);                     // 시작 번호
+			pstmt.setInt(idx, endRow);                         // 끝 번호
+
+			rs = pstmt.executeQuery();
+			while (rs.next()) {
+				ProductBean pb = new ProductBean();
+				pb.setProd_num(rs.getInt("prod_num"));
+				pb.setCategory_code(rs.getString("category_code"));
+				pb.setProd_name(rs.getString("prod_name"));
+				pb.setCompany(rs.getString("company"));
+				pb.setPrice(rs.getInt("price"));
+				pb.setStock(rs.getInt("stock"));
+				pb.setSpec_detail(rs.getString("spec_detail"));
+				pb.setProd_img(rs.getString("prod_img"));
+				pb.setProd_stat(rs.getString("prod_stat"));
+				pb.setProd_date(rs.getString("prod_date"));
+				plist.add(pb);
+			}
+		} catch (SQLException e) {
+			e.printStackTrace();
+		} finally {
+			try {
+				if (rs != null) rs.close();
+				if (pstmt != null) pstmt.close();
+			} catch (SQLException e) {
+				e.printStackTrace();
+			}
+		}
+		return plist;
+	} // 필터 + 정렬 + 페이지 (startRow ~ endRow번째만)
 	
 	public ArrayList<ProductBean> selectByCategory(String category) {
 		

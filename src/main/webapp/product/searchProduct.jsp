@@ -1,148 +1,160 @@
-<%@page import="java.text.DecimalFormat"%>
-<%@page import="product.ProductBean"%>
-<%@page import="java.util.ArrayList"%>
-<%@page import="product.ProductDao"%>
 <%@ page language="java" contentType="text/html; charset=UTF-8"
     pageEncoding="UTF-8"%>
-<link rel="stylesheet" href="<%=request.getContextPath()%>/css/main.css?v=12">
-<link rel="stylesheet" href="<%=request.getContextPath()%>/css/searchProduct.css?v=7">
+<link rel="stylesheet" href="<%=request.getContextPath()%>/css/main.css?v=13">
+<link rel="stylesheet" href="<%=request.getContextPath()%>/css/searchProduct.css?v=9">
 <style type="text/css">
 	/* 상품 표 안의 링크만 (헤더에는 적용 안 되게) */
-.prod-tbl a, .prod-tbl a:visited {
-    color: inherit;
-    text-decoration: none;
-}
+	.prod-tbl a, .prod-tbl a:visited { color: inherit; text-decoration: none; }
 </style>
 
 <%
+	request.setCharacterEncoding("UTF-8");
+
+	// 메인에서 넘어온 값 (목록은 JS가 ajax로 불러옴)
 	String keyword = request.getParameter("keyword");
 	if (keyword == null) keyword = "";
 
-	ProductDao pdao = ProductDao.getInstance();
-	
-	ArrayList<ProductBean> plist = null;
-
-	plist = pdao.searchProductButton(keyword);
-
-	DecimalFormat df = new DecimalFormat("###,###");
-
-	String requestFd = request.getContextPath();
-	
-	
 	String pc = request.getParameter("pc");
-	if ("pc".equals(pc)) {
-		plist = pdao.selectByCategory("pc");
-	}
+	String startMiddle = "pc".equals(pc) ? "pc" : "";
+
+	// 검색어에 따옴표가 있어도 JS / HTML이 깨지지 않게
+	String keywordJs   = keyword.replace("\\", "\\\\").replace("\"", "\\\"");
+	String keywordHtml = keyword.replace("&", "&amp;").replace("\"", "&quot;").replace("<", "&lt;");
 %>
-
-
 
 <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
 <script type="text/javascript">
 $(document).ready(function(){
-	
 
-	var middle = "<%= "pc".equals(pc) ? "pc" : "" %>";
+	var middle = "<%=startMiddle%>";   // 카테고리 (PC본체로 들어오면 pc)
 	var middleName = "";
-	var s = "<%=keyword%>";
-	var filterList = "";
-	$("#resultCount").text($("#allProduct tr").length + "개");
+	var s = "<%=keywordJs%>";          // 검색어
+	var filterList = "";               // 체크한 스펙 "소켓:AM5|코어:8코어"
+	var page = 1;                      // 현재 페이지
 
+
+	// ===== 목록 불러오기 : 처음 / 필터 검색 / 정렬 / 번호 클릭 전부 여기로 =====
+	function loadList(){
+		$.ajax({
+			url : "searchProductFilter.jsp",
+			data : { category : middle,
+			         spec : filterList,
+			         search : s,
+			         sort : $("select[name=sort]").val(),
+			         pageNum : page },
+			success : function(result){
+				$("#allProduct").html(result);
+
+				// 결과 JSP가 보낸 페이지 정보 읽기
+				var info = $("#pageInfo");
+				var count = Number(info.attr("data-count"));
+				var pageCount = Number(info.attr("data-pagecount"));
+				page = Number(info.attr("data-page"));
+				info.remove();
+
+				$("#resultCount").text(count + "개");
+				if (count == 0) {
+					$("#allProduct").html("<tr><td colspan='7' class='sp-empty'>검색 결과가 없습니다.</td></tr>");
+				}
+				makePager(pageCount);
+			}
+		});
+	}
+
+
+	// ===== 번호 버튼 만들기 (10개씩 묶음 + 이전/다음) =====
+	function makePager(pageCount){
+		if (pageCount <= 1) {
+			$("#pager").empty();
+			return;
+		}
+
+		var block = 10;
+		var startPage = Math.floor((page - 1) / block) * block + 1;
+		var endPage = startPage + block - 1;
+		if (endPage > pageCount) endPage = pageCount;
+
+		var html = "";
+		if (startPage > 1) {
+			html += "<button type='button' class='pg' value='" + (startPage - 1) + "'>이전</button>";
+		}
+		for (var i = startPage; i <= endPage; i++) {
+			if (i == page) html += "<button type='button' class='pg on' value='" + i + "'>" + i + "</button>";
+			else           html += "<button type='button' class='pg' value='" + i + "'>" + i + "</button>";
+		}
+		if (endPage < pageCount) {
+			html += "<button type='button' class='pg' value='" + (endPage + 1) + "'>다음</button>";
+		}
+		$("#pager").html(html);
+	}
+
+
+	// ===== 카테고리 버튼 : 세부조건 불러오기 =====
 	$(".cate_btn").click(function(){
-		
 		$(".cate_btn").removeClass("on");
-		$(this).addClass("on");         
+		$(this).addClass("on");
 
 		middle = $(this).val();
 		middleName = $(this).text();
 
 		$.ajax({
 			url : "mainFilterPro.jsp",
-			data : {middle : $(this).val(),
-				middleName : $(this).text()},
+			data : { middle : middle, middleName : middleName },
 			success : function(result){
-				$("#mainFilterBody").html(result);
-				$("#mainFilterBody").show();
+				$("#mainFilterBody").html(result).show();
 				$("#mainFilter").show();
-			},
-		});
-	}); // cate_btn 필터기능
-
-
-	$("#filterSearch").click(function(){
-		
-		filterList = "";
-		
-		s = $("input[type=search]").val();
-
-		
-
-		$(".value_checkbox:checked").each(function(){
-			if(filterList != ""){
-				filterList += "|";
 			}
+		});
+	});
+
+
+	// ===== 필터 검색 =====
+	$("#filterSearch").click(function(){
+		filterList = "";
+		$(".value_checkbox:checked").each(function(){
+			if (filterList != "") filterList += "|";
 			filterList += $(this).attr("name") + ":" + $(this).val();
 		});
 
-		$.ajax({
-			url : "searchProductFilter.jsp",    
-			data : {spec : filterList,
-					category : middle,
-					search : s},
-			success : function(result){
-				$("#allProduct").html(result);
-				$("#resultTitle").text("검색 결과");
-				$("#resultCount").text($("#allProduct tr").length + "개");   
-				
-			},
-		});
-	}); // 선택 상품보기(필터기능)
+		s = $("input[name=keyword]").val().trim();
+		page = 1;
+		$("#resultTitle").text("검색 결과");
+		loadList();
+	});
 
 
+	// ===== 정렬 =====
+	$("select[name=sort]").on("change", function(){
+		page = 1;
+		loadList();
+	});
+
+
+	// ===== 번호 클릭 =====
+	$(document).on("click", "#pager .pg", function(){
+		page = Number($(this).val());
+		loadList();
+		$("html, body").scrollTop(0);
+	});
+
+
+	// ===== 초기화 : 조건 비우기 (목록은 필터 검색을 누르면 전체로) =====
 	$("#filterReset").click(function(){
-		
 		$(".cate_btn").removeClass("on");
-		
-		$("input[name=keyword]").val("");       
-		
-		       
-		
-		$("#searchResult").empty().hide();      
-
+		$("input[name=keyword]").val("");
 		$(".value_checkbox").prop("checked", false);
-
-		$("#filterResult").empty();
-		
 		$("#mainFilterBody").empty().hide();
-		
-		middle = "";         
+		$("select[name=sort]").val("");
+
+		middle = "";
 		middleName = "";
 		filterList = "";
 		s = "";
-
-	}); // 필터 초기화
-	
-	$("select[name=sort]").on("change", function(){
-		
-		
-		
-		
-		$.ajax({
-			url : "sortPro.jsp",
-			data : {sort : $(this).val(),
-					middle : middle,
-					search : s,
-					spec : filterList},
-			success : function(result){
-				$("#allProduct").html(result);
-			},
-
-		});
-		
-	}); // 정렬
+		page = 1;
+	});
 
 
-	
+	loadList();   // 처음 열릴 때 1페이지
 
 }); // document ready
 </script>
@@ -151,18 +163,18 @@ $(document).ready(function(){
 
 <div class="sp-layout">
 
-	<!-- ========== 왼쪽: 검색 + 카테고리 + 스펙 필터 ========== -->
-		<aside class="sp-side">
+	<!-- ========== 왼쪽 : 검색 + 카테고리 + 스펙 필터 ========== -->
+	<aside class="sp-side">
 
 		<div class="sp-box sp-finder">
 
 			<div class="em-search-box sp-search">
-				<input type="search" name="keyword" value="<%=keyword%>" placeholder="상품,제조사,스펙검색" aria-label="검색어">
+				<input type="search" name="keyword" value="<%=keywordHtml%>" placeholder="제품명, 제조사, 스펙 검색" aria-label="검색어">
 			</div>
-			
+
 			<!-- 카테고리 -->
 			<h2 class="sp-box-title sp-finder-title">카테고리</h2>
-			
+
 			<button value="pc" class="cate_btn pc-btn">PC본체</button>
 
 			<details class="sp-acc" open>
@@ -201,7 +213,6 @@ $(document).ready(function(){
 					<button value="smartwatch" class="cate_btn">스마트워치</button>
 					<button value="laptop" class="cate_btn">노트북</button>
 					<button value="earbuds" class="cate_btn">이어버드</button>
-				
 				</div>
 			</details>
 		</div>
@@ -216,29 +227,25 @@ $(document).ready(function(){
 		</div>
 	</aside>
 
-	<!-- ========== 오른쪽: 필터 결과 + 검색 결과 ========== -->
+	<!-- ========== 오른쪽 : 결과 ========== -->
 	<section class="sp-main">
-
-		
-
 		<div class="sp-table-wrap">
 			<table class="prod-tbl">
 				<caption>
-				<span id="resultTitle"><span class="sp-kw"><%=keyword%></span> 검색 결과</span>
-				<small class="sp-count" id="resultCount"><%=plist.size()%>개</small>
-				
-			
-				<select name="sort" class="prod-sort">
-					<option value="">정렬</option>
-					<option value="new">최신등록순</option>
-					<option value="expensive">가격높은순</option>
-					<option value="cheap">가격낮은순</option>
-				</select>
+					<span id="resultTitle">
+						<% if ("pc".equals(pc)) { %>PC본체<% } else { %>'<span class="sp-kw"><%=keywordHtml%></span>' 검색 결과<% } %>
+					</span>
+					<small class="sp-count" id="resultCount"></small>
 
+					<select name="sort" class="prod-sort">
+						<option value="">정렬</option>
+						<option value="new">최신등록순</option>
+						<option value="expensive">가격높은순</option>
+						<option value="cheap">가격낮은순</option>
+					</select>
 				</caption>
 				<thead>
 				<tr>
-					
 					<td>카테고리</td>
 					<td>상품명</td>
 					<td>제조사</td>
@@ -248,62 +255,13 @@ $(document).ready(function(){
 					<td>구매</td>
 				</tr>
 				</thead>
-				<tbody id="allProduct">
-				<%for(int i=0; i<plist.size(); i++){%>
-					<%
-						// [파트 3] 숨김 상품은 목록에 안 보이게
-						String prodStat = plist.get(i).getProd_stat();
-						if(prodStat == null){
-							prodStat = "판매중";
-						}
-						if(prodStat.equals("숨김")){
-							continue;
-						}
-					%>
-					<tr>
-					<td><a href="productDetail.jsp?prod_num=<%=plist.get(i).getProd_num()%>"><%=plist.get(i).getCategory_code() %></a></td>
-					<td><a href="productDetail.jsp?prod_num=<%=plist.get(i).getProd_num()%>"><%=plist.get(i).getProd_name() %></a></td>
-					<td><a href="productDetail.jsp?prod_num=<%=plist.get(i).getProd_num()%>"><%=plist.get(i).getCompany() %></a></td>
-					<td><a href="productDetail.jsp?prod_num=<%=plist.get(i).getProd_num()%>"><%=df.format(plist.get(i).getPrice())%></a></td>
-					<td><a href="productDetail.jsp?prod_num=<%=plist.get(i).getProd_num()%>"><%=plist.get(i).getSpec_detail() %></a></td>
-					<td><a href="productDetail.jsp?prod_num=<%=plist.get(i).getProd_num()%>">
-						<% if(plist.get(i).getProd_img() != null){ %>
-							<img src="<%=requestFd%>/images/<%=plist.get(i).getProd_img()%>" width="200" height="200">
-						<% }else{ %>
-							이미지 없음
-						<% } %>
-						</a>
-					</td>
-					<td>
-						<%-- [파트 3] 판매중이고 재고 있을 때만 버튼 --%>
-						<% if(prodStat.equals("판매중") && plist.get(i).getStock() > 0){ %>
-							<div class="prod-actions">
-								<%-- [파트 3] 수량 하나로 장바구니 담기 / 바로 구매 (누른 버튼에 따라 동작) --%>
-								<form method="post" action="cartAddMain.jsp" style="display:flex; align-items:center; gap:6px; margin:0;">
-									<input type="number" name="qty" value="1" min="1" max="<%=plist.get(i).getStock()%>" class="sp-qty">
-									<input type="hidden" name="prod_num" value="<%=plist.get(i).getProd_num()%>">
-									<button type="submit" class="btn-cart" title="장바구니 담기" aria-label="장바구니 담기"></button>
-									<button type="submit" name="buy" value="yes" class="btn-buy">구매</button>
-								</form>
-							</div>
-							<% }else if(prodStat.equals("판매중")){ %>
-								<span class="sp-soldout">품절</span>
-							<% }else{ %>
-								<span class="sp-soldout"><%=prodStat %></span>
-						<% } %>
-					</td>
-					</tr>
-				<%}%>
-				</tbody>
+				<tbody id="allProduct"></tbody>   <%-- 목록은 loadList()가 채움 --%>
 			</table>
 
-			<% if (plist.size() == 0) { %>
-				<p class="sp-empty">검색 결과가 없습니다.</p>
-			<% } %>
+			<div id="pager" class="sp-pager"></div>   <%-- 페이지 번호 --%>
 		</div>
 	</section>
 </div>
 
-<!-- 나머지 내용 -->
-<%-- [파트 3] 오른쪽 장바구니 칸 --%>
+<%-- 오른쪽 장바구니 칸 --%>
 <jsp:include page="/estimate/cartAside.jsp"/>
