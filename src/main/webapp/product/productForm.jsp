@@ -286,7 +286,10 @@
 		<td><input type="file" name="prod_img"></td>
 	</tr>
 	<tr>
-		<td colspan="2" align="center"><input type="submit" value="상품등록" onClick="return clickSubmit()"></td>      
+		<td colspan="2" align="center">
+		<input type="submit" value="상품등록" onClick="return clickSubmit()">
+		<input type="button" value="등록취소" onClick="javascript:history.back()">
+		</td>      
 	</tr>
 	
 
