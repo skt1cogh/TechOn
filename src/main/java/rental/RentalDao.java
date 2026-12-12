@@ -564,6 +564,31 @@ public class RentalDao {
 		return cnt;
 	}//cancelRental
 
+	public int updateRentalNote(int rental_num, int mem_num, String rental_note) {
+		int cnt = -1;
+		String sql = "update rental set rental_note=? "
+				+ "where rental_num=? and mem_num=? and rental_status='신청완료'";
+		try {
+			pstmt = conn.prepareStatement(sql);
+			pstmt.setString(1, rental_note);
+			pstmt.setInt(2, rental_num);
+			pstmt.setInt(3, mem_num);
+
+			cnt = pstmt.executeUpdate();
+
+		} catch (SQLException e) {
+			e.printStackTrace();
+		} finally {
+			try {
+				if(pstmt != null)
+					pstmt.close();
+			} catch (SQLException e) {
+				e.printStackTrace();
+			}
+		}
+		return cnt;
+	}//updateRentalNote
+
 	public int payRental(int rental_num, int mem_num) {
 		int cnt = 0;
 		String sql = "update rental set rental_status='결제 완료' "
