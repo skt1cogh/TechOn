@@ -640,3 +640,24 @@ body {
 	width: 30%;
 	margin-right: 2%;
 }
+
+/* 대여 중인 제품 : SOLD OUT */
+.rp-soldout {
+	display: inline-block;
+	padding: 8px 18px;
+	border-radius: 20px;
+	background: #e9ecef;
+	color: #868e96;
+	font-size: 14px;
+	font-weight: bold;
+}
+
+.soldout-box {
+	margin-top: 10px;
+	padding: 10px 12px;
+	border-radius: 6px;
+	background: #fff1f0;
+	color: #c92a2a;
+	font-size: 14px;
+	font-weight: bold;
+}

@@ -197,7 +197,19 @@
 						}
 					%>
 					</td>
-					<td><a class="rp-rent-btn" href="rental_main.jsp?rental_prod_num=<%=pb.getRental_prod_num()%>">대여 신청</a></td>
+					<td>
+					<%
+						if(rdao.isRenting(pb.getRental_prod_num())){
+					%>
+						<span class="rp-soldout">SOLD OUT</span>
+					<%
+						}else{
+					%>
+						<a class="rp-rent-btn" href="rental_main.jsp?rental_prod_num=<%=pb.getRental_prod_num()%>">대여 신청</a>
+					<%
+						}
+					%>
+					</td>
 				</tr>
 			<%
 				}

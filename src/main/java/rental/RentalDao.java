@@ -178,6 +178,34 @@ public class RentalDao {
 		return pb;
 	}//selectByProdNum
 
+	public boolean isRenting(int rental_prod_num) {
+		boolean renting = false;
+		String sql = "select count(*) as cnt from rental "
+				+ "where rental_prod_num=? and rental_status in ('신청완료', '결제 완료', '대여중')";
+		try {
+			pstmt = conn.prepareStatement(sql);
+			pstmt.setInt(1, rental_prod_num);
+			rs = pstmt.executeQuery();
+			if(rs.next()) {
+				if(rs.getInt("cnt") > 0) {
+					renting = true;
+				}
+			}
+		} catch (SQLException e) {
+			e.printStackTrace();
+		} finally {
+			try {
+				if(rs != null)
+					rs.close();
+				if(pstmt != null)
+					pstmt.close();
+			} catch (SQLException e) {
+				e.printStackTrace();
+			}
+		}
+		return renting;
+	}//isRenting
+
 	public int getNextProdNum() {
 		int num = -1;
 		String sql = "select seq_rental_product.nextval as num from dual";
