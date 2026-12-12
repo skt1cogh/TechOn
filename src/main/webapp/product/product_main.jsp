@@ -6,7 +6,7 @@
     pageEncoding="UTF-8"%>
 <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
 <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
-<link rel="stylesheet" href="<%=request.getContextPath()%>/css/main.css?v=18">
+<link rel="stylesheet" href="<%=request.getContextPath()%>/css/main.css?v=20">
 <style type="text/css">
 	/* 상품 표 안의 링크만 (헤더 메뉴에는 적용 안 되게) */
 	.prod-tbl a, .prod-tbl a:visited {
@@ -210,16 +210,19 @@ $(document).ready(function(){
   <div id="mainBanner" class="carousel slide" data-bs-ride="carousel" data-bs-interval="5000" data-bs-pause="true">
     <div class="carousel-inner">
       <div class="carousel-item active">
-        <img src="<%=request.getContextPath()%>/images/banner1.png" class="d-block w-100" alt="메인 배너 1">
+        <img src="<%=request.getContextPath()%>/images/banner2.png" class="d-block w-100" alt="메인 배너 1">
       </div>
       <div class="carousel-item">
-        <img src="<%=request.getContextPath()%>/images/banner2.png" class="d-block w-100" alt="메인 배너 2">
+        <img src="<%=request.getContextPath()%>/images/banner3.png" class="d-block w-100" alt="메인 배너 2">
       </div>
       <div class="carousel-item">
-        <img src="<%=request.getContextPath()%>/images/banner3.png" class="d-block w-100" alt="메인 배너 3">
+        <img src="<%=request.getContextPath()%>/images/banner4.png" class="d-block w-100" alt="메인 배너 3">
       </div>
       <div class="carousel-item">
-        <img src="<%=request.getContextPath()%>/images/banner4.png" class="d-block w-100" alt="메인 배너 4">
+        <img src="<%=request.getContextPath()%>/images/banner5.png" class="d-block w-100" alt="메인 배너 4">
+      </div>
+      <div class="carousel-item">
+        <img src="<%=request.getContextPath()%>/images/banner6.png" class="d-block w-100" alt="메인 배너 4">
       </div>
     </div>
   </div>

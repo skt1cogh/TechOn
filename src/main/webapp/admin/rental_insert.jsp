@@ -18,17 +18,19 @@
 	if(pageNum == null || pageNum.equals("")){
 		pageNum = "1";
 	}
+
+	String[] category = {"NOTEBOOK", "DESKTOP", "MONITOR", "MOBILE", "APPLIANCE", "ETC"};
+	String[] categoryName = {"노트북", "데스크톱", "모니터", "모바일", "가전 제품", "기타"};
 %>
 <script type="text/javascript">
 	function clickSubmit(){
 		var f = document.rentalForm;
 
 		if(f.category_code.value == ""){
-			alert("분류를 입력하세요");
+			alert("분류를 선택하세요");
 			f.category_code.focus();
 			return false;
 		}
-		f.category_code.value = f.category_code.value.toUpperCase();
 
 		if(f.model_name.value == ""){
 			alert("모델명을 입력하세요");
@@ -58,8 +60,16 @@
 	<tr>
 		<td class="req">분류</td>
 		<td>
-			<input type="text" name="category_code" maxlength="20">
-			<span class="hint">NOTEBOOK / DESKTOP / MONITOR / MOBILE / APPLIANCE 중 하나를 입력하세요.</span>
+			<select name="category_code">
+				<option value="">분류를 선택하세요</option>
+			<%
+				for(int i=0; i<category.length; i++){
+			%>
+				<option value="<%=category[i]%>"><%=categoryName[i]%></option>
+			<%
+				}
+			%>
+			</select>
 		</td>
 	</tr>
 

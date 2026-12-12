@@ -48,8 +48,8 @@
 		title = "새 대여 상품 등록";
 	}
 
-	String[] category = {"NOTEBOOK", "DESKTOP", "MONITOR", "MOBILE", "APPLIANCE"};
-	String[] categoryName = {"노트북", "데스크톱", "모니터", "모바일", "가전 제품"};
+	String[] category = {"NOTEBOOK", "DESKTOP", "MONITOR", "MOBILE", "APPLIANCE", "ETC"};
+	String[] categoryName = {"노트북", "데스크톱", "모니터", "모바일", "가전 제품", "기타"};
 
 	File imgFile = new File(config.getServletContext().getRealPath("/images/rental"), "rental_" + pb.getRental_prod_num() + ".jpg");
 %>

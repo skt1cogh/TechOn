@@ -7,8 +7,8 @@
 <%
 	request.setCharacterEncoding("UTF-8");
 
-	String[] category = {"NOTEBOOK", "DESKTOP", "MONITOR", "MOBILE", "APPLIANCE"};
-	String[] categoryName = {"노트북", "데스크톱", "모니터", "모바일", "가전 제품"};
+	String[] category = {"NOTEBOOK", "DESKTOP", "MONITOR", "MOBILE", "APPLIANCE", "ETC"};
+	String[] categoryName = {"노트북", "데스크톱", "모니터", "모바일", "가전 제품", "기타"};
 
 	String[] price = {"1", "2", "3"};
 	String[] priceName = {"1만원 미만", "1만원 ~ 2만원", "2만원 이상"};

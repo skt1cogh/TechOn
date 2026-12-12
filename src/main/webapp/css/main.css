@@ -797,3 +797,14 @@ aside.em-cart a{text-decoration:none}
 }
 .prod-tbl .ic-fire  { color: #f97316; }
 .prod-tbl .cap-more { float: right; font-size: 14px; font-weight: 600; color: #6b7280; line-height: 32px; }
+
+/* 배너를 박스 높이에 꽉 채우기 */
+.cat-guide-banner { padding: 0; overflow: hidden; }
+.cat-guide-banner .carousel,
+.cat-guide-banner .carousel-inner,
+.cat-guide-banner .carousel-item { height: 100%; }
+.cat-guide-banner .carousel-item img {
+	height: 100%;
+	object-fit: cover;
+	object-position: left center;   /* 왼쪽부터 보이고 오른쪽이 잘림 */
+}
