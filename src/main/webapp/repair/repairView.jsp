@@ -62,6 +62,15 @@
 <title>TechOn - 수리 신청서</title>
 <link rel="stylesheet" href="<%=request.getContextPath()%>/rental/rental.css">
 <script type="text/javascript">
+	function symptomCheck(){
+		var f = document.symptomForm;
+		if(f.symptom.value == ""){
+			alert("고장 증상을 입력하세요");
+			f.symptom.focus();
+			return false;
+		}
+		return confirm("고장 증상을 수정하시겠습니까?");
+	}
 	function checkCancel(repair_num){
 		var answer = confirm("수리 신청을 취소하시겠습니까?");
 		if(answer){
@@ -106,7 +115,26 @@
 			<tr><th>기기 분류</th><td><%=rb.getRepair_category()%></td></tr>
 			<tr><th>모델명</th><td><b><%=rb.getModel_name()%></b></td></tr>
 			<tr><th>수리 방법</th><td><%=rb.getRepair_method()%></td></tr>
-			<tr><th>고장 증상</th><td><%=symptom%></td></tr>
+			<tr><th>고장 증상</th>
+				<td>
+			<%
+				if(status.equals("접수대기")){
+			%>
+					<form name="symptomForm" method="post" action="repairSymptomUpdatePro.jsp" onsubmit="return symptomCheck()">
+						<input type="hidden" name="repair_num" value="<%=rb.getRepair_num()%>">
+						<textarea name="symptom" rows="4" maxlength="1000"><%=rb.getSymptom()%></textarea>
+						<p class="field-help">접수대기 상태에서만 수정할 수 있습니다.</p>
+						<div class="button-row">
+							<input type="submit" class="btn-small btn-view" value="고장 증상 수정">
+						</div>
+					</form>
+			<%
+				}else{
+					out.print(symptom);
+				}
+			%>
+				</td>
+			</tr>
 		</table>
 
 		<h2 class="view-title">진단 결과</h2>

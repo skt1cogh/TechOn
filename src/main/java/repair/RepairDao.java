@@ -261,6 +261,31 @@ public class RepairDao {
 		return cnt;
 	}//cancelRepair
 
+	public int updateSymptom(int repair_num, int mem_num, String symptom) {
+		int cnt = -1;
+		String sql = "update repair set symptom=? "
+				+ "where repair_num=? and mem_num=? and repair_status='접수대기'";
+		try {
+			pstmt = conn.prepareStatement(sql);
+			pstmt.setString(1, symptom);
+			pstmt.setInt(2, repair_num);
+			pstmt.setInt(3, mem_num);
+
+			cnt = pstmt.executeUpdate();
+
+		} catch (SQLException e) {
+			e.printStackTrace();
+		} finally {
+			try {
+				if(pstmt != null)
+					pstmt.close();
+			} catch (SQLException e) {
+				e.printStackTrace();
+			}
+		}
+		return cnt;
+	}//updateSymptom
+
 	// 수리 결제 완료 처리
 	public int payRepair(int repair_num, int mem_num) {
 		int cnt = -1;
