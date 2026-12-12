@@ -224,7 +224,7 @@ $(document).ready(function(){
 		<div class="sp-table-wrap">
 			<table class="prod-tbl">
 				<caption>
-				<span id="resultTitle">'<span class="sp-kw"><%=keyword%></span>' 검색 결과</span>
+				<span id="resultTitle"><span class="sp-kw"><%=keyword%></span> 검색 결과</span>
 				<small class="sp-count" id="resultCount"><%=plist.size()%>개</small>
 				
 			
