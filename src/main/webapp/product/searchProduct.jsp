@@ -46,6 +46,7 @@ $(document).ready(function(){
 	var middleName = "";
 	var s = "<%=keyword%>";
 	var filterList = "";
+	$("#resultCount").text($("#allProduct tr").length + "개");
 
 	$(".cate_btn").click(function(){
 		
@@ -92,6 +93,7 @@ $(document).ready(function(){
 				$("#allProduct").html(result);
 				$("#resultTitle").text("검색 결과");
 				$("#resultCount").text($("#allProduct tr").length + "개");   
+				
 			},
 		});
 	}); // 선택 상품보기(필터기능)

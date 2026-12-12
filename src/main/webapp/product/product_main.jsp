@@ -6,7 +6,7 @@
     pageEncoding="UTF-8"%>
 <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
 <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
-<link rel="stylesheet" href="<%=request.getContextPath()%>/css/main.css?v=20">
+<link rel="stylesheet" href="<%=request.getContextPath()%>/css/main.css?v=21">
 <style type="text/css">
 	/* 상품 표 안의 링크만 (헤더 메뉴에는 적용 안 되게) */
 	.prod-tbl a, .prod-tbl a:visited {
@@ -243,6 +243,57 @@ $(document).ready(function(){
 <div id="filterResult"></div>
 
 <%@ include file="newsBox.jsp" %>
+
+<%-- ===== 추천 PC본체 ===== --%>
+<%
+	ProductDao pdao = ProductDao.getInstance(); 
+	DecimalFormat df = new DecimalFormat("###,###");
+	ArrayList<ProductBean> pclist = pdao.selectByCategory("pc");
+	
+%>
+<section class="pc-pick">
+	<div class="pc-pick-head">
+		<h2><i class="bi bi-pc-display"></i> 추천 PC본체</h2>
+		<a href="searchProduct.jsp?pc=pc" class="pc-pick-more">PC본체 전체 보기 <i class="bi bi-chevron-right"></i></a>
+	</div>
+
+	<div class="pc-pick-grid">
+	<%
+   		if(pclist.size() == 0){
+   			out.println("등록된 상품이 없습니다.");
+   		}else{
+   		for(int i=0; i<pclist.size(); i++){%>
+   		<%
+   			// [파트 3] 숨김 상품은 목록에 안 보이게
+   			String prodStat = pclist.get(i).getProd_stat();
+   			if(prodStat == null){
+   				prodStat = "판매중";
+   			}
+   			if(prodStat.equals("숨김")){
+   				continue;
+   			}
+   		%>
+		<a href="productDetail.jsp?prod_num=<%=pclist.get(i).getProd_num()%>" class="pc-card">
+			<div class="pc-card-img">
+				<img src="<%=request.getContextPath()%>/images/<%=pclist.get(i).getProd_img()%>" alt="">
+			</div>
+			<div class="pc-card-body">
+				<span class="pc-badge"><%if(pclist.get(i).getProd_name().contains("게이밍")){%>
+					게이밍PC
+				<%}else if(pclist.get(i).getProd_name().contains("사무용")){%>
+					사무용PC
+				<%}
+				
+				%></span>
+				<strong class="pc-name"><%=pclist.get(i).getProd_name()%></strong>
+				<span class="pc-spec"><%=pclist.get(i).getSpec_detail()%></span>
+				<span class="pc-price"><%=df.format(pclist.get(i).getPrice())%><small> 원</small></span>
+			</div>
+		</a>
+	<% }
+   		}%>
+	</div>
+</section>
 	
 </div>
 	<!-- 나머지 내용 -->
@@ -253,15 +304,15 @@ $(document).ready(function(){
    
    	<%
    	
-   	ProductDao pdao = ProductDao.getInstance(); 
+   
    	
    	String order = "new";
    	
-   	ArrayList<ProductBean> list = pdao.sortProduct(order);
+   	ArrayList<ProductBean> list = pdao.selectMainProduct();
    	
    	String requestFd = request.getContextPath();
    	
-   	DecimalFormat df = new DecimalFormat("###,###");
+  
    	
    	
    	%>
@@ -286,8 +337,10 @@ $(document).ready(function(){
    		
    		<tbody id="allProduct">
    		<%
-   		
-   		for(int i=0; i<=10; i++){%>
+   		if(list.size() == 0){
+   			out.println("등록된 상품이 없습니다.");
+   		}else{
+   		for(int i=0; i<list.size(); i++){%>
    		<%
    			// [파트 3] 숨김 상품은 목록에 안 보이게
    			String prodStat = list.get(i).getProd_stat();
@@ -333,8 +386,8 @@ $(document).ready(function(){
 				<% } %>
 				</td>
    			</tr>
-   			
-   		<%}%>
+   			 
+   		<%}}%>
    		</tbody>
    		
    		

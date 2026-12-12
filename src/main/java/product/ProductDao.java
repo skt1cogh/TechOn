@@ -863,9 +863,49 @@ String sql = "update product set category_code = ? , prod_stat = ? , prod_name =
 		
 	} // 카테고리별 상품 조회
 	
-	public void selectMainProduct() {
+	public ArrayList<ProductBean> selectMainProduct() {
 		
-		String sql = "";
+		ArrayList<ProductBean> plist = new ArrayList<ProductBean>();
+		
+		String sql = "select * from (select * from product order by prod_num desc) where rownum <= 10";
+		
+		try {
+			pstmt = conn.prepareStatement(sql);
+			
+			rs = pstmt.executeQuery();
+			
+			while(rs.next()) {
+				
+				ProductBean pb = new ProductBean();
+				
+				pb.setProd_num(rs.getInt("prod_num"));
+				pb.setCategory_code(rs.getString("category_code")); 
+				pb.setProd_name(rs.getString("prod_name")); 
+				pb.setCompany(rs.getString("company")); 
+				pb.setPrice(rs.getInt("price")); 
+				pb.setStock(rs.getInt("stock")); 
+				pb.setSpec_detail(rs.getString("spec_detail")); 
+				pb.setProd_img(rs.getString("prod_img")); 
+				pb.setProd_stat(rs.getString("prod_stat")); 
+				pb.setProd_date(rs.getString("prod_date")); 
+				
+				plist.add(pb);
+			}
+		} catch (SQLException e) {
+			e.printStackTrace();
+		}finally {
+			try {
+				if(rs!=null)
+					rs.close();
+				if(pstmt!=null)
+					pstmt.close();
+			} catch (SQLException e) {
+				e.printStackTrace();
+			}
+	}
+	
+	return plist;
+		
 	} // 메인화면에 보여줄 상품
 	
 	

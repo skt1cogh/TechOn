@@ -808,3 +808,44 @@ aside.em-cart a{text-decoration:none}
 	object-fit: cover;
 	object-position: left center;   /* 왼쪽부터 보이고 오른쪽이 잘림 */
 }
+
+/* ===== 메인: 추천 PC본체 카드 ===== */
+.pc-pick { max-width: 1000px; margin: 40px auto; }
+.pc-pick-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+.pc-pick-head h2 { margin: 0; font-size: 22px; font-weight: 900; color: #111827; }
+.pc-pick-head h2 i { color: #2563eb; }
+.pc-pick-more { font-size: 14px; font-weight: 700; color: #111827; text-decoration: none; }
+.pc-pick-more:hover { color: #2563eb; }
+
+.pc-pick-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+
+.pc-card {
+	display: flex; flex-direction: column;
+	border: 1px solid #e5e7eb; border-radius: 14px; overflow: hidden;
+	background: #fff; color: #111827; text-decoration: none;
+	transition: transform .15s, box-shadow .15s;
+}
+.pc-card:hover { transform: translateY(-3px); box-shadow: 0 8px 20px rgba(0,0,0,.08); color: #111827; }
+
+.pc-card-img {
+	aspect-ratio: 1 / 1; background: #f3f4f6;
+	display: flex; align-items: center; justify-content: center;
+	color: #9ca3af; font-size: 13px;
+}
+.pc-card-img img { width: 100%; height: 100%; object-fit: contain; padding: 12px; box-sizing: border-box; }
+
+.pc-card-body { padding: 14px; display: flex; flex-direction: column; gap: 6px; }
+.pc-badge {
+	align-self: flex-start; font-size: 11px; font-weight: 700;
+	color: #1d4ed8; background: #eff6ff; padding: 2px 8px; border-radius: 999px;
+}
+.pc-name { font-size: 15px; line-height: 1.35; }
+.pc-spec { font-size: 12px; color: #4b5563; min-height: 17px; }
+.pc-price { font-size: 17px; font-weight: 900; }
+.pc-price small { font-size: 13px; font-weight: 500; }
+
+.pc-empty { grid-column: 1 / -1; padding: 40px 0; text-align: center; color: #6b7280; }
+
+@media (max-width: 900px) { .pc-pick-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.pc-spec { display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
+.pc-pick-grid .pc-card:nth-child(n+5) { display: none; }   /* 5번째 카드부터 숨김 */
