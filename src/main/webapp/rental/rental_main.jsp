@@ -140,11 +140,13 @@
 		result.innerHTML = "<div class='product-empty'>제품을 선택하면 사진과 요금이 표시됩니다.</div>";
 
 		if(fIndex == 0){
+			calcTotal();
 			return;
 		}
 		for(i=0; i<s_selText[fIndex-1].length; i++){
 			fm.rental_prod_num.options[i+1] = new Option(s_selText[fIndex-1][i], s_selNum[fIndex-1][i]);
 		}
+		calcTotal();
 	}
 
 	function secondChange(fm){
@@ -154,6 +156,7 @@
 		area = result;
 		if(sIndex == 0){
 			area.innerHTML = "<div class='product-empty'>제품을 선택하면 사진과 요금이 표시됩니다.</div>";
+			calcTotal();
 			return;
 		}
 
@@ -173,6 +176,37 @@
 			str += "<div class='field-help'>" + s_selDetail[fIndex - 1][sIndex - 1] + "</div>";
 		}
 		area.innerHTML = str;
+		calcTotal();
+	}
+
+	function calcTotal(){
+		var f = document.rentalForm;
+		var fIndex = f.category.selectedIndex;
+		var sIndex = f.rental_prod_num.selectedIndex;
+
+		if(fIndex == 0 || sIndex == 0){
+			totalArea.innerHTML = "<span>제품을 선택하면 총 대여 비용이 표시됩니다.</span>";
+			return;
+		}
+		if(parseInt(f.start_day.value, 10) > lastDay(f.start_year.value, f.start_month.value)
+				|| parseInt(f.end_day.value, 10) > lastDay(f.end_year.value, f.end_month.value)){
+			totalArea.innerHTML = "<span>없는 날짜를 선택했습니다.</span>";
+			return;
+		}
+
+		var start = new Date(f.start_year.value, f.start_month.value - 1, f.start_day.value);
+		var end = new Date(f.end_year.value, f.end_month.value - 1, f.end_day.value);
+		var days = Math.round((end.getTime() - start.getTime()) / (1000 * 60 * 60 * 24)) + 1;
+
+		if(days < 1){
+			totalArea.innerHTML = "<span>종료일은 시작일보다 빠를 수 없습니다.</span>";
+			return;
+		}
+
+		var price = s_selPrice[fIndex - 1][sIndex - 1];
+		var total = price * days;
+		totalArea.innerHTML = "<span>" + price.toLocaleString() + "원 x " + days + "일 = 총 대여 비용</span>"
+				+ "<strong>" + total.toLocaleString() + "원</strong>";
 	}
 
 	function lastDay(y, m) {
@@ -274,9 +308,9 @@
 							%>
 							<label class="field-label"><%=dateLabel[k]%></label>
 							<div class="date-row">
-								<select name="<%=dateName[k]%>_year">
+								<select name="<%=dateName[k]%>_year" onChange="calcTotal()">
 								<%
-									for(int y=year; y<=year+1; y++){
+									for(int y=year; y<=year+5; y++){
 										if(String.valueOf(y).equals(selY)){
 								%>
 									<option value="<%=y%>" selected><%=y%>년</option>
@@ -289,7 +323,7 @@
 									}
 								%>
 								</select>
-								<select name="<%=dateName[k]%>_month">
+								<select name="<%=dateName[k]%>_month" onChange="calcTotal()">
 								<%
 									for(int m=1; m<=12; m++){
 										String mm = String.valueOf(m);
@@ -308,7 +342,7 @@
 									}
 								%>
 								</select>
-								<select name="<%=dateName[k]%>_day">
+								<select name="<%=dateName[k]%>_day" onChange="calcTotal()">
 								<%
 									for(int d=1; d<=31; d++){
 										String dd = String.valueOf(d);
@@ -345,7 +379,9 @@
 								<div id="result">
 									<div class="product-empty">제품을 선택하면 사진과 요금이 표시됩니다.</div>
 								</div>
-								<p class="field-help">총 대여 비용은 일일 대여료 x 대여 일수로 신청할 때 계산됩니다.</p>
+								<div id="totalArea" class="detail-total">
+									<span>제품을 선택하면 총 대여 비용이 표시됩니다.</span>
+								</div>
 							</div>
 						</td>
 					</tr>
