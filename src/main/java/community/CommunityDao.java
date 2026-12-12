@@ -326,12 +326,12 @@ public class CommunityDao {
     }
 
 
-    public ArrayList<Integer> getImageNums(int board_num) {
+    public ArrayList<String> getImageNames(int board_num) {
 
-        ArrayList<Integer> lists = new ArrayList<Integer>();
+        ArrayList<String> lists = new ArrayList<String>();
 
-        String sql = "select image_num from board_image "
-            + "where board_num=? order by image_num";
+        String sql = "select image_name from board_image "
+                   + "where board_num=? order by image_num";
 
         try (Connection conn = getConnection();
              PreparedStatement pstmt = conn.prepareStatement(sql)) {
@@ -341,8 +341,7 @@ public class CommunityDao {
             try (ResultSet rs = pstmt.executeQuery()) {
 
                 while (rs.next()) {
-
-                    lists.add(rs.getInt("image_num"));
+                    lists.add(rs.getString("image_name"));
                 }
             }
 
@@ -350,7 +349,9 @@ public class CommunityDao {
 
         } catch (Exception e) {
 
-            throw new IllegalStateException("사진 조회 실패", e);
+            e.printStackTrace();
+
+            return lists;
         }
     }
 
@@ -360,7 +361,7 @@ public class CommunityDao {
         return getImageName(image_num, 0);
     }
 
-    // 차단·삭제 게시글의 첨부 이미지도 관리자만 열람
+    
     public String getImageName(int image_num, int mem_num) {
 
         String sql = "select i.image_name from board_image i "

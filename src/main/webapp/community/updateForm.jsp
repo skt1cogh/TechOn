@@ -39,7 +39,8 @@
         return;
     }
 
-    ArrayList<Integer> images = dao.getImageNums(board_num);
+    ArrayList<String> images = dao.getImageNames(board_num);
+
 %>
 
 <style>
@@ -117,14 +118,20 @@
     function check(){
 
         if(document.myform.title.value.trim() == ""){
+
             alert("제목을 입력하세요.");
+
             document.myform.title.focus();
+
             return false;
         }
 
         if(document.myform.content.value.trim() == ""){
+
             alert("내용을 입력하세요.");
+
             document.myform.content.focus();
+
             return false;
         }
 
@@ -138,7 +145,9 @@
 <div class="update-box">
 
     <div class="update-title">
+
         게시글 수정
+
     </div>
 
     <form name="myform" method="post"
@@ -154,14 +163,19 @@
         <table class="update-table">
 
             <tr>
+
                 <th>작성자</th>
 
                 <td>
+
                     <%=CommunityUtilDao.html(cb.getNickname())%>
+
                 </td>
+
             </tr>
 
             <tr>
+
                 <th>제목</th>
 
                 <td>
@@ -171,9 +185,11 @@
                         value="<%=CommunityUtilDao.html(cb.getTitle())%>">
 
                 </td>
+
             </tr>
 
             <tr>
+
                 <th>내용</th>
 
                 <td>
@@ -182,30 +198,63 @@
                         maxlength="4000"><%=CommunityUtilDao.html(cb.getContent())%></textarea>
 
                 </td>
+
             </tr>
 
+            <!-- 기존 첨부 사진 출력 -->
+
             <tr>
+
                 <th>첨부 사진</th>
 
                 <td>
 
-                    <% if(images.size() == 0){ %>
+                    <% if(images == null || images.size() == 0){ %>
 
                         첨부된 사진이 없습니다.
 
                     <% }else{ %>
 
-                        <% for(int image_num : images){ %>
+                        <%
+                            for(String image_name : images){
+
+                                if(image_name == null
+                                    || image_name.trim().isEmpty()
+                                    || image_name.contains("/")
+                                    || image_name.contains("\\")
+                                    || image_name.contains(":")
+                                    || ".".equals(image_name)
+                                    || "..".equals(image_name)){
+
+                                    continue;
+                                }
+
+                                String imageUrl =
+                                    request.getContextPath()
+                                    + "/images/"
+                                    + CommunityUtilDao.url(image_name)
+                                        .replace("+", "%20");
+                        %>
 
                             <img class="update-image"
-                                src="<%=request.getContextPath()%>/community/image?image_num=<%=image_num%>"
-                                alt="첨부 사진">
+                                src="<%=CommunityUtilDao.html(imageUrl)%>"
+                                alt="첨부 사진"
+                                onerror="this.style.display='none';
+                                this.nextElementSibling.style.display='block';">
+
+                            <span style="display:none; color:red;">
+
+                                이미지 파일을 불러올 수 없습니다.
+                                (<%=CommunityUtilDao.html(image_name)%>)
+
+                            </span>
 
                         <% } %>
 
                     <% } %>
 
                 </td>
+
             </tr>
 
         </table>
