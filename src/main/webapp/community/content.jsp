@@ -25,10 +25,10 @@
     </script>
 
 <%
-        return; 
+        return;
     }
 
-    if ("정상".equals(cb.getBoard_status())) {
+    if("정상".equals(cb.getBoard_status())){
         dao.increaseViewCount(board_num);
     }
 
@@ -39,7 +39,9 @@
         return;
     }
 
-    ArrayList<Integer> images = dao.getImageNums(board_num);
+    // 이미지 파일명 목록 조회
+    ArrayList<String> images =
+        dao.getImageNames(board_num);
 
     ArrayList<BoardCommentBean> comments =
         dao.getComments(board_num);
@@ -48,7 +50,9 @@
         && mem_num == cb.getMem_num();
 
     boolean admin = dao.isAdmin(mem_num);
-    boolean moderated = !"정상".equals(cb.getBoard_status());
+
+    boolean moderated =
+        !"정상".equals(cb.getBoard_status());
 
     boolean liked = false;
 
@@ -227,6 +231,7 @@
 <script type="text/javascript">
 
     function loginCheck(){
+
         alert("로그인 후 이용 가능합니다.");
     }
 
@@ -236,8 +241,11 @@
             document.getElementById("reportBox");
 
         if(reportBox.style.display == "block"){
+
             reportBox.style.display = "none";
+
         }else{
+
             reportBox.style.display = "block";
         }
     }
@@ -245,7 +253,9 @@
     function reportCheck(){
 
         if(document.reportForm.reason.value == ""){
+
             alert("신고 사유를 선택하세요.");
+
             return false;
         }
 
@@ -255,8 +265,11 @@
     function commentCheck(){
 
         if(document.commentForm.content.value.trim() == ""){
+
             alert("댓글 내용을 입력하세요.");
+
             document.commentForm.content.focus();
+
             return false;
         }
 
@@ -269,60 +282,139 @@
 
 <div class="content-box">
 
+    <!-- 차단 및 삭제 게시글 관리자 열람 -->
+
     <% if(moderated){ %>
-        <div style="padding:15px; color:#b45309; background:#fff7ed; font-weight:bold;">
-            <%=CommunityUtilDao.html(cb.getBoard_status())%> 처리된 게시글입니다. (관리자 열람용)
-            <a href="reportList.jsp" style="margin-left:15px; color:#2563eb;">신고 목록</a>
+
+        <div style="padding:15px; color:#b45309;
+            background:#fff7ed; font-weight:bold;">
+
+            <%=CommunityUtilDao.html(cb.getBoard_status())%>
+            처리된 게시글입니다. (관리자 열람용)
+
+            <a href="reportList.jsp"
+                style="margin-left:15px; color:#2563eb;">
+
+                신고 목록
+
+            </a>
+
         </div>
+
     <% } %>
 
+    <!-- 게시글 제목 -->
+
     <div class="content-title">
+
         <%=CommunityUtilDao.html(cb.getTitle())%>
+
     </div>
+
+    <!-- 게시글 정보 -->
 
     <div class="content-info">
 
         <span>
+
             작성자 : <%=CommunityUtilDao.html(cb.getNickname())%>
+
         </span>
 
         <span>
+
             작성일 : <%=cb.getReg_date()%>
+
         </span>
 
         <span>
+
             조회수 : <%=cb.getView_count()%>
+
         </span>
 
         <span>
+
             좋아요 : <%=cb.getLike_count()%>
+
         </span>
 
     </div>
+
+    <!-- 게시글 내용 -->
 
     <div class="content-body"><%=CommunityUtilDao.html(cb.getContent())%></div>
 
+    <!-- 첨부 이미지 출력 -->
+
     <div class="content-image">
 
-        <% for(int image_num : images){ %>
+        <%
+            if(images != null){
 
-            <img src="<%=request.getContextPath()%>/community/image?image_num=<%=image_num%>"
-                alt="첨부 사진">
+                for(String image_name : images){
 
-        <% } %>
+                    if(image_name == null
+                        || image_name.trim().isEmpty()
+                        || image_name.contains("/")
+                        || image_name.contains("\\")
+                        || image_name.contains(":")
+                        || ".".equals(image_name)
+                        || "..".equals(image_name)){
+
+                        continue;
+                    }
+
+                    String imageUrl = request.getContextPath()
+                        + "/images/"
+                        + CommunityUtilDao.url(image_name)
+                            .replace("+", "%20");
+
+                    System.out.println("이미지 파일명 : " + image_name);
+
+                    System.out.println("이미지 URL : " + imageUrl);
+
+                    System.out.println("이미지 실제 경로 : "
+                        + application.getRealPath(
+                            "/images/" + image_name));
+        %>
+
+            <img src="<%=CommunityUtilDao.html(imageUrl)%>"
+                alt="첨부 사진"
+                onerror="this.style.display='none';
+                this.nextElementSibling.style.display='block';">
+
+            <span style="display:none; color:red;">
+
+                이미지 파일을 불러올 수 없습니다.
+                (<%=CommunityUtilDao.html(image_name)%>)
+
+            </span>
+
+        <%
+                }
+            }
+        %>
 
     </div>
 
-    <%-- [파트 3] 공유된 견적서 보여주기 --%>
+    <!-- 공유된 견적서 출력 -->
+
     <% if(cb.getEst_num() != null){ %>
 
         <jsp:include page="/estimate/estimateBox.jsp">
-            <jsp:param name="est_num" value="<%=cb.getEst_num()%>"/>
+
+            <jsp:param name="est_num"
+                value="<%=cb.getEst_num()%>"/>
+
         </jsp:include>
 
     <% } %>
 
     <% if(!moderated){ %>
+
+    <!-- 좋아요 -->
+
     <div class="like-box">
 
         <% if(mem_num == 0){ %>
@@ -351,6 +443,8 @@
         <% } %>
 
     </div>
+
+    <!-- 수정, 삭제, 신고, 목록 -->
 
     <div class="content-buttons">
 
@@ -400,6 +494,8 @@
 
     </div>
 
+    <!-- 게시글 신고 -->
+
     <% if(mem_num > 0 && !owner && !admin){ %>
 
     <div class="report-box" id="reportBox">
@@ -419,10 +515,17 @@
             <select name="reason">
 
                 <option value="">신고 사유 선택</option>
+
                 <option value="욕설">욕설</option>
-                <option value="광고 및 홍보">광고 및 홍보</option>
+
+                <option value="광고 및 홍보">
+                    광고 및 홍보
+                </option>
+
                 <option value="도배">도배</option>
+
                 <option value="허위 정보">허위 정보</option>
+
                 <option value="기타">기타</option>
 
             </select>
@@ -449,10 +552,14 @@
 
     <% } %>
 
+    <!-- 댓글 목록 -->
+
     <div class="comment-box" id="comments">
 
         <div class="comment-title">
+
             댓글 (<%=comments.size()%>)
+
         </div>
 
         <%
@@ -460,7 +567,9 @@
         %>
 
             <div class="comment-item">
+
                 등록된 댓글이 없습니다.
+
             </div>
 
         <%
@@ -472,11 +581,16 @@
             <div class="comment-item">
 
                 <span class="comment-writer">
-                    <%=CommunityUtilDao.html(bcb.getNickname())%>
+
+                    <%=CommunityUtilDao.html(
+                        bcb.getNickname())%>
+
                 </span>
 
                 <span class="comment-date">
+
                     <%=bcb.getReg_date()%>
+
                 </span>
 
                 <div class="comment-content"><%=CommunityUtilDao.html(bcb.getContent())%></div>
@@ -488,7 +602,10 @@
             }
         %>
 
+        <!-- 댓글 작성 -->
+
         <% if(!moderated){ %>
+
         <div class="comment-form">
 
             <% if(mem_num == 0){ %>
@@ -515,7 +632,7 @@
                         value="<%=csrf%>">
 
                     <textarea name="content"
-                        maxlength="1000" 
+                        maxlength="1000"
                         placeholder="댓글을 입력하세요"></textarea>
 
                     <input type="submit" value="댓글 등록"
@@ -526,6 +643,7 @@
             <% } %>
 
         </div>
+
         <% } %>
 
     </div>

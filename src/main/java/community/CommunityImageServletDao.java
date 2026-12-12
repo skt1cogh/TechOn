@@ -22,7 +22,7 @@ public class CommunityImageServletDao extends HttpServlet {
     public static Path uploadPath() {
 
         return Paths.get(
-            "C:/Project2/Project/src/main/webapp/images"
+            "C:/workspace/TechOn/src/main/webapp/images/community"
         ).toAbsolutePath().normalize();
     }
 
@@ -97,7 +97,8 @@ public class CommunityImageServletDao extends HttpServlet {
 
         String name = tempFile.getFileName().toString();
 
-        if (name.contains("/") || name.contains("\\")
+        if (name.contains("/")
+            || name.contains("\\")
             || name.contains(":")) {
 
             throw new IOException("잘못된 파일명입니다.");
@@ -105,8 +106,8 @@ public class CommunityImageServletDao extends HttpServlet {
 
         String lower = name.toLowerCase(Locale.ROOT);
 
-        if (!(("image/jpeg".equals(type) &&
-               (lower.endsWith(".jpg") || lower.endsWith(".jpeg")))
+        if (!(("image/jpeg".equals(type)
+            && (lower.endsWith(".jpg") || lower.endsWith(".jpeg")))
             || ("image/png".equals(type) && lower.endsWith(".png"))
             || ("image/gif".equals(type) && lower.endsWith(".gif"))
             || ("image/webp".equals(type) && lower.endsWith(".webp")))) {
@@ -133,6 +134,7 @@ public class CommunityImageServletDao extends HttpServlet {
         Files.move(tempFile, savePath);
 
         System.out.println("이미지 저장 완료 : " + savePath);
+        System.out.println("저장된 파일명 : " + name);
 
         return name;
     }
@@ -144,6 +146,8 @@ public class CommunityImageServletDao extends HttpServlet {
         int image_num = CommunityUtilDao.positiveInt(
             request.getParameter("image_num")
         );
+
+        System.out.println("이미지 번호 : " + image_num);
 
         if (image_num == 0) {
 
@@ -160,12 +164,16 @@ public class CommunityImageServletDao extends HttpServlet {
         String name = CommunityDao.getInstance()
             .getImageName(image_num, mem_num);
 
+        System.out.println("DB 이미지 파일명 : " + name);
+
         if (name == null
             || name.contains("/")
             || name.contains("\\")
             || name.contains(":")
             || name.equals(".")
             || name.equals("..")) {
+
+            System.out.println("이미지 파일명 조회 실패");
 
             response.sendError(404);
 
@@ -176,8 +184,14 @@ public class CommunityImageServletDao extends HttpServlet {
 
         Path path = root.resolve(name).normalize();
 
+        System.out.println("이미지 저장 폴더 : " + root);
+        System.out.println("이미지 조회 경로 : " + path);
+        System.out.println("파일 존재 여부 : " + Files.exists(path));
+
         if (!root.equals(path.getParent())
             || !Files.isRegularFile(path, LinkOption.NOFOLLOW_LINKS)) {
+
+            System.out.println("이미지 파일을 찾을 수 없습니다.");
 
             response.sendError(404);
 
@@ -185,6 +199,8 @@ public class CommunityImageServletDao extends HttpServlet {
         }
 
         String type = imageType(path);
+
+        System.out.println("이미지 형식 : " + type);
 
         if (type == null) {
 
@@ -206,5 +222,7 @@ public class CommunityImageServletDao extends HttpServlet {
         response.setContentLengthLong(Files.size(path));
 
         Files.copy(path, response.getOutputStream());
+
+        System.out.println("이미지 출력 완료 : " + name);
     }
 }
