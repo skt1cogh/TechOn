@@ -800,34 +800,61 @@ String sql = "update product set category_code = ? , prod_stat = ? , prod_name =
 		return plist;
 	} // searchProduct 목록 (처음 화면 / 필터 검색 / 정렬 공용)
 	
-	// ===== 페이징용 : 필터 조건에 맞는 전체 개수 =====
-	public int countProductFilter(String middle, String spec, String search) {
+	// ===== 페이징용 : 필터 조건에 맞는 전체 개수 (검색어 쉼표 + 가격) =====
+	public int countProductFilter(String middle, String spec, String search, int minPrice, int maxPrice) {
 
 		int count = 0;
 		String searchUpper = search.toUpperCase();
 		String[] specSplit = spec.split("\\|");
+		String[] words = searchUpper.split(",");            // "4TB, 8TB" → 쉼표로 나누기
 
-		String sql = "select count(*) from product where (prod_stat != '숨김' or prod_stat is null) "
-		           + " and (upper(prod_name) like ? or upper(company) like ? or upper(spec_detail) like ?) ";
+		// 1) 숨김 제외
+		String sql = "select count(*) from product where (prod_stat != '숨김' or prod_stat is null) ";
+
+		// 2) 검색어 : 단어마다 (상품명 or 제조사 or 세부스펙), 단어끼리는 and
+		String wordSql = "";
+		for (int w = 0; w < words.length; w++) {
+			if (words[w].trim().isEmpty()) continue;
+			if (!wordSql.isEmpty()) wordSql += " and ";
+			wordSql += " (upper(prod_name) like ? or upper(company) like ? or upper(spec_detail) like ?) ";
+		}
+		if (!wordSql.isEmpty()) {
+			sql += " and (" + wordSql + ") ";
+		}
+
+		// 3) 카테고리
 		if (!middle.isEmpty()) {
 			sql += " and category_code = ? ";
 		}
+
+		// 4) 스펙 (체크한 개수만큼)
 		for (int i = 0; i < specSplit.length; i++) {
 			sql += " and spec_detail like ? ";
 		}
 
+		// 5) 가격 (0이면 조건 없음)
+		if (minPrice > 0) sql += " and price >= ? ";
+		if (maxPrice > 0) sql += " and price <= ? ";
+
 		try {
 			pstmt = conn.prepareStatement(sql);
 			int idx = 1;
-			pstmt.setString(idx++, "%" + searchUpper + "%");   // 상품명
-			pstmt.setString(idx++, "%" + searchUpper + "%");   // 제조사
-			pstmt.setString(idx++, "%" + searchUpper + "%");   // 세부스펙
+
+			for (int w = 0; w < words.length; w++) {
+				String word = words[w].trim();
+				if (word.isEmpty()) continue;
+				pstmt.setString(idx++, "%" + word + "%");       // 상품명
+				pstmt.setString(idx++, "%" + word + "%");       // 제조사
+				pstmt.setString(idx++, "%" + word + "%");       // 세부스펙
+			}
 			if (!middle.isEmpty()) {
-				pstmt.setString(idx++, middle);                // 카테고리
+				pstmt.setString(idx++, middle);                 // 카테고리
 			}
 			for (int i = 0; i < specSplit.length; i++) {
 				pstmt.setString(idx++, "%" + specSplit[i] + "%");   // 스펙
 			}
+			if (minPrice > 0) pstmt.setInt(idx++, minPrice);    // 최소 가격
+			if (maxPrice > 0) pstmt.setInt(idx++, maxPrice);    // 최대 가격
 
 			rs = pstmt.executeQuery();
 			if (rs.next()) {
@@ -846,30 +873,55 @@ String sql = "update product set category_code = ? , prod_stat = ? , prod_name =
 		return count;
 	} // 필터 조건에 맞는 전체 개수
 
+	// 가격 없이 부를 때 (예전 호출 그대로 동작)
+	public int countProductFilter(String middle, String spec, String search) {
+		return countProductFilter(middle, spec, search, 0, 0);
+	}
 
-	// ===== 페이징용 : 필터 + 정렬 + 페이지 (오버로딩, 인자 6개) =====
-	public ArrayList<ProductBean> sortProductFilter(String sort, String middle, String spec, String search, int startRow, int endRow) {
+
+	// ===== 페이징용 : 필터 + 가격 + 정렬 + 페이지 (검색어 쉼표 지원) =====
+	public ArrayList<ProductBean> sortProductFilter(String sort, String middle, String spec, String search,
+	                                                int minPrice, int maxPrice, int startRow, int endRow) {
 
 		ArrayList<ProductBean> plist = new ArrayList<ProductBean>();
 		String searchUpper = search.toUpperCase();
 		String[] specSplit = spec.split("\\|");
+		String[] words = searchUpper.split(",");            // "4TB, 8TB" → 쉼표로 나누기
 
-		// 1) 조건
-		String sql = "select * from product where (prod_stat != '숨김' or prod_stat is null) "
-		           + " and (upper(prod_name) like ? or upper(company) like ? or upper(spec_detail) like ?) ";
+		// 1) 숨김 제외
+		String sql = "select * from product where (prod_stat != '숨김' or prod_stat is null) ";
+
+		// 2) 검색어 : 단어마다 (상품명 and 제조사 and 세부스펙), 단어끼리는 and
+		String wordSql = "";
+		for (int w = 0; w < words.length; w++) {
+			if (words[w].trim().isEmpty()) continue;
+			if (!wordSql.isEmpty()) wordSql += " and ";
+			wordSql += " (upper(prod_name) like ? or upper(company) like ? or upper(spec_detail) like ?) ";
+		}
+		if (!wordSql.isEmpty()) {
+			sql += " and (" + wordSql + ") ";
+		}
+
+		// 3) 카테고리
 		if (!middle.isEmpty()) {
 			sql += " and category_code = ? ";
 		}
+
+		// 4) 스펙 (체크한 개수만큼)
 		for (int i = 0; i < specSplit.length; i++) {
 			sql += " and spec_detail like ? ";
 		}
 
-		// 2) 정렬
+		// 5) 가격 (0이면 조건 없음)
+		if (minPrice > 0) sql += " and price >= ? ";
+		if (maxPrice > 0) sql += " and price <= ? ";
+
+		// 6) 정렬
 		if (sort.equals("expensive"))  sql += " order by price desc";
 		else if (sort.equals("cheap")) sql += " order by price asc";
 		else                           sql += " order by prod_num desc";
 
-		// 3) 정렬된 결과에 번호(rnum)를 붙이고, 그 페이지만 남기기
+		// 7) 정렬된 결과에 번호(rnum)를 붙이고, 그 페이지만 남기기
 		sql = "select * from ("
 		    + " select rownum rnum, a.* from (" + sql + ") a"
 		    + ") where rnum between ? and ?";
@@ -877,17 +929,24 @@ String sql = "update product set category_code = ? , prod_stat = ? , prod_name =
 		try {
 			pstmt = conn.prepareStatement(sql);
 			int idx = 1;
-			pstmt.setString(idx++, "%" + searchUpper + "%");   // 상품명
-			pstmt.setString(idx++, "%" + searchUpper + "%");   // 제조사
-			pstmt.setString(idx++, "%" + searchUpper + "%");   // 세부스펙
+
+			for (int w = 0; w < words.length; w++) {
+				String word = words[w].trim();
+				if (word.isEmpty()) continue;
+				pstmt.setString(idx++, "%" + word + "%");       // 상품명
+				pstmt.setString(idx++, "%" + word + "%");       // 제조사
+				pstmt.setString(idx++, "%" + word + "%");       // 세부스펙
+			}
 			if (!middle.isEmpty()) {
-				pstmt.setString(idx++, middle);                // 카테고리
+				pstmt.setString(idx++, middle);                 // 카테고리
 			}
 			for (int i = 0; i < specSplit.length; i++) {
 				pstmt.setString(idx++, "%" + specSplit[i] + "%");   // 스펙
 			}
-			pstmt.setInt(idx++, startRow);                     // 시작 번호
-			pstmt.setInt(idx, endRow);                         // 끝 번호
+			if (minPrice > 0) pstmt.setInt(idx++, minPrice);    // 최소 가격
+			if (maxPrice > 0) pstmt.setInt(idx++, maxPrice);    // 최대 가격
+			pstmt.setInt(idx++, startRow);                      // 시작 번호
+			pstmt.setInt(idx, endRow);                          // 끝 번호
 
 			rs = pstmt.executeQuery();
 			while (rs.next()) {
@@ -915,7 +974,12 @@ String sql = "update product set category_code = ? , prod_stat = ? , prod_name =
 			}
 		}
 		return plist;
-	} // 필터 + 정렬 + 페이지 (startRow ~ endRow번째만)
+	} // 필터 + 가격 + 정렬 + 페이지 (startRow ~ endRow번째만)
+
+	// 가격 없이 부를 때 (예전 호출 그대로 동작)
+	public ArrayList<ProductBean> sortProductFilter(String sort, String middle, String spec, String search, int startRow, int endRow) {
+		return sortProductFilter(sort, middle, spec, search, 0, 0, startRow, endRow);
+	}
 	
 	public ArrayList<ProductBean> selectByCategory(String category) {
 		

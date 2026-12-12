@@ -350,3 +350,13 @@
 }
 .sp-pager .pg:hover { border-color:#111827; }
 .sp-pager .pg.on { background:#111827; border-color:#111827; color:#fff; font-weight:700; }
+
+/* ===== 가격 슬라이더 ===== */
+.sp-price { margin-bottom:16px; }
+.sp-price .ui-slider { height:6px; border:0; background:#e5e7eb; border-radius:3px; margin:14px 8px; }
+.sp-price .ui-slider-range { background:#111827; }
+.sp-price .ui-slider-handle {
+	width:18px; height:18px; top:-7px; margin-left:-9px;
+	border-radius:50%; border:2px solid #111827; background:#fff; cursor:pointer;
+}
+.sp-price-text { margin:0; font-size:13px; color:#4b5563; text-align:center; }

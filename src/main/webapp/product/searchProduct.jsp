@@ -23,17 +23,26 @@
 %>
 
 <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+<%-- [가격] 슬라이더용 jQuery UI --%>
+<link rel="stylesheet" href="https://code.jquery.com/ui/1.13.2/themes/base/jquery-ui.css">
+<script src="https://code.jquery.com/ui/1.13.2/jquery-ui.min.js"></script>
+
 <script type="text/javascript">
 $(document).ready(function(){
 
 	var middle = "<%=startMiddle%>";   // 카테고리 (PC본체로 들어오면 pc)
 	var middleName = "";
-	var s = "<%=keywordJs%>";          // 검색어
+	var s = "<%=keywordJs%>";          // 검색어 (쉼표로 여러 개 가능)
 	var filterList = "";               // 체크한 스펙 "소켓:AM5|코어:8코어"
 	var page = 1;                      // 현재 페이지
 
+	// [가격]
+	var PRICE_MAX = 5000000;           // 바 끝값 (500만 원, 끝까지 밀면 상한 없음)
+	var minPrice = 0;
+	var maxPrice = 0;                  // 0 = 상한 없음
 
-	// ===== 목록 불러오기 : 처음 / 필터 검색 / 정렬 / 번호 클릭 전부 여기로 =====
+
+	// ===== 목록 불러오기 : 처음 / 필터 검색 / 정렬 / 가격 / 번호 클릭 전부 여기로 =====
 	function loadList(){
 		$.ajax({
 			url : "searchProductFilter.jsp",
@@ -41,7 +50,9 @@ $(document).ready(function(){
 			         spec : filterList,
 			         search : s,
 			         sort : $("select[name=sort]").val(),
-			         pageNum : page },
+			         pageNum : page,
+			         minPrice : minPrice,      // [가격]
+			         maxPrice : maxPrice },    // [가격]
 			success : function(result){
 				$("#allProduct").html(result);
 
@@ -89,6 +100,35 @@ $(document).ready(function(){
 	}
 
 
+	// ===== [가격] 슬라이더 =====
+	function showPrice(min, max){
+		if (min == 0 && max >= PRICE_MAX) {
+			$("#priceText").text("전체");
+			return;
+		}
+		var a = min.toLocaleString() + "원";
+		var b = (max >= PRICE_MAX) ? PRICE_MAX.toLocaleString() + "원 이상" : max.toLocaleString() + "원";
+		$("#priceText").text(a + " ~ " + b);
+	}
+
+	$("#priceSlider").slider({
+		range: true,                     // 손잡이 2개
+		min: 0,
+		max: PRICE_MAX,
+		step: 50000,                     // 5만 원 단위
+		values: [0, PRICE_MAX],
+		slide: function(e, ui){          // 움직이는 동안 글자만 바뀜
+			showPrice(ui.values[0], ui.values[1]);
+		},
+		stop: function(e, ui){           // 손을 떼면 바로 검색
+			minPrice = ui.values[0];
+			maxPrice = (ui.values[1] >= PRICE_MAX) ? 0 : ui.values[1];
+			page = 1;
+			loadList();
+		}
+	});
+
+
 	// ===== 카테고리 버튼 : 세부조건 불러오기 =====
 	$(".cate_btn").click(function(){
 		$(".cate_btn").removeClass("on");
@@ -123,6 +163,15 @@ $(document).ready(function(){
 	});
 
 
+	// ===== 검색창에서 Enter = 필터 검색 =====
+	$("input[name=keyword]").on("keydown", function(e){
+		if (e.key === "Enter") {
+			e.preventDefault();
+			$("#filterSearch").click();
+		}
+	});
+
+
 	// ===== 정렬 =====
 	$("select[name=sort]").on("change", function(){
 		page = 1;
@@ -138,7 +187,7 @@ $(document).ready(function(){
 	});
 
 
-	// ===== 초기화 : 조건 비우기 (목록은 필터 검색을 누르면 전체로) =====
+	// ===== 초기화 : 조건 비우기 =====
 	$("#filterReset").click(function(){
 		$(".cate_btn").removeClass("on");
 		$("input[name=keyword]").val("");
@@ -151,6 +200,12 @@ $(document).ready(function(){
 		filterList = "";
 		s = "";
 		page = 1;
+
+		// [가격] 슬라이더도 처음으로
+		minPrice = 0;
+		maxPrice = 0;
+		$("#priceSlider").slider("values", [0, PRICE_MAX]);
+		showPrice(0, PRICE_MAX);
 	});
 
 
@@ -163,13 +218,21 @@ $(document).ready(function(){
 
 <div class="sp-layout">
 
-	<!-- ========== 왼쪽 : 검색 + 카테고리 + 스펙 필터 ========== -->
+	<!-- ========== 왼쪽 : 검색 + 가격 + 카테고리 + 스펙 필터 ========== -->
 	<aside class="sp-side">
 
 		<div class="sp-box sp-finder">
 
+			<%-- [쉼표] 안내 문구 --%>
 			<div class="em-search-box sp-search">
-				<input type="search" name="keyword" value="<%=keywordHtml%>" placeholder="제품명, 제조사, 스펙 검색" aria-label="검색어">
+				<input type="search" name="keyword" value="<%=keywordHtml%>" placeholder="여러 개는 쉼표로 (예: 4TB, 8TB)" aria-label="검색어">
+			</div>
+
+			<%-- [가격] 슬라이더 --%>
+			<div class="sp-price">
+				<h2 class="sp-box-title">가격</h2>
+				<div id="priceSlider"></div>
+				<p class="sp-price-text" id="priceText">전체</p>
 			</div>
 
 			<!-- 카테고리 -->

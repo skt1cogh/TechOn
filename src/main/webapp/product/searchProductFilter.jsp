@@ -20,12 +20,18 @@
 	if (pageNum == null || pageNum.isEmpty()) pageNum = "1";
 	search = search.trim();
 
-	// 2) 페이징 계산 (주문 내역과 같은 방식)
+	// 2) 가격 (없거나 숫자가 아니면 0 = 조건 없음)
+	int minPrice = 0;
+	int maxPrice = 0;
+	try { minPrice = Integer.parseInt(request.getParameter("minPrice")); } catch (Exception e) {}
+	try { maxPrice = Integer.parseInt(request.getParameter("maxPrice")); } catch (Exception e) {}
+
+	// 3) 페이징 계산 (주문 내역과 같은 방식)
 	int pageSize = 10;
 	int currentPage = Integer.parseInt(pageNum);
 
 	ProductDao pdao = ProductDao.getInstance();
-	int count = pdao.countProductFilter(category, spec, search);
+	int count = pdao.countProductFilter(category, spec, search, minPrice, maxPrice);
 	int pageCount = count / pageSize + (count % pageSize == 0 ? 0 : 1);
 	if (currentPage > pageCount && pageCount > 0) {
 		currentPage = pageCount;
@@ -34,8 +40,8 @@
 	int startRow = (currentPage - 1) * pageSize + 1;
 	int endRow   = currentPage * pageSize;
 
-	// 3) 이번 페이지 10개만 DB에서 (인자 6개짜리 sortProductFilter)
-	ArrayList<ProductBean> plist = pdao.sortProductFilter(sort, category, spec, search, startRow, endRow);
+	// 4) 이번 페이지 10개만 DB에서
+	ArrayList<ProductBean> plist = pdao.sortProductFilter(sort, category, spec, search, minPrice, maxPrice, startRow, endRow);
 
 	DecimalFormat df = new DecimalFormat("###,###");
 	String requestFd = request.getContextPath();
@@ -45,7 +51,7 @@
 
 <% for (int i = 0; i < plist.size(); i++) {
 	ProductBean pb = plist.get(i);
-	String prodStat = pb.getProd_stat();
+	String prodStat = pb.getProd_stat(); 
 	if (prodStat == null) prodStat = "판매중";
 	String link = "productDetail.jsp?prod_num=" + pb.getProd_num();
 %>
