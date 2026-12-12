@@ -220,18 +220,7 @@ html, body {
 
 			</div>
 
-			<div class="menu-item">
-
-				<a href="<%=request.getContextPath()%>/main.jsp"
-					class="<%=uri.endsWith("/main.jsp") ? "active" : ""%>"> 이벤트 </a>
-
-				<div class="sub-menu">
-
-					<a href="#">할인 상품</a> <a href="#">특가 상품</a>
-
-				</div>
-
-			</div>
+			
 
 		</td>
 
