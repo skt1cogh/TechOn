@@ -9,8 +9,7 @@
 	String spec = request.getParameter("spec");
 	String requestFd = request.getContextPath();
 
-	System.out.println(category);
-	System.out.println(spec);
+	
 
 	ProductDao pdao = ProductDao.getInstance();
 

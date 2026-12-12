@@ -12,31 +12,18 @@
 </script>
 <%
 	String category = request.getParameter("category");
-	String spec = request.getParameter("spec");
-	String search = request.getParameter("search");
-	
-	System.out.println(search);
-	System.out.println(spec);
-	
+	String spec     = request.getParameter("spec");
+	String search   = request.getParameter("search");
+	if (category == null) category = "";
+	if (spec == null) spec = "";
+	if (search == null) search = "";
+	search = search.trim();
+
 	String requestFd = request.getContextPath();
-
 	ProductDao pdao = ProductDao.getInstance();
-	
-	ArrayList<ProductBean> plist = null;
-	
-	
 
-	if(category.equals("") && spec.equals("") && search.equals("")){ // 검색어와 카테고리 모두 값이없을때는 전체조회
-		plist = pdao.selectAllProduct();
-	} else if(!search.isEmpty() && !category.isEmpty()){ // 검색어와 분류 카테고리를 눌렀을때 + 스펙 ex) nvidia gpu
-		plist = pdao.filterSearchProduct(category, spec, search);
-	}else if(!search.isEmpty()){ // 검색어만 눌렀을 때
-		plist = pdao.searchProductButton(search);	
-	}else{
-		plist = pdao.filterSearchProduct(category, spec);
-	}
 	
-	
+	ArrayList<ProductBean> plist = pdao.sortProductFilter("", category, spec, search);
 
 	DecimalFormat df = new DecimalFormat("###,###");
 %>

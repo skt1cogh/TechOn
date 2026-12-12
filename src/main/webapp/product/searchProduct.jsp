@@ -157,7 +157,7 @@ $(document).ready(function(){
 		<div class="sp-box sp-finder">
 
 			<div class="em-search-box sp-search">
-				<input type="search" name="keyword" value="<%=keyword%>" placeholder="검색어 입력 후 필터 검색" aria-label="검색어">
+				<input type="search" name="keyword" value="<%=keyword%>" placeholder="상품,제조사,스펙검색" aria-label="검색어">
 			</div>
 			
 			<!-- 카테고리 -->
@@ -224,7 +224,7 @@ $(document).ready(function(){
 		<div class="sp-table-wrap">
 			<table class="prod-tbl">
 				<caption>
-				<span id="resultTitle">'<span class="sp-kw"><%=keyword%></span>' 검색 결과</span>
+				<span id="resultTitle"><span class="sp-kw"><%=keyword%></span> 검색 결과</span>
 				<small class="sp-count" id="resultCount"><%=plist.size()%>개</small>
 				
 			

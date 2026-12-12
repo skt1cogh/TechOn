@@ -12,9 +12,6 @@
 	String search = request.getParameter("search");
 	String spec = request.getParameter("spec");
 	
-	System.out.println(sort);
-	System.out.println(search);
-	System.out.println(spec);
 	
 	ProductDao pdao = ProductDao.getInstance();
 	
@@ -22,11 +19,7 @@
 	
 	
 	
-	if( !spec.equals("") || !middle.equals("") || !search.equals("") ){
-		plist = pdao.sortProductFilter(sort, middle, spec, search);
-	}else{
-		plist = pdao.sortProduct(sort);
-	}
+	plist = pdao.sortProductFilter(sort, middle, spec, search);
 
 	
 	
