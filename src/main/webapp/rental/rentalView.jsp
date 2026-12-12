@@ -64,6 +64,9 @@
 <title>TechOn - 대여 신청서</title>
 <link rel="stylesheet" href="<%=request.getContextPath()%>/rental/rental.css">
 <script type="text/javascript">
+	function noteCheck(){
+		return confirm("요청사항을 수정하시겠습니까?");
+	}
 	function checkCancel(rental_num){
 		var answer = confirm("대여 신청을 취소하시겠습니까?");
 		if(answer){
@@ -148,7 +151,28 @@
 
 		<div class="detail-note">
 			<b>요청사항</b>
+		<%
+			if(status.equals("신청완료")){
+				String editNote = rb.getRental_note();
+				if(editNote == null){
+					editNote = "";
+				}
+		%>
+			<form name="noteForm" method="post" action="rentalNoteUpdatePro.jsp" onsubmit="return noteCheck()">
+				<input type="hidden" name="rental_num" value="<%=rb.getRental_num()%>">
+				<textarea name="rental_note" rows="4" maxlength="160"><%=editNote%></textarea>
+				<p class="field-help">신청완료 상태에서만 수정할 수 있습니다.</p>
+				<div class="button-row">
+					<input type="submit" class="btn-small btn-view" value="요청사항 수정">
+				</div>
+			</form>
+		<%
+			}else{
+		%>
 			<p><%=note%></p>
+		<%
+			}
+		%>
 		</div>
 
 		<div class="detail-total">
