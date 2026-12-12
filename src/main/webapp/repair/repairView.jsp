@@ -37,7 +37,7 @@
 
 	String status = rb.getRepair_status();
 	String statusClass = "completed";
-	if(status.equals("접수대기") || status.equals("검토중")){
+	if(status.equals("접수대기") || status.equals("검토중") || status.equals("진단중")){
 		statusClass = "waiting";
 	}else if(status.equals("수리중") || status.equals("진단완료")){
 		statusClass = "renting";
