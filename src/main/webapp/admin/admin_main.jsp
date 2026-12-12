@@ -13,9 +13,7 @@
 <%
     request.setCharacterEncoding("UTF-8");
 
-    
-
-    // 1. 코드 -> 한글 표시명 매핑 (SpecConfig에 새 코드가 추가돼도 기본값으로 코드명 그대로 출력)
+    // 1. 코드 -> 한글 표시명 매핑
     Map<String, String> cateLabelMap = new HashMap<String, String>();
     cateLabelMap.put("cpu", "CPU");
     cateLabelMap.put("mainboard", "메인보드");
@@ -38,14 +36,27 @@
     cateLabelMap.put("smartwatch", "스마트워치");
     cateLabelMap.put("laptop", "노트북");
     cateLabelMap.put("earbuds", "이어폰 / 헤드폰");
+    cateLabelMap.put("pc", "PC");
+    cateLabelMap.put("gaming_pc", "게이밍PC");
+    cateLabelMap.put("office_pc", "사무용PC");
 
-    // 2. SpecConfig에서 대분류 / 중분류 가져오기
+    // 2. 대분류 / 중분류 설정 (PC는 SpecConfig와 분리해서 별도 처리)
     String[] topCategories = SpecConfig.getTop(); // {"PC부품", "가전제품", "모바일"}
 
     String category = request.getParameter("category");
     if (category == null) category = "";
 
-    String[] midCategories = category.isEmpty() ? new String[0] : SpecConfig.getMiddle(category);
+    boolean isPcCategory = "PC".equals(category);
+    String[] pcSubCategories = {"게이밍PC", "사무용PC"};
+
+    String[] midCategories;
+    if (category.isEmpty()) {
+        midCategories = new String[0];
+    } else if (isPcCategory) {
+        midCategories = pcSubCategories;
+    } else {
+        midCategories = SpecConfig.getMiddle(category);
+    }
 
     // 3. 중분류 체크박스 파라미터 수신
     String[] subCategories = request.getParameterValues("subCategory");
@@ -65,14 +76,32 @@
     if (keyword == null) keyword = "";
     keyword = keyword.trim();
 
-    // 6. DAO로 넘길 최종 카테고리 배열 결정
-    // - 대분류가 전체("")면 null (전체 조회)
-    // - 대분류를 골랐는데 중분류 배열이 비어있으면(예: 아직 비어있는 '모바일') 결과 0건 처리
-    // - 대분류 선택 + 중분류 '전체'면 해당 대분류의 중분류 전체(midCategories) 전달
-    // - 특정 중분류를 체크했으면 체크된 값(subCategories)만 전달
+    // 6. DAO로 넘길 최종 카테고리 및 검색 조건 결정
     boolean emptyTopCategory = !category.isEmpty() && midCategories.length == 0;
     String[] filterCategories = null;
-    if (!category.isEmpty() && midCategories.length > 0) {
+    String daoSearchType = searchType;
+    String daoKeyword = keyword;
+
+    if (isPcCategory) {
+        boolean hasGaming = !isAllSubCat && subCatList.contains("게이밍PC");
+        boolean hasOffice = !isAllSubCat && subCatList.contains("사무용PC");
+
+        if (isAllSubCat || (hasGaming && hasOffice)) {
+            filterCategories = new String[]{"PC", "pc", "gaming_pc", "office_pc", "게이밍PC", "사무용PC"};
+        } else if (hasGaming) {
+            filterCategories = new String[]{"PC", "pc", "gaming_pc", "게이밍PC"};
+            if (daoKeyword.isEmpty()) {
+                daoSearchType = "pname";
+                daoKeyword = "게이밍";
+            }
+        } else if (hasOffice) {
+            filterCategories = new String[]{"PC", "pc", "office_pc", "사무용PC"};
+            if (daoKeyword.isEmpty()) {
+                daoSearchType = "pname";
+                daoKeyword = "사무용";
+            }
+        }
+    } else if (!category.isEmpty() && midCategories.length > 0) {
         filterCategories = isAllSubCat ? midCategories : subCategories;
     }
 
@@ -98,9 +127,9 @@
     if (!emptyTopCategory) {
         ProductDao pdao = ProductDao.getInstance();
         String[] filterStatuses = isAllStatus ? null : statuses;
-        count = pdao.countProduct(filterCategories, filterStatuses, searchType, keyword);
+        count = pdao.countProduct(filterCategories, filterStatuses, daoSearchType, daoKeyword);
         if (count > 0) {
-            pbar = pdao.selectProductPaging(startRow, endRow, filterCategories, filterStatuses, searchType, keyword);
+            pbar = pdao.selectProductPaging(startRow, endRow, filterCategories, filterStatuses, daoSearchType, daoKeyword);
         }
     }
 
@@ -141,13 +170,13 @@
     <!-- 우측 메인 영역 -->
     <main class="admin-main">
 
-        <!-- 상단 대분류 빠른 선택 바 (SpecConfig.getTop() 연동) -->
+        <!-- 상단 대분류 빠른 선택 바 -->
         <div class="sub-select-bar">
             <form action="admin_main.jsp" method="get" class="sub-select-wrap">
                 <span class="sub-select-icon">
                     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                         <rect x="4" y="4" width="16" height="16" rx="2"/>
-                        <path d="M9 9h6M9 13h6M9 17h4"/> 
+                        <path d="M9 9h6M9 13h6M9 17h4"/>
                     </svg>
                 </span>
                 <select name="category" onchange="this.form.submit()">
@@ -155,6 +184,7 @@
                     <% for (String top : topCategories) { %>
                         <option value="<%=top%>" <%= top.equals(category) ? "selected" : "" %>><%=top%></option>
                     <% } %>
+                    <option value="PC" <%= isPcCategory ? "selected" : "" %>>PC</option>
                 </select>
                 <button type="submit" class="sub-select-btn" aria-label="카테고리 이동">
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
@@ -169,15 +199,32 @@
 
             <!-- 제목 & 신규등록 버튼 -->
             <div class="page-header">
-                <h1 class="page-title">상품 관리</h1>
-                <button type="button" class="btn-primary" onclick="location.href='<%=request.getContextPath()%>/product/productForm.jsp?pageNum=<%=pageNum%>'">+ 신규등록</button>
+                <h1 class="page-title"><%= isPcCategory ? "PC 관리" : "상품 관리" %></h1>
+                <div style="display:flex; gap:8px;">
+                    <% if (isPcCategory) { %>
+                        <%-- PC 전용 등록 폼 경로에 맞춰 필요 시 수정 --%>
+                        <button type="button" class="btn-primary"
+                                onclick="location.href='<%=request.getContextPath()%>/product/pcForm.jsp?pageNum=<%=currentPage%>'">
+                            + PC 신규등록
+                        </button>
+                    <% } else { %>
+                        <button type="button" class="btn-outline"
+                                onclick="location.href='<%=request.getContextPath()%>/product/pcForm.jsp?pageNum=<%=currentPage%>'">
+                            + PC 등록
+                        </button>
+                        <button type="button" class="btn-primary"
+                                onclick="location.href='<%=request.getContextPath()%>/product/productForm.jsp?pageNum=<%=currentPage%>'">
+                            + 신규등록
+                        </button>
+                    <% } %>
+                </div>
             </div>
 
             <!-- 검색 필터 폼 -->
             <form action="admin_main.jsp" method="get" class="search-box">
                 <input type="hidden" name="category" value="<%=category%>">
 
-                <!-- 중분류 체크박스 (SpecConfig.getMiddle() 연동) -->
+                <!-- 중분류 체크박스 (PC 선택 시 게이밍PC / 사무용PC 출력) -->
                 <% if (midCategories.length > 0) { %>
                 <div class="search-row">
                     <div class="search-label">세부 분류</div>
@@ -186,7 +233,7 @@
                             <input type="checkbox" id="subCatAll" name="subCategory" value="ALL" <%= isAllSubCat ? "checked" : "" %>> 전체
                         </label>
                         <% for (String code : midCategories) {
-                            String label = cateLabelMap.getOrDefault(code, code);
+                            String label = cateLabelMap.getOrDefault(code.toLowerCase(), code);
                         %>
                         <label class="checkbox-item">
                             <input type="checkbox" class="subCatItem" name="subCategory" value="<%=code%>" <%= (!isAllSubCat && subCatList.contains(code)) ? "checked" : "" %>> <%=label%>

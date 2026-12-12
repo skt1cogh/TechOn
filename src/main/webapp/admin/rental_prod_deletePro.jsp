@@ -13,7 +13,7 @@
     String msg, url;
     if (cnt > 0) {
         msg = "상품이 삭제되었습니다.";
-        url = "rental_repair.jsp?pageNum=" + pageNum;
+        url = "rental_repair.jsp?category=대여상품&pageNum=" + pageNum;
     } else if (cnt == -2) {
         msg = "이미 주문 내역이 존재하는 상품은 삭제할 수 없습니다.\\n판매 상태를 '숨김'으로 변경해 주세요.";
         url = "rental_prod_detail.jsp?rental_prod_num=" + rental_prod_num + "&pageNum=" + pageNum;

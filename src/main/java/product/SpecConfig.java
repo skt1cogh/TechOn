@@ -9,7 +9,7 @@ public class SpecConfig {
 	
 	private static final String[] cate_top = {"PC부품", "가전제품", "모바일"}; // 대분류
 	
-	private static final String[] cate_pc = {"cpu", "mainboard", "ram", "ssd", "hdd", "gpu", "power", "monitor", "keyboard", "mouse"}; // 중분류
+	private static final String[] cate_pc = {"cpu", "mainboard", "ram", "ssd", "hdd", "gpu", "power", "monitor", "keyboard", "mouse"};
 	private static final String[] cate_home = {"washer", "vacuum", "fridge", "microwave", "tv", "ricecooker"};
 	private static final String[] cate_mobile = {"phone","tablet","smartwatch","laptop","earbuds"};
 	
