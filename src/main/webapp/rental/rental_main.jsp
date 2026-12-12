@@ -69,6 +69,7 @@
 	var s_selPrice = new Array(); 
 	var s_selImage = new Array(); 
 	var s_selDetail = new Array();
+	var s_selSold = new Array();
 <%
 	for(int i=0; i<category.length; i++){
 %>
@@ -78,6 +79,7 @@
 	s_selPrice[<%=i%>] = new Array();
 	s_selImage[<%=i%>] = new Array();
 	s_selDetail[<%=i%>] = new Array();
+	s_selSold[<%=i%>] = new Array();
 <%
 		int k = 0;
 		for(int j=0; j<plists.size(); j++){
@@ -95,12 +97,14 @@
 					detail = detail.replace("\r\n", "<br>");
 					detail = detail.replace("\n", "<br>");
 				}
+				boolean sold = rdao.isRenting(pb.getRental_prod_num());
 %>
 	s_selText[<%=i%>][<%=k%>] = '<%=model%>';
 	s_selNum[<%=i%>][<%=k%>] = <%=pb.getRental_prod_num()%>;
 	s_selPrice[<%=i%>][<%=k%>] = <%=pb.getDay_price()%>;
 	s_selImage[<%=i%>][<%=k%>] = '<%=image%>';
 	s_selDetail[<%=i%>][<%=k%>] = '<%=detail%>';
+	s_selSold[<%=i%>][<%=k%>] = <%=sold%>;
 <%
 				k++;
 			}
@@ -144,7 +148,11 @@
 			return;
 		}
 		for(i=0; i<s_selText[fIndex-1].length; i++){
-			fm.rental_prod_num.options[i+1] = new Option(s_selText[fIndex-1][i], s_selNum[fIndex-1][i]);
+			var text = s_selText[fIndex-1][i];
+			if(s_selSold[fIndex-1][i]){
+				text = text + " (SOLD OUT)";
+			}
+			fm.rental_prod_num.options[i+1] = new Option(text, s_selNum[fIndex-1][i]);
 		}
 		calcTotal();
 	}
@@ -170,6 +178,9 @@
 			str += "<div class='product-image-box'>제품 사진이 없습니다.</div>";
 		}
 		str += "<h3>" + s_selText[fIndex - 1][sIndex - 1] + "</h3>";
+		if(s_selSold[fIndex - 1][sIndex - 1]){
+			str += "<div class='soldout-box'>SOLD OUT - 지금 대여 중인 제품입니다. 반납되면 다시 신청할 수 있습니다.</div>";
+		}
 		str += "<div class='rate-guide'>일일 대여료 "
 				+ s_selPrice[fIndex - 1][sIndex - 1] + "원</div>";
 		if(s_selDetail[fIndex - 1][sIndex - 1] != ""){
@@ -186,6 +197,10 @@
 
 		if(fIndex == 0 || sIndex == 0){
 			totalArea.innerHTML = "<span>제품을 선택하면 총 대여 비용이 표시됩니다.</span>";
+			return;
+		}
+		if(s_selSold[fIndex - 1][sIndex - 1]){
+			totalArea.innerHTML = "<span>대여 중인 제품이라 지금은 신청할 수 없습니다.</span>";
 			return;
 		}
 		if(parseInt(f.start_day.value, 10) > lastDay(f.start_year.value, f.start_month.value)
@@ -224,6 +239,10 @@
 		var f = document.rentalForm;
 		if (f.rental_prod_num.value == "") {
 			alert("대여할 제품을 선택하세요.");
+			return false;
+		}
+		if (s_selSold[f.category.selectedIndex - 1][f.rental_prod_num.selectedIndex - 1]) {
+			alert("이미 대여 중인 제품입니다. 반납된 후에 신청할 수 있습니다.");
 			return false;
 		}
 		if (parseInt(f.start_day.value, 10) > lastDay(f.start_year.value, f.start_month.value)) {

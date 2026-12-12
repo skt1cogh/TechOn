@@ -32,6 +32,9 @@ rental_main.jsp => rentalPro.jsp<br>
 	if(pb == null || days < 1){
 		msg = "대여 정보를 확인해 주세요.";
 		url = "rental_main.jsp";
+	}else if(rdao.isRenting(rb.getRental_prod_num())){
+		msg = "이미 대여 중인 제품입니다. 반납된 후에 신청할 수 있습니다.";
+		url = "rental_main.jsp";
 	}else{
 		rb.setRental_cost(pb.getDay_price() * days);
 
