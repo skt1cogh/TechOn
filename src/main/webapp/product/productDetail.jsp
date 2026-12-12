@@ -3,7 +3,7 @@
 <%@page import="product.ProductDao"%>
 <%@ page language="java" contentType="text/html; charset=UTF-8"
     pageEncoding="UTF-8"%>
-<link rel="stylesheet" href="<%=request.getContextPath()%>/css/main.css?v=16">
+<link rel="stylesheet" href="<%=request.getContextPath()%>/css/main.css?v=19">
 
 <%
 	int prod_num = Integer.parseInt(request.getParameter("prod_num"));
@@ -22,7 +22,10 @@
 
 <%@ include file="/common/header.jsp" %>
 
-<a href="javascript:history.back(1)">목록보기</a>
+<div class="detail-top">
+	<a href="javascript:history.back()" class="detail-back">← 목록보기</a>
+</div>
+
 <div class="detail-wrap">
 <table class="detail-layout">
 	<tr>
