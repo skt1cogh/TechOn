@@ -139,7 +139,7 @@ html, body {
 			   class="<%= uri.contains("/product/") ? "active" : "" %>">견적</a>
 			<a href="<%=request.getContextPath()%>/repair/repair_main.jsp"
 			   class="<%= uri.contains("/repair/") ? "active" : "" %>">수리</a>
-			<a href="<%=request.getContextPath()%>/rental/rental_main.jsp"
+			<a href="<%=request.getContextPath()%>/rental/rentalProduct.jsp"
 			   class="<%= uri.contains("/rental/") ? "active" : "" %>">대여</a>
 			<a href="<%=request.getContextPath()%>/community/community_main.jsp"
 			   class="<%= uri.contains("/community/") ? "active" : "" %>">커뮤니티</a>
