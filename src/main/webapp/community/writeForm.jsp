@@ -192,7 +192,7 @@
 
                         <option value="assembly"
                             <%="assembly".equals(category) ? "selected" : ""%>>
-                            조립 게시판
+                            수리 게시판
                         </option>
 
                         <option value="rental"
